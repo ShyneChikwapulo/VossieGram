@@ -2,333 +2,312 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<!-- i -->
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="{% static 'favicon.png' %}" rel="icon" type="image/png">
-    <title>Home</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/icons.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/uikit.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/tailwind.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/home.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>Home | Vossie</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
     <link rel="stylesheet" href="{% static 'assets/css/chat.css' %}">
-
-
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400,0,0" />
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,1,0" />
-
-    <style>
-        body {
-            background-image: url("{% static 'assets/images/HOMEBG.jpeg' %}");
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            /* Optional: add other background properties as needed */
-
-
-        }
-
-        .card {
-            margin-left: 0px;
-            /* Adjust the margin-left value to move the cards more to the left */
-        }
-    </style>
+    
+    <!-- Material Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400,0,0" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,1,0" />
 </head>
 
-<body>
-    <!-- ================================================Side navigation panel======================================================== -->
-    <div class="side-nav">
-        <div class="user">
-            <img src="{{user_profile.profileimg.url}}" alt="" class="user-img" />
-            <div>
-                <h2>{{user_profile.user.username}}</h2>
-                <p>Welcome👋🏽</p>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 {% if is_settings_page %}settings-page{% endif %}">
+    <!-- Side Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="user-profile">
+                <img src="{{user_profile.profileimg.url}}" alt="{{user_profile.user.username}}" class="profile-img">
+                <div class="user-info">
+                    <h3>{{user_profile.user.username}}</h3>
+                    <span class="text-sm text-gray-500">Welcome back 👋</span>
+                </div>
             </div>
         </div>
-        <ul class="navbar-list">
-            <li class="menu-item">
-                <a href="/">
-                    <span><i class="fa fa-home"></i></span>
-                </a>
-                <h3>Home</h3>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li  >
+                    <a href="/" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Library" class="nav-link">
+                        <i class="fas fa-book"></i>
+                        <span>Library</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'messages' %}" class="nav-link">
+                        <i class="fas fa-comment"></i>
+                        <span>Messages</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-newspaper"></i>
+                        <span>News</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="mt-auto">
+                <li>
+                    <a href="logout" class="nav-link text-red-500">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Log Out</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
 
-            </li>
-            <li class="menu-item">
-                <a href="/Library">
-                    <span><i class="fa fa-book"></i></span>
-                </a>
-                <h3>Library</h3>
-            </li>
-            <li class="menu-item ">
-                <a href="{% url 'messages' %}">
-                    <span><i class="fa fa-comment"></i></span>
-                </a>
-                <h3>Message</h3>
-            </li>
-            <li class="menu-item">
-                <a href="#">
-                    <span><i class="fa fa-newspaper-o"></i></span>
-                </a>
-                <h3>News</h3>
-            </li>
-            <li class="menu-item">
-                <a href="/settings">
-                    <span><i class="fa fa-cog"></i></span>
-                </a>
-                <h3>Settings</h3>
-            </li>
-
-        </ul>
-        <ul class="navbar-list">
-            <li class="menu-item">
-                <a href="logout">
-                    <span><i class="fa fa-sign-out"></i></span>
-                </a>
-                <h3>Log out</h3>
-            </li>
-        </ul>
-    </div>
-
-    <!-- ================================================================================================== -->
-    {% block content %}
-    <!-- =============================================Header================================================================== -->
-    <header class="bg-blue-900" style="top: 0; position: fixed;">
-        <div class="header_inner">
-            <form action="/search" method="POST">
-                {% csrf_token %}
-                <div class="left-side">
-                    <!-- Logo -->
-                    <div id="logo" class=" ">
-                        <a href="/">
-                            <b><img style="width: 70px; height: 70px;"
-                                    src="{% static 'assets/images/icon.png' %}" /></b>
-
-                        </a>
-
-                    </div>
-
-
-                    <div class="search-container">
-                        <input type="text" name="username" placeholder="Search for username..">
-                        <button type="submit"><i class="fa fa-search fa-1x"
-                                style="color:rgb(0, 157, 255);"></i></button>
-                    </div>
-
-
-
-
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-container">
+                <div class="logo">
+                    <a href="/">
+                        <img src="{% static 'assets/images/iconinvert.png' %}" alt="Vossie Logo">
+                    </a>
                 </div>
-            </form>
-            <div class="right-side lg:pr-4">
-                <!-- upload -->
-                <a href="#"
-                    class="bg-blue-900 flex font-bold hidden hover:bg-blue-900 hover:text-white inline-block items-center lg:block max-h-10 mr-4 px-4 py-2 rounded shado text-white">
-                    <ion-icon name="add-circle" class="-mb-1
-                             mr-1 opacity-90 text-xl uilus-circle"></ion-icon> Upload Pics
-                </a>
-                <!-- upload dropdown box -->
-                <div uk-dropdown="pos: top-right;mode:click ; animation: uk-animation-slide-bottom-small"
-                    class="header_dropdown">
-
-                    <!-- notivication header -->
-                    <div class="px-4 py-3 -mx-5 -mt-4 mb-5 border-b">
-                        <h4>Upload Pics</h4>
+                
+                <form action="/search" method="POST" class="search-form">
+                    {% csrf_token %}
+                    <input type="text" name="username" placeholder="Search for username..." class="search-input">
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <div class="header-actions">
+                    <button class="upload-btn" uk-toggle="target: #upload-modal">
+                        <i class="fas fa-plus-circle mr-1"></i> Upload
+                    </button>
+                    
+                    <!-- Notification -->
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
                     </div>
+                    
+                    <!-- Messages -->
+                    <a href="{% url 'messages' %}" class="messages-icon">
+                        <i class="fas fa-envelope"></i>
+                        <span class="message-badge">5</span>
+                    </a>
+                    
+                    <!-- Profile -->
+                    <div class="profile-dropdown">
+                        <img src="{{user_profile.profileimg.url}}" alt="{{user_profile.user.username}}" class="profile-img">
+                        <div class="dropdown-menu">
+                            <a href="/profile/{{user}}">My Profile</a>
+                            <a href="/settings">Account Settings</a>
+                            <a href="logout">Log Out</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-                    <!-- notification contents -->
-                    <div class="flex justify-center flex-center text-center">
+        <!-- Upload Modal -->
+        <div id="upload-modal" uk-modal>
+            <div class="uk-modal-dialog uk-modal-body">
+                <button class="uk-modal-close-default" type="button" uk-close></button>
+                <h2 class="uk-modal-title">Upload Photo</h2>
+                
+                <div class="upload-content">
+                    <div class="upload-area">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="upload-icon">
+                            <path d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.413l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
+                            <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
+                        </svg>
+                        <p class="mt-3">Drag & drop your photo here</p>
+                    </div>
+                    
+                    <form action="upload" method="POST" enctype="multipart/form-data" class="upload-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <input type="file" name="image_upload" class="file-input" id="file-upload">
+                            <label for="file-upload" class="file-label">
+                                <i class="fas fa-cloud-upload-alt mr-2"></i> Choose File
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <textarea name="caption" placeholder="Add a caption..." class="caption-input"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-upload mr-2"></i> Upload
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-                        <div class="flex flex-col choose-upload text-center">
+        <!-- Stories Section -->
+        <section class="stories-section">
+            <div class="stories-container">
+                {% for post in posts|slice:":5" %}
+                <div class="story">
+                    <div class="story-avatar">
+                        <img src="{{ post.profile_image.url }}" alt="{{ post.user }}">
+                    </div>
+                    <span class="story-username">{{ post.user }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
 
-                            <div
-                                class="bg-gray-100 border-2 border-dashed flex flex-col h-24 items-center justify-center relative w-full rounded-lg  ">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                    class="w-12">
-                                    <path
-                                        d="M5.5 13a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 13H11V9.413l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13H5.5z" />
-                                    <path d="M9 13h2v5a1 1 0 11-2 0v-5z" />
-                                </svg>
-                            </div>
-
-                            <form action="upload" method="POST" enctype="multipart/form-data">
-                                {% csrf_token %}
-                                <p class="my-3 leading-6"> Upload pics
-                                </p>
+        <!-- Feed Section -->
+        <section class="feed-section">
+            <div class="feed-container">
+                <!-- Left Column - Posts -->
+                <div class="posts-column">
+                    {% for post in posts reversed %}
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="post-user">
+                                <img src="{{ post.profile_image.url }}" alt="{{ post.user }}" class="user-avatar">
                                 <div>
-                                    <input type="file" name="image_upload">
-                                    <!-- <a href="#" class="button soft-warning small"> Choose file</a> -->
-                                    <textarea class="button soft-warning small" name="caption"
-                                        placeholder="caption"></textarea>
-                                    <br>
-                                    <button class="button bg-blue-700" type="submit">Upload</button>
+                                    <a href="/profile/{{post.user}}" class="username">{{post.user}}</a>
+                                    <span class="post-time">2 hrs ago</span>
                                 </div>
-                            </form>
-
-
-                        </div>
-
-                        <div class="uk-flex uk-flex-column choose-upload" hidden>
-                            <div
-                                class="mx-auto flex flex-col h-24 items-center justify-center relative w-full rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                    class="w-12">
-                                    <path fill-rule="evenodd"
-                                        d="M2 9.5A3.5 3.5 0 005.5 13H9v2.586l-1.293-1.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 15.586V13h2.5a4.5 4.5 0 10-.616-8.958 4.002 4.002 0 10-7.753 1.977A3.5 3.5 0 002 9.5zm9 3.5H9V8a1 1 0 012 0v5z"
-                                        clip-rule="evenodd" />
-                                </svg>
                             </div>
-                            <p class="my-3 leading-6"> Import videos from YouTube <br> Copy / Paste your video link here
-                            </p>
-                            <form class="uk-grid-small" uk-grid>
-                                <div class="uk-width-expand">
-                                    <input type="text" class="uk-input uk-form-small  bg-gray-200 "
-                                        style="box-shadow:none" placeholder="Paste link">
-                                </div>
-                                <div class="uk-width-auto"> <button type="submit" class="button soft-warning -ml-2">
-                                        Import </button> </div>
-                            </form>
-                            <a href="#" class="uk-text-muted mt-3 uk-link"
-                                uk-toggle="target: .choose-upload ; animation: uk-animation-slide-left-small, uk-animation-slide-right-medium; queued: true">
-                                Or Upload Video </a>
+                            <button class="post-options">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
                         </div>
-
-                    </div>
-                    <div class="px-4 py-3 -mx-5 -mb-4 mt-5 border-t text-sm">
-                        Your Video size Must be Maxmium 999MB
-                    </div>
-                </div>
-
-                <!-- Notification -->
-
-                <a href="#" class="header-links-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                        aria-hidden="true" role="img" width="1em" height="1em" preserveAspectRatio="xMidYMid meet"
-                        viewBox="0 0 24 24">
-                        <g fill="none">
-                            <path
-                                d="M12 22a2.02 2.02 0 0 1-2.01-2h4a2.02 2.02 0 0 1-.15.78a2.042 2.042 0 0 1-1.44 1.18h-.047A1.922 1.922 0 0 1 12 22zm8-3H4v-2l2-1v-5.5a8.065 8.065 0 0 1 .924-4.06A4.654 4.654 0 0 1 10 4.18V2h4v2.18c2.579.614 4 2.858 4 6.32V16l2 1v2z"
-                                fill="white" />
-                        </g>
-                    </svg>
-                </a>
-                <div uk-drop="mode: click;offset: 4" class="header_dropdown">
-                    <h4 class="-mt-5 -mx-5 bg-gradient-to-t from-gray-100 to-gray-50 border-b font-bold px-6 py-3">
-                        Notification </h4>
-                    <ul class="dropdown_scrollbar" data-simplebar>
-                        <li>
-                            <a href="#">
-                                <div class="drop_avatar"> <img src="{% static 'assets/images/avatars/avatar-1.jpg' %}"
-                                        alt="">
-                                </div>
-                                <div class="drop_content">
-                                    <p> <strong class="text-link">Taiye</strong>
-                                        <span class="text-link"> is following you </span>
-                                    </p>
-                                    <span class="time-ago"> 2 hours ago </span>
-                                </div>
+                        
+                        <div class="post-image">
+                            <img src="{{post.image.url}}" alt="Post image">
+                        </div>
+                        
+                        <div class="post-actions">
+                            <a href="/like-post?post_id={{post.id}}" class="like-btn">
+                                <i class="fas fa-heart"></i>
+                                <span>{{post.num_of_likes}} likes</span>
                             </a>
-                        </li>
-
-
-                    </ul>
-                    <a href="#" class="see-all">See all</a>
-                </div>
-
-                <!-- Messages -->
-
-                <a href="#" class="header-links-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                        aria-hidden="true" role="img" width="0.5em" height="0.5em" preserveAspectRatio="xMidYMid meet"
-                        viewBox="0 0 16 16">
-                        <g fill="white">
-                            <path
-                                d="M2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z" />
-                        </g>
-                    </svg>
-                </a>
-                <div uk-drop="mode: click;offset: 4" class="header_dropdown">
-                    <h4 class="-mt-5 -mx-5 bg-gradient-to-t from-gray-100 to-gray-50 border-b font-bold px-6 py-3">
-                        Messages </h4>
-                    <ul class="dropdown_scrollbar" data-simplebar>
-                        <li>
-                            <a href="#">
-                                <div class="drop_avatar"> <img src="{% static 'assets/images/avatars/avatar-1.jpg' %}"
-                                        alt="">
-                                </div>
-                                <div class="drop_content">
-                                    <strong> Taiye </strong> <time> 6:43 PM</time>
-                                    <p> hi tomi </p>
-                                </div>
+                            <a href="{{post.image.url}}" download class="download-btn">
+                                <i class="fas fa-download"></i>
                             </a>
-                        </li>
+                        </div>
+                        
+                        <div class="post-caption">
+                            <a href="/profile/{{post.user}}" class="username">{{post.user}}</a>
+                            <p>{{post.caption}}</p>
+                        </div>
+                        
+                        <div class="post-comments">
+                            <a href="#" class="view-comments">View all 12 comments</a>
+                            <form class="comment-form">
+                                <input type="text" placeholder="Add a comment...">
+                                <button type="submit" class="comment-btn">Post</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- News Card -->
+                   <div class="card-content  ">
+                        <div class="news-card">
+                            <div class="news-header">
+                                <img src="{% static 'assets/images/BBC.png' %}" alt="BBC News">
+                                <span>BBC News</span>
+                            </div>
+                            <div class="news-content">
+                                <h3>Latest News Headline</h3>
+                                <p>Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+                                <a href="#" class="read-more">Read more</a>
+                            </div>
+                        </div>
+                    </div>  
 
-
-
-                    </ul>
-                    <a href="{% url 'messages' %}" class="see-all">See all</a>
+                    
                 </div>
-
-                <!-- profile -->
-
-                <a href="#">
-                    <img src="{{user_profile.profileimg.url}}" class="header-avatar" alt="">
-                </a>
-                <div uk-drop="mode: click;offset:9" class="header_dropdown profile_dropdown border-t">
-                    <ul>
-                        <li><a href="/profile/{{user}}"> My Profile </a> </li>
-                        <li><a href="/settings"> Account setting </a> </li>
-                        <li><a href="logout"> Log Out</a></li>
-                    </ul>
+                
+                <!-- Right Column - Suggestions -->
+                <div class="suggestions-column">
+                    <div class="suggestions-card">
+                        <div class="card-header">
+                            <h3>People You May Know</h3>
+                        </div>
+                        
+                        <div class="suggestions-list">
+                            {% for suggestion in suggestions_username_profile_list %}
+                            <div class="suggestion">
+                                <div class="suggestion-user">
+                                    <img src="{{suggestion.profileimg.url }}" alt="{{suggestion.user}}" class="user-avatar">
+                                    <div>
+                                        <a href="/profile/{{suggestion.user}}" class="username">{{suggestion.user}}</a>
+                                        <span class="mutual-friends">3 mutual friends</span>
+                                    </div>
+                                </div>
+                                <a href="/profile/{{suggestion.user}}" class="follow-btn">View</a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="vossiebot-card">
+                        <div class="card-header">
+                            <h3>Vossiebot Assistant</h3>
+                        </div>
+                        <img src="{% static 'assets/images/Chatbot.gif' %}" alt="Vossiebot" class="bot-image">
+                        <p class="bot-description">Your personal AI assistant is here to help!</p>
+                    </div>
                 </div>
-
             </div>
-        </div>
-    </header>
+        </section>
+        {% block extra_content %}
+        {% endblock %}    
+    </main>
 
-
-    <!-- ===============================================CHAT Box BLOCK==================================================== -->
-
-    <!-- CHAT BAR BLOCK -->
+    <!-- Chatbot -->
     <button class="chatbot-toggler">
         <span class="material-symbols-rounded">mode_comment</span>
         <span class="material-symbols-outlined">close</span>
     </button>
 
     <div class="chat-bar-collapsible">
-
         <button id="chat-button" type="button" class="collapsible">
-            <img src="{% static 'assets/images/chatbotPFP.jpeg' %}" />
-
+            <img src="{% static 'assets/images/chatbotPFP.jpeg' %}" alt="Chrollo"/>
             <div class="agent-text">
-                Chrollo <i id="chat-icon" style="color: #fff;" class="fa fa-fw fa-comments-o"></i>
+                Chrollo <i id="chat-icon" class="fas fa-comments"></i>
                 <p>Chatbot <span>(Online)</span></p>
-
-
             </div>
         </button>
 
-
         <div class="content">
             <div class="full-chat-block">
-                <!-- Message Container -->
                 <div class="outer-container">
                     <div class="chat-container">
-                        <!-- Messages -->
                         <div id="chatbox">
                             <h5 id="chat-timestamp"></h5>
                             <p id="botStarterMessage" class="botText"><span>Loading...</span></p>
                         </div>
 
-                        <!-- User input box -->
                         <div class="chat-bar-input-block">
                             <div id="userInput">
                                 <input id="textInput" class="input-box" type="text" name="msg"
@@ -337,320 +316,58 @@
                             </div>
 
                             <div class="chat-bar-icons">
-                                <i id="chat-icon" style="color: crimson;" class="fa fa-fw fa-heart"
-                                    onclick="heartButton()"></i>
-                                <i id="chat-icon" style="color: #333;" class="fa fa-fw fa-send"
-                                    onclick="sendButton()"></i>
+                                <i id="chat-icon" class="fas fa-heart" onclick="heartButton()"></i>
+                                <i id="chat-icon" class="fas fa-paper-plane" onclick="sendButton()"></i>
                             </div>
                         </div>
 
                         <div id="chat-bar-bottom">
                             <p></p>
                         </div>
-
                     </div>
                 </div>
-
-            </div>
-        </div>
-
-    </div>
-    <!-- ======================================== User stories========================================================= ==========================-->
-    <div class="middle">
-        <div class="stories ">
-            <div class="story">
-                <div class="profile-photo">
-                    <img src="{{user_profile.profileimg.url}}" alt="">
-                </div>
-                <p class="name">{{post.user}} story</p>
-            </div>
-            <div class="story">
-                <div class="profile-photo">
-                    <img src="{% static 'assets/images/Storyimg/profile-7.jpg' %}" alt="">
-                </div>
-                <p class="name">chads story</p>
-            </div>
-            <div class="story">
-                <div class="profile-photo">
-                    <img src="{% static 'assets/images/Storyimg/profile-6.jpg' %}" alt="">
-                </div>
-                <p class="name">laylas story</p>
-            </div>
-            <div class="story">
-                <div class="profile-photo">
-                    <img src="{% static 'assets/images/Storyimg/profile-5.jpg' %}" alt="">
-                </div>
-                <p class="name">greg story</p>
-            </div>
-            <div class="story">
-                <div class="profile-photo">
-                    <img src="{% static 'assets/images/Storyimg/profile-4.jpg' %}" alt="">
-                </div>
-                <p class="name">bob story</p>
             </div>
         </div>
     </div>
-    <!-- ====================================================User Posts/feed======================================================================================= -->
 
-    <div class="container m-auto">
-
-        <!--<h1 class="lg:text-2xl text-lg font-extrabold leading-none text-gray-900 tracking-tight mb-5"> Feed </h1>--->
-
-        <div class="lg:flex justify-center lg:space-x-10 lg:space-y-0 space-y-5 ">
-
-            <!-- left sidebar-->
-            <div class="space-y-5 flex-shrink-0 lg:w-7/12" style="margin-left: 23px;">
-
-                <!-- post 1-->
-                {% for post in posts reversed %}
-                <div class="bg-white shadow rounded-md  -mx-2 lg:mx-0">
-
-                    <!-- post header-->
-                    <div class="flex justify-between items-center px-4 py-3">
-                        <div class="flex flex-1 items-center space-x-4">
-                            <a href="#">
-                                <div class="bg-gradient-to-tr from-yellow-600 to-pink-600 p-0.5 rounded-full">
-                                    <img src="{{ post.profile_image.url }}"
-                                        class="bg-gray-200 border border-white rounded-full w-8 h-8">
-                                </div>
-                            </a>
-                            <span class="block capitalize font-semibold "> <a
-                                    href="/profile/{{post.user}}">{{post.user}}</a> </span>
-                        </div>
-                        <div>
-                            <a href="#"> <i
-                                    class="icon-feather-more-horizontal text-2xl hover:bg-gray-200 rounded-full p-2 transition -mr-1 "></i>
-                            </a>
-                            <div class="bg-white w-56 shadow-md mx-auto p-2 mt-12 rounded-md text-gray-500 hidden text-base border border-gray-100  "
-                                uk-drop="mode: hover;pos: top-right">
-
-                                <ul class="space-y-1">
-                                    <li>
-                                        <a href="#"
-                                            class="flex items-center px-3 py-2 hover:bg-gray-200 hover:text-gray-800 rounded-md ">
-                                            <i class="uil-share-alt mr-1"></i> Share
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#"
-                                            class="flex items-center px-3 py-2 hover:bg-gray-200 hover:text-gray-800 rounded-md ">
-                                            <i class="uil-edit-alt mr-1"></i> Edit Post
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#"
-                                            class="flex items-center px-3 py-2 hover:bg-gray-200 hover:text-gray-800 rounded-md ">
-                                            <i class="uil-comment-slash mr-1"></i> Disable comments
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#"
-                                            class="flex items-center px-3 py-2 hover:bg-gray-200 hover:text-gray-800 rounded-md ">
-                                            <i class="uil-favorite mr-1"></i> Add favorites
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <hr class="-mx-2 my-2 ">
-                                    </li>
-                                    <li>
-                                        <a href="#"
-                                            class="flex items-center px-3 py-2 text-red-500 hover:bg-red-100 hover:text-red-500 rounded-md ">
-                                            <i class="uil-trash-alt mr-1"></i> Delete
-                                        </a>
-                                    </li>
-                                </ul>
-
-                            </div>
-                        </div>
-                    </div>
-
-                    <div uk-lightbox>
-                        <a href="{{post.image.url}}">
-                            <img src="{{post.image.url}}" alt="">
-                        </a>
-                    </div>
-
-
-                    <div class="py-3 px-4 space-y-3">
-
-                        <div class="flex space-x-4 lg:font-bold">
-                            <a href="/like-post?post_id={{post.id}}" class="flex items-center space-x-2">
-                                <div class="p-2 rounded-full text-black">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                        width="25" height="25" class="">
-                                        <path
-                                            d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
-                                    </svg>
-                                    {% if post.num_of_likes == 0 %}
-                                    <p>0 Vossies Liked</p>
-                                    {% elif post.num_of_likes == 1 %}
-                                    <p>Liked by {{post.num_of_likes}} Vossie</p>
-                                    {% else %}
-                                    <p>Liked by {{post.num_of_likes}} Vossies</p>
-                                    {% endif %}
-                                </div>
-
-                            </a>
-
-                            <a href="{{post.image.url}}" class="flex items-center space-x-2 flex-1 justify-end"
-                                download>
-                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                                    aria-hidden="true" role="img" width="25" height="25"
-                                    preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16">
-                                    <g fill="currentColor">
-                                        <path
-                                            d="M8.5 1.5A1.5 1.5 0 0 1 10 0h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h6c-.314.418-.5.937-.5 1.5v6h-2a.5.5 0 0 0-.354.854l2.5 2.5a.5.5 0 0 0 .708 0l2.5-2.5A.5.5 0 0 0 10.5 7.5h-2v-6z" />
-                                    </g>
-                                </svg>
-
-                            </a>
-                        </div>
-
-
-                        <p>
-                            <a href="/profile/{{post.user}}"><strong>{{post.user}}</strong></a> {{post.caption}}
-                        </p>
-
-
-
-
-                    </div>
-
-                </div>
-                {% endfor %}
-
-                <!-- ===========================================================News API feed ===================================================== -->
-                <div class="container">
-                    <div class="card-content  ">
-                        <div class="card my-4" style="width: 18rem; border-width: 2px; border-color: #333;  ">
-                            <div class="card-header">
-                                <img src="/static/assets/images/BBC.png" />
-                                <p>BBC News</p>
-                            </div>
-                            <img src="..." class="card-img-top" alt="...">
-                            <div class="card-body">
-                                <h5 class="card-title">Card title</h5>
-                                <p class="card-text">Some quick example text to build on the card title and make up the
-                                    bulk
-                                    of the card's content.</p>
-                                <a href="#" class="btn btn-primary" style="color: rgb(96, 215, 255);  ">Go somewhere</a>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-
-            </div>
-
-            <!-- right sidebar-->
-            <div class="lg:w-5/12" style="margin-top: -360px;">
-
-                <div class="bg-white  shadow-md rounded-md overflow-hidden">
-
-                    <div class="bg-gray-50  border-b border-gray-100 flex items-baseline justify-between py-4 px-6 ">
-                        <h2 class="font-semibold text-lg">Users You Can Follow</h2>
-                        <!-- <a href="#"> Refresh</a> -->
-                    </div>
-
-                    <div class="divide-gray-300 divide-gray-50 divide-opacity-50 divide-y px-4 ">
-                        {% for suggestion in suggestions_username_profile_list %}
-                        <div class="flex items-center justify-between py-3">
-                            <div class="flex flex-1 items-center space-x-4">
-                                <a href="/profile/{{suggestion.user}}">
-                                    <img src="{{suggestion.profileimg.url }}"
-                                        class="bg-gray-200 rounded-full w-10 h-10">
-                                </a>
-                                <div class="flex flex-col">
-                                    <span class="block capitalize font-semibold"> {{suggestion.user}} </span>
-                                    <span class="block capitalize text-sm"> Suggested for you </span>
-                                </div>
-                            </div>
-
-                            <a href="/profile/{{suggestion.user}}"
-                                class="border border-blue-200 font-semibold px-4 py-1 rounded-full hover:bg-pink-600 hover:text-white hover:border-pink-600 ">
-                                View user </a>
-                        </div>
-                        {% endfor %}
-
-
-
-                    </div>
-
-                </div>
-
-                <!-- sidebar with GIF image -->
-                <div class="lg:w-6/12 mt-6">
-
-                    <div class="bg-blue-100 bg-opacity-30 shadow-md rounded-md overflow-hidden">
-
-                        <div class="bg-gray-50 border-b border-gray-100 flex items-baseline justify-between py-4 px-6">
-                            <h2 class="font-semibold text-lg">Vossiebot</h2>
-                            <a href="#" id="view-more">View More</a>
-                        </div>
-
-                        <div class="p-4">
-                            <img src="{% static 'assets/images/Chatbot.gif' %}" alt="Featured GIF"
-                                class="w-full h-auto">
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-    </div>
-
-    </div>
-
-    </div>
-
-    {% endblock %}
-
-
-
-
-
-
-    <!-- Scripts
-    ================================================== -->
-    <script src="{% static 'assets/js/tippy.all.min.js' %}"></script>
+    <!-- Scripts -->
     <script src="{% static 'assets/js/jquery-3.3.1.min.js' %}"></script>
     <script src="{% static 'assets/js/uikit.js' %}"></script>
     <script src="{% static 'assets/js/simplebar.js' %}"></script>
     <script src="{% static 'assets/js/custom.js' %}"></script>
-    <script src="{% static 'assets/js/sidebar.js' %}"></script>
-    <script src="{% static 'assets/js/NewsAPI.js' %}"></script>
     <script src="{% static 'assets/js/chat.js' %}"></script>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            var menuItems = document.querySelectorAll('.menu-item');
-            menuItems.forEach(function (item) {
-                item.addEventListener('click', function () {
-                    var link = this.querySelector('a').getAttribute('href');
-                    window.location.href = link;
-                });
+    <script src="{% static 'assets/js/NewsAPI.js' %}"></script>
+    
+ <!-- At the bottom of index.html, before </body> -->
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // This will only run if not overridden by child templates
+        if (!window.navHandled) {
+            const currentPath = window.location.pathname;
+            const menuItems = document.querySelectorAll('.nav-link');
+            
+            menuItems.forEach(function(item) {
+                item.parentElement.classList.remove('active');
+                const linkPath = item.getAttribute('href');
+                
+                if ((currentPath === '/' && linkPath === '/') || 
+                    (currentPath === linkPath && linkPath !== '/')) {
+                    item.parentElement.classList.add('active');
+                }
             });
-        });
-    </script>
+        }
+        
+        // Profile dropdown (kept separate as it's not related to nav)
+        const profileDropdown = document.querySelector('.profile-dropdown');
+        if (profileDropdown) {
+            profileDropdown.addEventListener('click', function() {
+                this.querySelector('.dropdown-menu').classList.toggle('show');
+            });
+        }
+    });
+</script>
+{% endblock %}
 
-
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="{% static 'assets/js/responses.js' %}"></script>
-    <script src="{% static '../../unpkg.com/ionicons%405.2.3/dist/ionicons.js' %}"></script>
 </body>
-
-
-
 </html>

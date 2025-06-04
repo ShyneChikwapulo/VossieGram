@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <title>Webleb</title>
+    <title>Vossie</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v2.1.9/css/unicons.css">
@@ -13,19 +13,18 @@
 </head>
 
 <body>
-    <nav>
-        <div class="mock">
-            <div class="fixed" style="background:rgb(30 58 138);">
-                <div class="nav-content">
-                    <span style="color: rgb(255, 255, 255); font-size: 27px; margin-right: 60px;"><a href="#"><b><img
-                                    style="width: 70px; height: 70px; margin-left: 30px; margin-top: 20px;"
-                                    src="{% static 'assets/images/icon.png' %}" /></b></a></span>
-                    <div class="desktop-only">
-                    </div>
-
-                </div>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo-link">
+                <img src="{% static 'assets/images/icon.png' %}" alt="Library Logo" class="nav-logo">
+            </a>
+            <div class="nav-actions">
+                <!-- Add any navigation items here if needed -->
             </div>
+        </div>
     </nav>
+
 
 
 

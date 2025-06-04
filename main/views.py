@@ -69,20 +69,27 @@ def index(request):
     return render(request, 'index.html', {'user_profile': user_profile, 'posts': feed_list, 'suggestions_username_profile_list':suggestions_username_profile_list[:4]})
 
 @login_required(login_url='login_or_register')
-def upload(request): 
+def upload(request):
     if request.method == 'POST':
         user = request.user.username
-        image = request.FILES.get('image_upload')
-        caption = request.POST['caption']
+        image = request.FILES.get('image_upload')  # Make sure this matches your form's input name
+        caption = request.POST.get('caption', '')  # Safer get() with default
 
-        new_post = Post.objects.create(user=user, image=image, caption=caption)
-        new_post.save()
+        # Validate image exists
+        if not image:
+            messages.error(request, "You must select an image to upload!")
+            return redirect('/')  # Or return to upload page if you have one
 
+        # Create and save post
+        try:
+            new_post = Post.objects.create(user=user, image=image, caption=caption)
+            messages.success(request, "Post uploaded successfully!")
+            return redirect('/')
+        except Exception as e:
+            messages.error(request, f"Error uploading post: {str(e)}")
+            return redirect('/')
 
-       
-        return redirect('/')
-    else:
-        return redirect('/')
+    return redirect('/')
 
 @login_required(login_url='login_or_register')
 def search(request):
@@ -134,7 +141,9 @@ def profile(request, pk):
     user_profile = Profile.objects.get(user=user_object)
     user_posts = Post.objects.filter(user=pk)
     user_post_length = len(user_posts)
-
+    
+    # Filter posts that have images (exclude empty or null image fields)
+    user_posts = Post.objects.filter(user=pk).exclude(image__isnull=True).exclude(image='')
 
     # Get the ID of the profile user
     other_user_id = user_profile.user.id
@@ -209,7 +218,7 @@ def settings(request):
             user_profile.save()
         return redirect('settings')
 
-    return render(request, 'setting.html',{'user_profile': user_profile})
+    return render(request, 'setting.html',{'user_profile': user_profile, 'is_settings_page': True   })
 
    
 

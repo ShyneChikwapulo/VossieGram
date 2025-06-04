@@ -2,68 +2,75 @@
 
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Home</title>
-        <meta charset="utf-8">
-        
-        <link rel="stylesheet" href="{% static 'assets/css/Library.css' %}">
-        
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-        
-        
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'assets/css/Library.css' %}">
+</head>
 
-    </head>
-    
-    <body>
-
-        <nav >
-            <div class="mock">
-            <div class="fixed" style="background:rgb(30 58 138);">
-              <div class="nav-content">
-                <span style="color: rgb(255, 255, 255); font-size: 27px; margin-right: 60px;"><a href="/"><b><img style="width: 70px; height: 70px; margin-left: 30px; margin-top: 20px;"src="{% static 'assets/images/icon.png' %}" /></b></a></span>
-                <div class="desktop-only">
-                    
-    
-                </div>
-    
-              </div>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo-link">
+                <img src="{% static 'assets/images/icon.png' %}" alt="Library Logo" class="nav-logo">
+            </a>
+            <div class="nav-actions">
+                 
             </div>
-        </nav>
+        </div>
+    </nav>
 
-            <div class="header">
-                <div class="row1">
-                    <h1>A room without books is like<br/>a body without a soul.</h1>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-quote">A room without books is like a body without a soul.</h1>
+            </div>
+            <div class="search-section">
+                <h2 class="search-title">Find Your Next Read</h2>
+                <div class="search-container">
+                    <input type="text" id="search-box" placeholder="Search for books, authors, or topics..." value="python">
+                    <button id="search" class="search-button">
+                        <i class="fas fa-search"></i>
+                    </button>
                 </div>
-                <div class="row2">
-                    <h1>Find your Book</h1>
-                    <div id="input" class="search">
-                        <input id="search-box" type="text" placeholder="Enter your Book Name" value="python">
-                        <button id="search"><i class="fas fa-search"></i></button>
-                    </div>
-                    <img src="{% static 'assets/images/bg22.png' %}" alt="" style="width: 300px; top: 30px;">
+                <img src="{% static 'assets/images/bg22.png' %}" alt="Reading illustration" class="hero-image">
+            </div>
+        </div>
+    </header>
+
+    <!-- Book Results Section -->
+    <main class="library-content">
+        <section class="book-results">
+            <h2 class="results-title">Search Results</h2>
+            <div class="book-grid" id="list-output">
+                <!-- Book cards will be dynamically inserted here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Book Detail Overlay -->
+    <div class="book-overlay">
+        <div class="overlay-inner">
+            <button class="close-overlay"><i class="fas fa-times"></i></button>
+            <div class="book-detail">
+                <div class="book-cover-container">
+                    <img src="" alt="Book cover" class="book-cover-large">
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title"></h3>
+                    <h4 class="book-author"></h4>
+                    <p class="book-description"></p>
+                    <button class="action-button">View Details</button>
                 </div>
             </div>
-            
-            
-            <div class="book-list">
-                <h2 class="text-center">Search Result</h2>
-                <div class="container" id="list-output">
-                    <div class="row">
-                        <!-- card  -->
-            
-                    </div>
-
-                </div>
-            </div>
-
-
-    </body>
+        </div>
+    </div>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="{% static 'assets/js/Library.js' %}"></script>
-    
-
-
+</body>
 </html>
