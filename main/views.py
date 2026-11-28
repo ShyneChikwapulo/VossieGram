@@ -121,7 +121,7 @@ def profile(request, pk):
 
     all_posts = Post.objects.filter(user=user_object)
     user_post_length = all_posts.count()
-    user_posts = all_posts.exclude(image='')
+    user_posts = all_posts.exclude(image='').order_by('-created_at')
 
     is_following = FollowersCount.objects.filter(follower=request.user, user=user_object).exists()
 
@@ -131,6 +131,8 @@ def profile(request, pk):
         'user_posts': user_posts,
         'user_post_length': user_post_length,
         'button_text': 'Unfollow' if is_following else 'Follow',
+        'is_following': is_following,
+        'is_own_profile': user_object == request.user,
         'user_followers': FollowersCount.objects.filter(user=user_object).count(),
         'user_following': FollowersCount.objects.filter(follower=user_object).count(),
         'other_user_id': user_profile.user.id,

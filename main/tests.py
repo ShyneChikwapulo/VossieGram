@@ -537,3 +537,75 @@ class HomePageTests(TestCase):
         Profile.objects.filter(user=self.bob).update(profileimg=None)
         self.make_post()
         self.assertRegex(self.get().content.decode(), r'>\s*BO\s*</span>')
+
+
+class ProfilePageTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        Profile.objects.filter(user=self.bob).update(bio='Photographer <b>always</b>', location='Cape Town')
+        self.client.force_login(self.alice)
+
+    def get(self, username='bob'):
+        return self.client.get(reverse('profile', kwargs={'pk': username}))
+
+    def make_post(self, user, caption='hi'):
+        return Post.objects.create(user=user, image='post_images/test.jpg', caption=caption)
+
+    def test_uses_the_base_layout(self):
+        response = self.get()
+        self.assertTemplateUsed(response, 'profile.html')
+        self.assertTemplateUsed(response, 'base.html')
+
+    def test_shows_the_bio_and_location_escaped(self):
+        response = self.get()
+        self.assertContains(response, 'Cape Town')
+        self.assertContains(response, 'Photographer &lt;b&gt;always&lt;/b&gt;')
+        self.assertNotContains(response, '<b>always</b>')
+
+    def test_other_people_get_follow_and_message_buttons(self):
+        response = self.get()
+        self.assertFalse(response.context['is_own_profile'])
+        self.assertContains(response, 'action="/follow"')
+        self.assertContains(response, 'name="user" value="bob"')
+        self.assertContains(response, f'name="second_person_id" value="{self.bob.id}"')
+        self.assertNotContains(response, 'Edit profile')
+
+    def test_your_own_profile_offers_editing_instead(self):
+        response = self.get('alice')
+        self.assertTrue(response.context['is_own_profile'])
+        self.assertContains(response, 'Edit profile')
+        self.assertNotContains(response, 'action="/follow"')
+        self.assertNotContains(response, 'second_person_id')
+
+    def test_follow_button_reflects_the_current_state(self):
+        response = self.get()
+        self.assertFalse(response.context['is_following'])
+        self.assertContains(response, '>Follow</button>')
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        response = self.get()
+        self.assertTrue(response.context['is_following'])
+        self.assertContains(response, '>Unfollow</button>')
+
+    def test_stats_show_posts_followers_and_following(self):
+        carol = make_user('carol')
+        self.make_post(self.bob)
+        self.make_post(self.bob)
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        FollowersCount.objects.create(follower=carol, user=self.bob)
+        FollowersCount.objects.create(follower=self.bob, user=carol)
+        response = self.get()
+        self.assertContains(response, '<b>2</b> posts')
+        self.assertContains(response, '<b>2</b> followers')
+        self.assertContains(response, '<b>1</b> following')
+
+    def test_posts_are_listed_newest_first(self):
+        old = self.make_post(self.bob, 'older')
+        self.make_post(self.bob, 'newer')
+        Post.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=1))
+        captions = [post.caption for post in self.get().context['user_posts']]
+        self.assertEqual(captions, ['newer', 'older'])
+
+    def test_empty_states_differ_for_your_own_profile(self):
+        self.assertContains(self.get(), 'No posts yet')
+        self.assertContains(self.get('alice'), 'You haven’t shared anything yet')

@@ -2,6 +2,6 @@
 Usage: {% include 'components/avatar.html' with image=profile.profileimg name=user.username large=True %}
 Falls back to the first two letters of the name when there is no image.
 {% endcomment %}
-<span class="{% if large %}h-16 w-16 text-lg{% else %}h-10 w-10 text-sm{% endif %} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 font-semibold text-blue-900">
+<span class="{% if xlarge %}h-24 w-24 text-2xl{% elif large %}h-16 w-16 text-lg{% else %}h-10 w-10 text-sm{% endif %} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 font-semibold text-blue-900">
     {% if image %}<img src="{{ image.url }}" alt="" class="h-full w-full object-cover">{% else %}{{ name|slice:":2"|upper }}{% endif %}
 </span>

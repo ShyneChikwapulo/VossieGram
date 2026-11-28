@@ -56,3 +56,16 @@ class BaseLayoutTests(TestCase):
         html = self.render()
         self.assertRegex(html, r'<form action="/search" method="get" role="search"')
         self.assertIn('name="q"', html)
+
+
+class AvatarPartialTests(TestCase):
+    def render(self, **context):
+        return render_to_string('components/avatar.html', context)
+
+    def test_falls_back_to_initials_without_an_image(self):
+        self.assertRegex(self.render(image=None, name='zoe'), r'>\s*ZO\s*</span>')
+
+    def test_sizes(self):
+        self.assertIn('h-10 w-10', self.render(image=None, name='zoe'))
+        self.assertIn('h-16 w-16', self.render(image=None, name='zoe', large=True))
+        self.assertIn('h-24 w-24', self.render(image=None, name='zoe', xlarge=True))
