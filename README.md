@@ -44,11 +44,13 @@ pip install -r requirements.txt
 ```
 
 Step 5: Run the Server
-Apply the database migrations, then run the development server:
+Apply the database migrations, optionally load demo data, then run the development server:
 ```bash
 python3 manage.py migrate
+python3 manage.py seed_demo
 python3 manage.py runserver
 ```
+`seed_demo` creates four demo users (`ada`, `kofi`, `thandi`, `miguel`, all with the password `vossiegram-demo`) with posts, follows, likes and a conversation. It only runs when `DJANGO_DEBUG=True`.
 
 
 

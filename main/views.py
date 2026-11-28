@@ -25,25 +25,22 @@ from django.conf import settings as django_settings
 def index(request):
     user_profile = Profile.objects.select_related('user').get(user=request.user)
 
-    followed_usernames = list(
-        FollowersCount.objects.filter(follower=request.user.username)
-        .values_list('user', flat=True)
-    )
+    followed_ids = FollowersCount.objects.filter(follower=request.user).values('user_id')
 
-    followed_profiles = Profile.objects.filter(
-        user__username__in=followed_usernames
-    ).select_related('user')
-    profile_images = {profile.user.username: profile.profileimg for profile in followed_profiles}
+    followed_profiles = Profile.objects.filter(user_id__in=followed_ids)
+    profile_images = {profile.user_id: profile.profileimg for profile in followed_profiles}
 
     # Oldest first: the template reverses this list to show the newest post on top.
     feed_list = list(
-        Post.objects.filter(user__in=list(profile_images)).order_by('created_at')
+        Post.objects.filter(user_id__in=list(profile_images))
+        .select_related('user')
+        .order_by('created_at')
     )
     for post in feed_list:
-        post.profile_image = profile_images[post.user]
+        post.profile_image = profile_images[post.user_id]
 
     suggestions = list(
-        Profile.objects.exclude(user__username__in=followed_usernames)
+        Profile.objects.exclude(user_id__in=followed_ids)
         .exclude(user=request.user)
         .select_related('user')
         .order_by('?')[:4]
@@ -64,7 +61,7 @@ def upload(request):
     form = PostForm(request.POST, {'image': request.FILES.get('image_upload')})
     if form.is_valid():
         post = form.save(commit=False)
-        post.user = request.user.username
+        post.user = request.user
         post.save()
         messages.success(request, 'Post uploaded successfully!')
     else:
@@ -106,55 +103,37 @@ def like_post(request):
         raise Http404('Invalid post id')
 
     post = get_object_or_404(Post, id=post_id)
-    username = request.user.username
 
     with transaction.atomic():
-        existing_like = LikePost.objects.filter(post_id=str(post.id), username=username)
-        if existing_like.exists():
-            existing_like.delete()
-            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
-        else:
-            LikePost.objects.create(post_id=str(post.id), username=username)
+        like, created = LikePost.objects.get_or_create(post=post, user=request.user)
+        if created:
             Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') + 1)
+        else:
+            like.delete()
+            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
 
     return redirect('/')
 
-
 @login_required
 def profile(request, pk):
-    user_object = User.objects.get(username=pk)
-    user_profile = Profile.objects.get(user=user_object)
-    user_posts = Post.objects.filter(user=pk)
-    user_post_length = len(user_posts)
-    
-    # Filter posts that have images (exclude empty or null image fields)
-    user_posts = Post.objects.filter(user=pk).exclude(image__isnull=True).exclude(image='')
+    user_object = get_object_or_404(User, username=pk)
+    user_profile = get_object_or_404(Profile, user=user_object)
 
-    # Get the ID of the profile user
-    other_user_id = user_profile.user.id
+    all_posts = Post.objects.filter(user=user_object)
+    user_post_length = all_posts.count()
+    user_posts = all_posts.exclude(image='')
 
-    follower = request.user.username
-    user = pk
-
-    if FollowersCount.objects.filter(follower=follower, user=user).first():
-        button_text = 'Unfollow'
-    else:
-        button_text = 'Follow'
-
-
-    user_followers = len(FollowersCount.objects.filter(user=pk))
-    user_following = len(FollowersCount.objects.filter(follower=pk))
+    is_following = FollowersCount.objects.filter(follower=request.user, user=user_object).exists()
 
     context = {
         'user_object': user_object,
         'user_profile': user_profile,
         'user_posts': user_posts,
         'user_post_length': user_post_length,
-        'button_text' : button_text,
-        'user_followers': user_followers,
-        'user_following': user_following,
-        'other_user_id': other_user_id,  # Pass other_user_id to the context
-
+        'button_text': 'Unfollow' if is_following else 'Follow',
+        'user_followers': FollowersCount.objects.filter(user=user_object).count(),
+        'user_following': FollowersCount.objects.filter(follower=user_object).count(),
+        'other_user_id': user_profile.user.id,
     }
     return render(request, 'profile.html', context)
 
@@ -163,18 +142,14 @@ def follow(request):
     if request.method != 'POST':
         return redirect('/')
 
-    follower = request.user.username
-    user = request.POST.get('user', '')
-
-    if not user or user == follower or not User.objects.filter(username=user).exists():
+    target = User.objects.filter(username=request.POST.get('user', '')).first()
+    if target is None or target == request.user:
         return redirect('/')
 
-    existing = FollowersCount.objects.filter(follower=follower, user=user)
-    if existing.exists():
-        existing.delete()
-    else:
-        FollowersCount.objects.create(follower=follower, user=user)
-    return redirect('profile', pk=user)
+    deleted, _ = FollowersCount.objects.filter(follower=request.user, user=target).delete()
+    if not deleted:
+        FollowersCount.objects.get_or_create(follower=request.user, user=target)
+    return redirect('profile', pk=target.username)
 
 
 @login_required
@@ -267,11 +242,6 @@ def login_or_register(request):
                     # Log user in and direct to settings page
                     user_login = auth.authenticate(username=username, password=password)
                     auth.login(request, user_login)
-
-                    # Create profile object for the new user
-                    user_model = User.objects.get(username=username)
-                    new_profile = Profile.objects.create(user=user_model, id_user=user_model.id)
-                    new_profile.save()
 
                     return redirect('settings')
             else:
