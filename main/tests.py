@@ -48,8 +48,8 @@ class FollowViewTests(TestCase):
     def test_follower_is_the_logged_in_user_not_the_form_value(self):
         make_user('carol')
         self.client.post(reverse('follow'), {'follower': 'bob', 'user': 'carol'})
-        self.assertTrue(FollowersCount.objects.filter(follower='alice', user='carol').exists())
-        self.assertFalse(FollowersCount.objects.filter(follower='bob').exists())
+        self.assertTrue(FollowersCount.objects.filter(follower__username='alice', user__username='carol').exists())
+        self.assertFalse(FollowersCount.objects.filter(follower__username='bob').exists())
 
     def test_post_toggles_follow(self):
         url = reverse('follow')
@@ -57,9 +57,9 @@ class FollowViewTests(TestCase):
         self.assertRedirects(
             response, reverse('profile', kwargs={'pk': 'bob'}), fetch_redirect_response=False
         )
-        self.assertEqual(FollowersCount.objects.filter(follower='alice', user='bob').count(), 1)
+        self.assertEqual(FollowersCount.objects.filter(follower__username='alice', user__username='bob').count(), 1)
         self.client.post(url, {'user': 'bob'})
-        self.assertFalse(FollowersCount.objects.filter(follower='alice', user='bob').exists())
+        self.assertFalse(FollowersCount.objects.filter(follower__username='alice', user__username='bob').exists())
 
     def test_cannot_follow_yourself(self):
         self.client.post(reverse('follow'), {'user': 'alice'})
@@ -77,7 +77,7 @@ class FollowViewTests(TestCase):
 class LikePostViewTests(TestCase):
     def setUp(self):
         self.alice = make_user('alice')
-        self.post = Post.objects.create(user='bob', image='post_images/test.jpg', caption='hi')
+        self.post = Post.objects.create(user=make_user('bob'), image='post_images/test.jpg', caption='hi')
         self.client.force_login(self.alice)
         self.url = reverse('like-post')
 
@@ -92,7 +92,7 @@ class LikePostViewTests(TestCase):
         self.post.refresh_from_db()
         self.assertEqual(self.post.num_of_likes, 1)
         self.assertTrue(
-            LikePost.objects.filter(post_id=str(self.post.id), username='alice').exists()
+            LikePost.objects.filter(post=self.post, user=self.alice).exists()
         )
         self.client.post(self.url, {'post_id': self.post.id})
         self.post.refresh_from_db()
@@ -145,7 +145,7 @@ class UploadViewTests(TestCase):
         response = self.client.post(self.url, {'image_upload': image_file(), 'caption': 'hello'})
         self.assertRedirects(response, '/', fetch_redirect_response=False)
         post = Post.objects.get()
-        self.assertEqual(post.user, 'alice')
+        self.assertEqual(post.user, self.alice)
         self.assertEqual(post.caption, 'hello')
 
     def test_caption_is_optional(self):
@@ -174,13 +174,13 @@ class IndexViewTests(TestCase):
         self.alice = make_user('alice')
         self.authors = [make_user(f'author{i}') for i in range(3)]
         for author in self.authors:
-            FollowersCount.objects.create(follower='alice', user=author.username)
+            FollowersCount.objects.create(follower=self.alice, user=author)
         self.client.force_login(self.alice)
 
     def add_posts(self, count, start=0):
         for i in range(start, start + count):
             Post.objects.create(
-                user=self.authors[i % len(self.authors)].username,
+                user=self.authors[i % len(self.authors)],
                 image='post_images/test.jpg',
                 caption=f'post {i}',
             )
@@ -195,7 +195,7 @@ class IndexViewTests(TestCase):
         stranger = make_user('stranger')
         self.add_posts(3)
         Post.objects.create(
-            user=stranger.username, image='post_images/test.jpg', caption='not followed'
+            user=stranger, image='post_images/test.jpg', caption='not followed'
         )
         response = self.client.get('/')
         captions = [post.caption for post in response.context['posts']]
@@ -255,3 +255,59 @@ class ProfileCreationTests(TestCase):
         })
         self.assertRedirects(response, reverse('settings'), fetch_redirect_response=False)
         self.assertEqual(Profile.objects.filter(user__username='erin').count(), 1)
+
+
+class RelationBehaviourTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.post = Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='hi')
+
+    def test_post_str_shows_the_author_username(self):
+        self.assertEqual(str(self.post), 'bob')
+
+    def test_deleting_a_user_removes_their_likes_and_follows(self):
+        LikePost.objects.create(post=self.post, user=self.alice)
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        self.alice.delete()
+        self.assertEqual(LikePost.objects.count(), 0)
+        self.assertEqual(FollowersCount.objects.count(), 0)
+        self.assertEqual(Post.objects.count(), 1)
+
+    def test_deleting_an_author_removes_their_posts_and_the_likes_on_them(self):
+        LikePost.objects.create(post=self.post, user=self.alice)
+        self.bob.delete()
+        self.assertEqual(Post.objects.count(), 0)
+        self.assertEqual(LikePost.objects.count(), 0)
+
+
+class ProfileViewTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.client.force_login(self.alice)
+
+    def test_unknown_profile_returns_404(self):
+        response = self.client.get(reverse('profile', kwargs={'pk': 'nobody'}))
+        self.assertEqual(response.status_code, 404)
+
+    def test_profile_shows_counts_and_follow_state(self):
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='hi')
+        response = self.client.get(reverse('profile', kwargs={'pk': 'bob'}))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['button_text'], 'Unfollow')
+        self.assertEqual(response.context['user_followers'], 1)
+        self.assertEqual(response.context['user_following'], 0)
+        self.assertEqual(response.context['user_post_length'], 1)
+
+
+class FeedRenderingTests(TestCase):
+    def test_feed_shows_the_post_and_links_to_its_author(self):
+        alice, bob = make_user('alice'), make_user('bob')
+        FollowersCount.objects.create(follower=alice, user=bob)
+        Post.objects.create(user=bob, image='post_images/test.jpg', caption='hello feed')
+        self.client.force_login(alice)
+        response = self.client.get('/')
+        self.assertContains(response, '/profile/bob')
+        self.assertContains(response, 'hello feed')
