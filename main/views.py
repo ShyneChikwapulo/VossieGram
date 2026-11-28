@@ -13,7 +13,6 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse 
 from itertools import chain
 from django.http import JsonResponse
-import random
 import requests
 from django.conf import settings as django_settings
 # from django.urls import reverse
@@ -24,55 +23,38 @@ from django.conf import settings as django_settings
 
 @login_required
 def index(request):
-    user_object = User.objects.get(username=request.user.username)
-    user_profile = Profile.objects.get(user=user_object)
+    user_profile = Profile.objects.select_related('user').get(user=request.user)
 
-    user_following_list = []
-    feed = []
+    followed_usernames = list(
+        FollowersCount.objects.filter(follower=request.user.username)
+        .values_list('user', flat=True)
+    )
 
-    user_following = FollowersCount.objects.filter(follower=request.user.username)
+    followed_profiles = Profile.objects.filter(
+        user__username__in=followed_usernames
+    ).select_related('user')
+    profile_images = {profile.user.username: profile.profileimg for profile in followed_profiles}
 
-    for users in user_following:
-        user_following_list.append(users.user)
-
-    for usernames in user_following_list:
-        feeds_lists = Post.objects.filter(user=usernames)
-        feed.append(feeds_lists)
-
-    feed_list = list(chain(*feed))
-
-    # Fetch profile images for each post
+    # Oldest first: the template reverses this list to show the newest post on top.
+    feed_list = list(
+        Post.objects.filter(user__in=list(profile_images)).order_by('created_at')
+    )
     for post in feed_list:
-        post.profile_image = Profile.objects.get(user__username=post.user).profileimg
+        post.profile_image = profile_images[post.user]
 
-    #user suggestion starts
-    all_users = User.objects.all()
-    user_following_all = []
+    suggestions = list(
+        Profile.objects.exclude(user__username__in=followed_usernames)
+        .exclude(user=request.user)
+        .select_related('user')
+        .order_by('?')[:4]
+    )
 
-    for user in user_following:
-        user_list = User.objects.get(username=user.user)
-        user_following_all.append(user_list)
-
-    new_suggestions_list = [x for x in list(all_users) if (x not in list(user_following_all))]
-    current_user = User.objects.filter(username=request.user.username)
-    final_suggestions_list = [x for x in list(new_suggestions_list) if (x not in list(current_user))]
-    random.shuffle(final_suggestions_list)
-
-    username_profile = []
-    username_profile_list = []
-    
-    for users in final_suggestions_list:
-        username_profile.append(users.id)
-
-    for ids in username_profile:
-        profile_list = Profile.objects.filter(id_user=ids)
-        username_profile_list.append(profile_list)
-
-    suggestions_username_profile_list = list(chain(*username_profile_list))
-
-
-    posts = Post.objects.all()
-    return render(request, 'index.html', {'user_profile': user_profile, 'posts': feed_list, 'suggestions_username_profile_list':suggestions_username_profile_list[:4]})
+    context = {
+        'user_profile': user_profile,
+        'posts': feed_list,
+        'suggestions_username_profile_list': suggestions,
+    }
+    return render(request, 'index.html', context)
 
 @login_required
 def upload(request):

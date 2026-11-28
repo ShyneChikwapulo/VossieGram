@@ -5,7 +5,9 @@ import uuid
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from PIL import Image
 
@@ -165,3 +167,65 @@ class UploadViewTests(TestCase):
         response = self.client.get(self.url)
         self.assertRedirects(response, '/', fetch_redirect_response=False)
         self.assertEqual(Post.objects.count(), 0)
+
+
+class IndexViewTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.authors = [make_user(f'author{i}') for i in range(3)]
+        for author in self.authors:
+            FollowersCount.objects.create(follower='alice', user=author.username)
+        self.client.force_login(self.alice)
+
+    def add_posts(self, count, start=0):
+        for i in range(start, start + count):
+            Post.objects.create(
+                user=self.authors[i % len(self.authors)].username,
+                image='post_images/test.jpg',
+                caption=f'post {i}',
+            )
+
+    def count_queries(self):
+        with CaptureQueriesContext(connection) as context:
+            response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        return len(context)
+
+    def test_feed_has_followed_users_posts_oldest_first(self):
+        stranger = make_user('stranger')
+        self.add_posts(3)
+        Post.objects.create(
+            user=stranger.username, image='post_images/test.jpg', caption='not followed'
+        )
+        response = self.client.get('/')
+        captions = [post.caption for post in response.context['posts']]
+        self.assertEqual(captions, ['post 0', 'post 1', 'post 2'])
+
+    def test_posts_carry_their_authors_profile_image(self):
+        self.add_posts(1)
+        response = self.client.get('/')
+        post = response.context['posts'][0]
+        self.assertEqual(post.profile_image, self.authors[0].profile.profileimg)
+
+    def test_suggestions_exclude_self_and_followed_users_and_are_capped(self):
+        for i in range(6):
+            make_user(f'stranger{i}')
+        response = self.client.get('/')
+        suggested = [p.user.username for p in response.context['suggestions_username_profile_list']]
+        self.assertEqual(len(suggested), 4)
+        self.assertTrue(all(name.startswith('stranger') for name in suggested))
+
+    def test_query_count_does_not_grow_with_posts_or_users(self):
+        self.add_posts(3)
+        make_user('stranger0')
+        few = self.count_queries()
+        self.add_posts(12, start=3)
+        for i in range(1, 8):
+            make_user(f'stranger{i}')
+        self.assertEqual(self.count_queries(), few)
+
+    def test_user_following_nobody_sees_an_empty_feed(self):
+        FollowersCount.objects.all().delete()
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['posts'], [])
