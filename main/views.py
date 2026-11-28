@@ -8,10 +8,9 @@ from itertools import chain
 from django.http import JsonResponse
 import random
 import requests
-from .config import NEWS_API_KEY
+from django.conf import settings as django_settings
 # from django.urls import reverse
 
-# print(NEWS_API_KEY)
 # from chat.models import Thread
 
 # Create your views here.
@@ -231,13 +230,19 @@ def logout(request):
 
 
 def proxy_news(request):
+    api_key = django_settings.NEWS_API_KEY
+    if not api_key:
+        return JsonResponse({'error': 'News API key is not configured'}, status=503)
     try:
-        # Make a request to the News API
-        response = requests.get(f'https://newsapi.org/v2/top-headlines?sources=bbc-news&apiKey={NEWS_API_KEY}')
-        data = response.json()
-        return JsonResponse(data)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+        response = requests.get(
+            'https://newsapi.org/v2/top-headlines',
+            params={'sources': 'bbc-news', 'apiKey': api_key},
+            timeout=5,
+        )
+        response.raise_for_status()
+        return JsonResponse(response.json())
+    except requests.RequestException:
+        return JsonResponse({'error': 'News service unavailable'}, status=502)
 
 
 
