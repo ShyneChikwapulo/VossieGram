@@ -20,6 +20,7 @@ class Profile(models.Model):
 class Post(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     user = models.CharField(max_length=100)
+    user_fk = models.ForeignKey(User, on_delete=models.CASCADE, null=True, related_name='+')
     image = models.ImageField(upload_to='post_images', blank=False, null=False)  # Prevents NULL/empty
     caption = models.TextField()
     created_at = models.DateTimeField(default=timezone.now)
@@ -35,6 +36,8 @@ class Post(models.Model):
 class LikePost(models.Model):
     post_id = models.CharField(max_length=500)
     username = models.CharField(max_length=100)
+    post_fk = models.ForeignKey(Post, on_delete=models.CASCADE, null=True, related_name='+')
+    user_fk = models.ForeignKey(User, on_delete=models.CASCADE, null=True, related_name='+')
 
     def __str__(self):
         return self.username
@@ -42,6 +45,8 @@ class LikePost(models.Model):
 class FollowersCount(models.Model):
     follower = models.CharField(max_length=100)
     user = models.CharField(max_length=100)
+    follower_fk = models.ForeignKey(User, on_delete=models.CASCADE, null=True, related_name='+')
+    user_fk = models.ForeignKey(User, on_delete=models.CASCADE, null=True, related_name='+')
 
     def __str__(self):
         return self.user
