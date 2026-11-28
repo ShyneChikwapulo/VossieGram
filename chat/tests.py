@@ -110,3 +110,47 @@ class ChatPageAuthTests(TestCase):
             f"{reverse('login_or_register')}?next={url}",
             fetch_redirect_response=False,
         )
+
+
+class ThreadViewTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.client.force_login(self.alice)
+        self.url = reverse('create_thread_api')
+
+    def post(self, user_id):
+        return self.client.post(self.url, {'second_person_id': user_id})
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_creates_thread_and_redirects_to_messages(self):
+        response = self.post(self.bob.id)
+        self.assertRedirects(response, reverse('messages'), fetch_redirect_response=False)
+        self.assertEqual(Thread.objects.count(), 1)
+
+    def test_does_not_duplicate_a_thread_in_either_direction(self):
+        self.post(self.bob.id)
+        self.post(self.bob.id)
+        self.client.force_login(self.bob)
+        self.post(self.alice.id)
+        self.assertEqual(Thread.objects.count(), 1)
+
+    def test_rejects_self_unknown_and_malformed_targets(self):
+        for target in (self.alice.id, 9999, 'abc', ''):
+            with self.subTest(target=target):
+                self.post(target)
+        self.assertEqual(Thread.objects.count(), 0)
+
+    def test_anonymous_user_cannot_create_threads(self):
+        self.client.logout()
+        response = self.post(self.bob.id)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Thread.objects.count(), 0)
+
+    def test_messages_page_shows_the_other_participant(self):
+        self.post(self.bob.id)
+        response = self.client.get(reverse('messages'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['second_person_profile'].user, self.bob)
