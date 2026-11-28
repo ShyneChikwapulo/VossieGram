@@ -417,3 +417,90 @@ class FeedOrderingTests(TestCase):
         LikePost.objects.create(post=liked, user=self.bob)
         flags = {post.caption: post.liked for post in self.posts()}
         self.assertEqual(flags, {'liked one': True, 'not liked': False})
+
+
+class HomePageTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.client.force_login(self.alice)
+
+    def make_post(self, caption='hello world'):
+        return Post.objects.create(user=self.bob, image='post_images/test.jpg', caption=caption)
+
+    def get(self, **params):
+        return self.client.get('/', params)
+
+    def test_uses_the_base_layout(self):
+        response = self.get()
+        self.assertTemplateUsed(response, 'home.html')
+        self.assertTemplateUsed(response, 'base.html')
+
+    def test_greets_the_user_by_name(self):
+        self.assertContains(self.get(), 'Good to see you, alice')
+
+    def test_newest_post_is_listed_first(self):
+        old = self.make_post('older post')
+        self.make_post('newer post')
+        Post.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=1))
+        html = self.get().content.decode()
+        self.assertLess(html.index('newer post'), html.index('older post'))
+
+    def test_posts_show_how_long_ago_they_were_shared(self):
+        post = self.make_post()
+        Post.objects.filter(pk=post.pk).update(created_at=timezone.now() - timedelta(hours=3, minutes=10))
+        self.assertContains(self.get(), '3 hours ago')
+
+    def test_like_button_shows_whether_you_liked_the_post(self):
+        liked = self.make_post('liked one')
+        self.make_post('not liked')
+        LikePost.objects.create(post=liked, user=self.alice)
+        self.assertContains(self.get(), 'aria-pressed="true"', count=1)
+        self.assertContains(self.get(), 'aria-pressed="false"', count=1)
+
+    def test_like_buttons_post_to_the_like_endpoint(self):
+        post = self.make_post()
+        response = self.get()
+        self.assertContains(response, 'action="/like-post"')
+        self.assertContains(response, f'name="post_id" value="{post.id}"')
+
+    def test_the_active_feed_tab_is_marked(self):
+        for_you = r'href="/"\s+aria-current="page"[^>]*>\s*For you'
+        following = r'href="/\?feed=following"\s+aria-current="page"[^>]*>\s*Following'
+
+        html = self.get().content.decode()
+        self.assertRegex(html, for_you)
+        self.assertNotRegex(html, following)
+
+        html = self.get(feed='following').content.decode()
+        self.assertRegex(html, following)
+        self.assertNotRegex(html, for_you)
+
+    def test_empty_feed_invites_the_user_to_post(self):
+        response = self.get()
+        self.assertContains(response, 'Nothing here yet')
+        self.assertContains(response, 'Be the first to share something')
+
+    def test_empty_following_feed_explains_what_to_do(self):
+        self.assertContains(self.get(feed='following'), 'Follow people to see their posts here')
+
+    def test_suggestions_offer_a_follow_button(self):
+        response = self.get()
+        self.assertContains(response, 'People you may know')
+        self.assertContains(response, 'aria-label="Follow bob"')
+        self.assertContains(response, 'action="/follow"')
+
+    def test_suggestions_are_hidden_when_nobody_is_left_to_suggest(self):
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        self.assertNotContains(self.get(), 'People you may know')
+
+    def test_captions_are_escaped(self):
+        self.make_post('<script>alert(1)</script>')
+        response = self.get()
+        self.assertNotContains(response, '<script>alert(1)</script>')
+        self.assertContains(response, '&lt;script&gt;alert(1)&lt;/script&gt;')
+
+    def test_authors_without_an_image_get_their_initials(self):
+        Profile.objects.filter(user=self.bob).update(profileimg=None)
+        self.make_post()
+        self.assertRegex(self.get().content.decode(), r'>\s*BO\s*</span>')

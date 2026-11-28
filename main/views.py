@@ -63,7 +63,7 @@ def index(request):
         'active_feed': active_feed,
         'suggestions_username_profile_list': suggestions,
     }
-    return render(request, 'index.html', context)
+    return render(request, 'home.html', context)
 
 @login_required
 def upload(request):
