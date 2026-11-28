@@ -23,6 +23,7 @@ from django.conf import settings as django_settings
 
 FEED_FOR_YOU = 'for_you'
 FEED_FOLLOWING = 'following'
+FEED_LIMIT = 50
 
 
 @login_required
@@ -32,19 +33,22 @@ def index(request):
 
     followed_ids = FollowersCount.objects.filter(follower=request.user).values('user_id')
 
-    # Oldest first: the template reverses this list to show the newest post on top.
-    posts = Post.objects.select_related('user').order_by('created_at')
+    posts = Post.objects.select_related('user').order_by('-created_at')
     if active_feed == FEED_FOLLOWING:
         posts = posts.filter(Q(user_id__in=followed_ids) | Q(user=request.user))
-    feed_list = list(posts)
+    feed_list = list(posts[:FEED_LIMIT])
 
     author_ids = {post.user_id for post in feed_list}
     profile_images = {
         profile.user_id: profile.profileimg
         for profile in Profile.objects.filter(user_id__in=author_ids)
     }
+    liked_ids = set(
+        LikePost.objects.filter(user=request.user).values_list('post_id', flat=True)
+    )
     for post in feed_list:
         post.profile_image = profile_images.get(post.user_id)
+        post.liked = post.pk in liked_ids
 
     suggestions = list(
         Profile.objects.exclude(user_id__in=followed_ids)

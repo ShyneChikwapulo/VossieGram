@@ -1,6 +1,7 @@
 import io
 import tempfile
 import uuid
+from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
@@ -191,7 +192,7 @@ class IndexViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return len(context)
 
-    def test_feed_has_followed_users_posts_oldest_first(self):
+    def test_feed_has_followed_users_posts_newest_first(self):
         stranger = make_user('stranger')
         self.add_posts(3)
         Post.objects.create(
@@ -199,7 +200,7 @@ class IndexViewTests(TestCase):
         )
         response = self.client.get('/', {'feed': 'following'})
         captions = [post.caption for post in response.context['posts']]
-        self.assertEqual(captions, ['post 0', 'post 1', 'post 2'])
+        self.assertEqual(captions, ['post 2', 'post 1', 'post 0'])
 
     def test_posts_carry_their_authors_profile_image(self):
         self.add_posts(1)
@@ -371,3 +372,48 @@ class FeedTabsTests(TestCase):
         self.assertEqual(self.client.get('/').context['active_feed'], 'for_you')
         response = self.client.get('/', {'feed': 'following'})
         self.assertEqual(response.context['active_feed'], 'following')
+
+
+class FeedOrderingTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.client.force_login(self.alice)
+
+    def posts(self):
+        return self.client.get('/').context['posts']
+
+    def test_newest_post_comes_first(self):
+        now = timezone.now()
+        for minutes, caption in enumerate(['oldest', 'middle', 'newest']):
+            Post.objects.create(
+                user=self.bob,
+                image='post_images/test.jpg',
+                caption=caption,
+                created_at=now + timedelta(minutes=minutes),
+            )
+        self.assertEqual([post.caption for post in self.posts()], ['newest', 'middle', 'oldest'])
+
+    def test_feed_is_capped_to_the_latest_posts(self):
+        now = timezone.now()
+        Post.objects.bulk_create([
+            Post(
+                user=self.bob,
+                image='post_images/test.jpg',
+                caption=f'p{i}',
+                created_at=now - timedelta(minutes=i),
+            )
+            for i in range(55)
+        ])
+        captions = [post.caption for post in self.posts()]
+        self.assertEqual(len(captions), 50)
+        self.assertIn('p0', captions)
+        self.assertNotIn('p54', captions)
+
+    def test_liked_posts_are_marked_for_the_current_user_only(self):
+        liked = Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='liked one')
+        Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='not liked')
+        LikePost.objects.create(post=liked, user=self.alice)
+        LikePost.objects.create(post=liked, user=self.bob)
+        flags = {post.caption: post.liked for post in self.posts()}
+        self.assertEqual(flags, {'liked one': True, 'not liked': False})
