@@ -17,7 +17,6 @@ pillow==10.3.0
 pyasn1==0.6.0
 pyasn1_modules==0.4.0
 pycparser==2.22
-pygame==2.5.2
 pyOpenSSL==24.1.0
 requests==2.31.0
 service-identity==24.1.0
