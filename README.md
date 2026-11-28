@@ -1,4 +1,4 @@
-# VossieGram-Social media application
+# VossieGram
 
 Welcome to my comprehensive social media platform, crafted with the powerful Django framework – a robust Python Web Framework. my platform offers a  user experience with real-time chatting capabilities, facilitated by Django and Channels utilizing websockets for instant communication.
 Within our platform, users have the freedom to engage in a myriad of activities. They can effortlessly follow and unfollow other users, share their thoughts through posts, express appreciation by liking content, and explore diverse profiles. Our intuitive search feature allows users to easily discover others within the community.
