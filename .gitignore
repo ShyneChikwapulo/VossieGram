@@ -18,3 +18,9 @@ staticfiles/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local data
+db.sqlite3
+*.sqlite3
+media/*
+!media/blank-profile-picture.png
