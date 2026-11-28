@@ -1,8 +1,10 @@
+import uuid
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import FollowersCount, Profile
+from .models import FollowersCount, LikePost, Post, Profile
 
 
 def make_user(username, password='pass12345!'):
@@ -63,3 +65,43 @@ class FollowViewTests(TestCase):
     def test_get_does_not_change_anything(self):
         self.client.get(reverse('follow'), {'user': 'bob'})
         self.assertFalse(FollowersCount.objects.exists())
+
+
+class LikePostViewTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.post = Post.objects.create(user='bob', image='post_images/test.jpg', caption='hi')
+        self.client.force_login(self.alice)
+        self.url = reverse('like-post')
+
+    def test_get_is_not_allowed_and_changes_nothing(self):
+        response = self.client.get(self.url, {'post_id': self.post.id})
+        self.assertEqual(response.status_code, 405)
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.num_of_likes, 0)
+
+    def test_post_toggles_like_and_keeps_count_in_sync(self):
+        self.client.post(self.url, {'post_id': self.post.id})
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.num_of_likes, 1)
+        self.assertTrue(
+            LikePost.objects.filter(post_id=str(self.post.id), username='alice').exists()
+        )
+        self.client.post(self.url, {'post_id': self.post.id})
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.num_of_likes, 0)
+        self.assertFalse(LikePost.objects.exists())
+
+    def test_unknown_post_returns_404(self):
+        response = self.client.post(self.url, {'post_id': uuid.uuid4()})
+        self.assertEqual(response.status_code, 404)
+
+    def test_malformed_post_id_returns_404(self):
+        response = self.client.post(self.url, {'post_id': 'not-a-uuid'})
+        self.assertEqual(response.status_code, 404)
+
+    def test_anonymous_user_is_redirected_and_nothing_changes(self):
+        self.client.logout()
+        response = self.client.post(self.url, {'post_id': self.post.id})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(LikePost.objects.count(), 0)

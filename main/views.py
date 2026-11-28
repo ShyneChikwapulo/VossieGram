@@ -1,4 +1,10 @@
+import uuid
+
+from django.db import transaction
+from django.db.models import F
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
 from .models import Profile, Post, LikePost, FollowersCount
@@ -115,26 +121,27 @@ def search(request):
     return render(request, 'search.html', {'user_profile': user_profile, 'username_profile_list':username_profile_list})
 
 @login_required(login_url='login_or_register')
+@require_POST
 def like_post(request):
+    try:
+        post_id = uuid.UUID(request.POST.get('post_id', ''))
+    except ValueError:
+        raise Http404('Invalid post id')
+
+    post = get_object_or_404(Post, id=post_id)
     username = request.user.username
-    post_id = request.GET.get('post_id')
 
-    post = Post.objects.get(id=post_id)
+    with transaction.atomic():
+        existing_like = LikePost.objects.filter(post_id=str(post.id), username=username)
+        if existing_like.exists():
+            existing_like.delete()
+            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
+        else:
+            LikePost.objects.create(post_id=str(post.id), username=username)
+            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') + 1)
 
-    like_filter = LikePost.objects.filter(post_id=post_id, username=username).first()
+    return redirect('/')
 
-    if like_filter == None:
-        new_like = LikePost.objects.create(post_id=post_id, username=username)
-        new_like.save()
-
-        post.num_of_likes = post.num_of_likes+1
-        post.save()
-        return redirect('/')
-    else:
-        like_filter.delete()
-        post.num_of_likes = post.num_of_likes-1
-        post.save()
-        return redirect('/')
 
 @login_required(login_url='login_or_register')
 def profile(request, pk):
