@@ -7,14 +7,12 @@ from django.urls import reverse
 
 from chat import routing
 from chat.models import ChatMessage, Thread
-from main.models import Profile
 
 application = URLRouter(routing.websocket_urlpatterns)
 
 
 def make_user(username):
     user = User.objects.create_user(username=username, password='pass12345!')
-    Profile.objects.create(user=user, id_user=user.id)
     return user
 
 

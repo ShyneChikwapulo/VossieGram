@@ -17,7 +17,6 @@ from .models import FollowersCount, LikePost, Post, Profile
 
 def make_user(username, password='pass12345!'):
     user = User.objects.create_user(username=username, password=password)
-    Profile.objects.create(user=user, id_user=user.id)
     return user
 
 
@@ -235,3 +234,24 @@ class IndexViewTests(TestCase):
 class PostModelTests(TestCase):
     def test_created_at_defaults_to_a_timezone_aware_value(self):
         self.assertTrue(timezone.is_aware(Post().created_at))
+
+
+class ProfileCreationTests(TestCase):
+    def test_every_new_user_gets_a_profile(self):
+        user = User.objects.create_user('dana', password='pass12345!')
+        self.assertEqual(user.profile.id_user, user.id)
+
+    def test_superusers_get_a_profile_too(self):
+        admin = User.objects.create_superuser('root', 'root@example.com', 'pass12345!')
+        self.assertTrue(Profile.objects.filter(user=admin).exists())
+
+    def test_signup_creates_exactly_one_profile_and_redirects_to_settings(self):
+        response = self.client.post(reverse('login_or_register'), {
+            'signup': '',
+            'username': 'erin',
+            'email': 'erin@example.com',
+            'password': 'pass12345!',
+            'password2': 'pass12345!',
+        })
+        self.assertRedirects(response, reverse('settings'), fetch_redirect_response=False)
+        self.assertEqual(Profile.objects.filter(user__username='erin').count(), 1)

@@ -268,11 +268,6 @@ def login_or_register(request):
                     user_login = auth.authenticate(username=username, password=password)
                     auth.login(request, user_login)
 
-                    # Create profile object for the new user
-                    user_model = User.objects.get(username=username)
-                    new_profile = Profile.objects.create(user=user_model, id_user=user_model.id)
-                    new_profile.save()
-
                     return redirect('settings')
             else:
                 messages.info(request, 'Passwords do not match!')
