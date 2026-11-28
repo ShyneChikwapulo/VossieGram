@@ -1,104 +1,41 @@
-{% load static %}
+{% extends 'base.html' %}
+{% load ui %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}{% if query %}{{ query }} | {% endif %}Search | VossieGram{% endblock %}
+{% block header_title %}Search{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search | VossieGram</title>
-    <link rel="icon" href="favicon.png" type="image/png">
-    
-    <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'assets/css/icons.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/uikit.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/search.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/tailwind.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
+{% block content %}
+<div class="mx-auto max-w-3xl">
+    <h1 class="text-[28px] font-bold tracking-[-1px]">{% if query %}Results for <span class="text-brand">“{{ query }}”</span>{% else %}Find people{% endif %}</h1>
+    {% if query %}<p role="status" class="mt-1.5 text-sm text-slate-600">{{ results|length }} result{{ results|length|pluralize }}</p>{% endif %}
 
-    </style>
-</head>
-
-<body>
-    <!-- Search Header -->
-    <form action="search" method="POST">
-        {% csrf_token %}
-        <header class="search-header">
-            <div class="header-container">
-                <!-- Logo -->
-                <a href="/">
-                    <img src="{% static 'assets/images/iconinvert.png' %}" alt="Logo" class="logo">
-                </a>
-                
-                <!-- Search Form -->
-                <div class="search-form">
-                    <input type="text" name="username" class="search-input" placeholder="Search for username...">
-                    <button type="submit" class="search-button">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-                
-                <!-- User Profile -->
-                <div class="user-profile">
-                    <span class="welcome-text">Welcome <b>{{user.username}}</b></span>
-                    <img src="{{user_profile.profileimg.url}}" class="header-avatar" alt="Profile" uk-toggle="target: #profile-dropdown">
-                    
-                    <!-- Profile Dropdown -->
-                    <div id="profile-dropdown" uk-drop="mode: click;offset:9" class="profile-dropdown">
-                        <ul>
-                            <li><a href="/settings"><i class="fas fa-cog mr-2"></i> Account Settings</a></li>
-                            <li><a href="/logout"><i class="fas fa-sign-out-alt mr-2"></i> Log Out</a></li>
-                        </ul>
-                    </div>
-                </div>
+    <ul class="mt-7 space-y-3">
+        {% for person in results %}
+        <li class="card flex items-center gap-4 p-4">
+            <a href="{% url 'profile' pk=person.user.username %}" aria-label="{{ person.user.username }}’s profile" class="rounded-full focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                {% include 'components/avatar.html' with image=person.profileimg name=person.user.username large=True %}
+            </a>
+            <div class="min-w-0 flex-1">
+                <a href="{% url 'profile' pk=person.user.username %}" class="block truncate font-semibold hover:underline">@{{ person.user.username }}</a>
+                {% if person.location %}<p class="mt-1 truncate text-xs text-slate-600">{{ person.location }}</p>{% endif %}
+                {% if person.bio %}<p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ person.bio }}</p>{% endif %}
             </div>
-        </header>
-    </form>
-    
-    <!-- Search Results -->
-    <div class="search-container">
-        {% if username %}
-            <h2 class="results-header">Results for <span class="fw-semi-bold">{{username}}</span></h2>
-        {% endif %}
-        
-        {% if username_profile_list %}
-            <div class="results-count">{{ username_profile_list|length }} results found</div>
-            
-            {% for users in username_profile_list %}
-                <div class="search-result-card">
-                    <a class="image-link" href="/profile/{{users.user}}">
-                        <img class="user-avatar" src="{{users.profileimg.url}}" alt="{{users.user}}'s profile">
-                    </a>
-                    <div class="user-info">
-                        <h3 class="username">
-                            <a href="/profile/{{users.user}}">@{{users.user}}</a>
-                        </h3>
-                        {% if users.location %}
-                            <p class="location">
-                                <i class="fas fa-map-marker-alt"></i> {{users.location}}
-                            </p>
-                        {% endif %}
-                        {% if users.bio %}
-                            <p class="bio">{{users.bio}}</p>
-                        {% endif %}
-                    </div>
-                </div>
-            {% endfor %}
+            <a href="{% url 'profile' pk=person.user.username %}" class="btn hidden items-center border border-slate-200 text-blue-700 sm:flex">View profile</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if not results %}
+    <div class="card mt-7 p-10 text-center">
+        {% icon 'search' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+        {% if query %}
+            <h2 class="font-semibold">No people found</h2>
+            <p class="mt-2 text-sm text-slate-600">Check the spelling or try a shorter name.</p>
         {% else %}
-            <div class="no-results">
-                <p>No results found. Try a different search term.</p>
-            </div>
+            <h2 class="font-semibold">Search for people by username</h2>
+            <p class="mt-2 text-sm text-slate-600">Type a name in the search box above to find classmates and friends.</p>
         {% endif %}
     </div>
-
-    <!-- Scripts -->
-    <script src="{% static 'assets/js/tippy.all.min.js' %}"></script>
-    <script src="{% static 'assets/js/jquery-3.3.1.min.js' %}"></script>
-    <script src="{% static 'assets/js/uikit.js' %}"></script>
-    <script src="{% static 'assets/js/simplebar.js' %}"></script>
-    <script src="{% static 'assets/js/custom.js' %}"></script>
-    <script src="{% static '../../unpkg.com/ionicons%405.2.3/dist/ionicons.js' %}"></script>
-</body>
-</html>
+    {% endif %}
+</div>
+{% endblock %}

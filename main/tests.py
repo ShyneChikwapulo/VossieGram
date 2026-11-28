@@ -23,21 +23,54 @@ def make_user(username, password='pass12345!'):
 
 class SearchViewTests(TestCase):
     def setUp(self):
-        self.user = make_user('alice')
+        self.alice = make_user('alice')
         make_user('alicia')
         make_user('bob')
-        self.client.force_login(self.user)
+        self.client.force_login(self.alice)
 
-    def test_get_renders_without_results(self):
-        response = self.client.get(reverse('search'))
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['username_profile_list'], [])
+    def search(self, query=None):
+        params = {} if query is None else {'q': query}
+        return self.client.get(reverse('search'), params)
 
-    def test_post_returns_matching_profiles(self):
-        response = self.client.post(reverse('search'), {'username': 'ali'})
+    def usernames(self, response):
+        return [profile.user.username for profile in response.context['results']]
+
+    def test_without_a_query_shows_the_prompt_and_no_results(self):
+        response = self.search()
         self.assertEqual(response.status_code, 200)
-        names = sorted(p.user.username for p in response.context['username_profile_list'])
-        self.assertEqual(names, ['alice', 'alicia'])
+        self.assertEqual(response.context['results'], [])
+        self.assertContains(response, 'Search for people by username')
+
+    def test_blank_query_counts_as_no_query(self):
+        response = self.search('   ')
+        self.assertEqual(response.context['results'], [])
+        self.assertContains(response, 'Search for people by username')
+
+    def test_matches_usernames_case_insensitively_in_alphabetical_order(self):
+        response = self.search('ALI')
+        self.assertEqual(self.usernames(response), ['alice', 'alicia'])
+        self.assertContains(response, '2 results')
+
+    def test_shows_the_query_and_links_to_each_profile(self):
+        response = self.search('bob')
+        self.assertContains(response, 'Results for')
+        self.assertContains(response, 'href="/profile/bob"')
+        self.assertContains(response, '1 result<')
+
+    def test_no_matches_says_so(self):
+        self.assertContains(self.search('zzz'), 'No people found')
+
+    def test_header_search_box_keeps_the_query(self):
+        self.assertContains(self.search('ali'), 'value="ali"')
+
+    def test_query_is_escaped(self):
+        response = self.search('<script>alert(1)</script>')
+        self.assertNotContains(response, '<script>alert(1)</script>')
+
+    def test_results_are_capped(self):
+        for i in range(35):
+            User.objects.create(username=f'zed{i:02d}')
+        self.assertEqual(len(self.search('zed').context['results']), 30)
 
 
 class FollowViewTests(TestCase):

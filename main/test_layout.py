@@ -51,3 +51,8 @@ class BaseLayoutTests(TestCase):
     def test_flash_messages_are_shown(self):
         html = self.render(setup=lambda r: messages.success(r, 'Post uploaded successfully!'))
         self.assertIn('Post uploaded successfully!', html)
+
+    def test_search_box_submits_a_get_request_with_a_q_parameter(self):
+        html = self.render()
+        self.assertRegex(html, r'<form action="/search" method="get" role="search"')
+        self.assertIn('name="q"', html)

@@ -11,7 +11,6 @@ from .forms import PostForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse 
-from itertools import chain
 from django.http import JsonResponse
 import requests
 from django.conf import settings as django_settings
@@ -24,6 +23,7 @@ from django.conf import settings as django_settings
 FEED_FOR_YOU = 'for_you'
 FEED_FOLLOWING = 'following'
 FEED_LIMIT = 50
+SEARCH_LIMIT = 30
 
 
 @login_required
@@ -84,27 +84,15 @@ def upload(request):
 
 @login_required
 def search(request):
-    user_object = User.objects.get(username=request.user.username)
-    user_profile = Profile.objects.get(user=user_object)
-
-    username_profile_list = []
-
-    if request.method == 'POST':
-        username = request.POST['username']
-        username_object = User.objects.filter(username__icontains=username)
-
-        username_profile = []
-        username_profile_list =[]
-
-        for users in username_object:
-            username_profile.append(users.id)
-
-        for ids in username_profile:
-            profile_lists = Profile.objects.filter(id_user=ids)
-            username_profile_list.append(profile_lists)
-
-        username_profile_list = list(chain(*username_profile_list))
-    return render(request, 'search.html', {'user_profile': user_profile, 'username_profile_list':username_profile_list})
+    query = request.GET.get('q', '').strip()
+    results = []
+    if query:
+        results = list(
+            Profile.objects.filter(user__username__icontains=query)
+            .select_related('user')
+            .order_by('user__username')[:SEARCH_LIMIT]
+        )
+    return render(request, 'search.html', {'query': query, 'results': results})
 
 @login_required
 @require_POST
