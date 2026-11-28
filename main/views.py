@@ -1,7 +1,7 @@
 import uuid
 
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
@@ -21,23 +21,30 @@ from django.conf import settings as django_settings
 
 # Create your views here.
 
+FEED_FOR_YOU = 'for_you'
+FEED_FOLLOWING = 'following'
+
+
 @login_required
 def index(request):
     user_profile = Profile.objects.select_related('user').get(user=request.user)
+    active_feed = FEED_FOLLOWING if request.GET.get('feed') == FEED_FOLLOWING else FEED_FOR_YOU
 
     followed_ids = FollowersCount.objects.filter(follower=request.user).values('user_id')
 
-    followed_profiles = Profile.objects.filter(user_id__in=followed_ids)
-    profile_images = {profile.user_id: profile.profileimg for profile in followed_profiles}
-
     # Oldest first: the template reverses this list to show the newest post on top.
-    feed_list = list(
-        Post.objects.filter(user_id__in=list(profile_images))
-        .select_related('user')
-        .order_by('created_at')
-    )
+    posts = Post.objects.select_related('user').order_by('created_at')
+    if active_feed == FEED_FOLLOWING:
+        posts = posts.filter(Q(user_id__in=followed_ids) | Q(user=request.user))
+    feed_list = list(posts)
+
+    author_ids = {post.user_id for post in feed_list}
+    profile_images = {
+        profile.user_id: profile.profileimg
+        for profile in Profile.objects.filter(user_id__in=author_ids)
+    }
     for post in feed_list:
-        post.profile_image = profile_images[post.user_id]
+        post.profile_image = profile_images.get(post.user_id)
 
     suggestions = list(
         Profile.objects.exclude(user_id__in=followed_ids)
@@ -49,6 +56,7 @@ def index(request):
     context = {
         'user_profile': user_profile,
         'posts': feed_list,
+        'active_feed': active_feed,
         'suggestions_username_profile_list': suggestions,
     }
     return render(request, 'index.html', context)

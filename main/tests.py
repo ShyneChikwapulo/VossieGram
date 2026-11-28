@@ -197,7 +197,7 @@ class IndexViewTests(TestCase):
         Post.objects.create(
             user=stranger, image='post_images/test.jpg', caption='not followed'
         )
-        response = self.client.get('/')
+        response = self.client.get('/', {'feed': 'following'})
         captions = [post.caption for post in response.context['posts']]
         self.assertEqual(captions, ['post 0', 'post 1', 'post 2'])
 
@@ -224,9 +224,10 @@ class IndexViewTests(TestCase):
             make_user(f'stranger{i}')
         self.assertEqual(self.count_queries(), few)
 
-    def test_user_following_nobody_sees_an_empty_feed(self):
+    def test_user_following_nobody_sees_an_empty_following_feed(self):
         FollowersCount.objects.all().delete()
-        response = self.client.get('/')
+        self.add_posts(2)
+        response = self.client.get('/', {'feed': 'following'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['posts'], [])
 
@@ -337,3 +338,36 @@ class ConstraintTests(TestCase):
     def test_nobody_can_follow_themselves(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             FollowersCount.objects.create(follower=self.alice, user=self.alice)
+
+
+class FeedTabsTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.carol = make_user('carol')
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        self.make_post(self.alice, 'mine')
+        self.make_post(self.bob, 'followed')
+        self.make_post(self.carol, 'stranger')
+        self.client.force_login(self.alice)
+
+    def make_post(self, user, caption):
+        return Post.objects.create(user=user, image='post_images/test.jpg', caption=caption)
+
+    def captions(self, **params):
+        response = self.client.get('/', params)
+        return sorted(post.caption for post in response.context['posts'])
+
+    def test_for_you_is_the_default_and_shows_everyone(self):
+        self.assertEqual(self.captions(), ['followed', 'mine', 'stranger'])
+
+    def test_following_shows_followed_users_and_your_own_posts(self):
+        self.assertEqual(self.captions(feed='following'), ['followed', 'mine'])
+
+    def test_unknown_feed_value_falls_back_to_for_you(self):
+        self.assertEqual(len(self.captions(feed='bogus')), 3)
+
+    def test_context_reports_the_active_feed(self):
+        self.assertEqual(self.client.get('/').context['active_feed'], 'for_you')
+        response = self.client.get('/', {'feed': 'following'})
+        self.assertEqual(response.context['active_feed'], 'following')
