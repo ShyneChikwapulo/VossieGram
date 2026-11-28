@@ -9,6 +9,7 @@ from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
 from .models import FollowersCount, LikePost, Post, Profile
@@ -229,3 +230,8 @@ class IndexViewTests(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['posts'], [])
+
+
+class PostModelTests(TestCase):
+    def test_created_at_defaults_to_a_timezone_aware_value(self):
+        self.assertTrue(timezone.is_aware(Post().created_at))
