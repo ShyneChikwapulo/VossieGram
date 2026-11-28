@@ -2,7 +2,8 @@ from channels.db import database_sync_to_async
 from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
 from django.contrib.auth.models import AnonymousUser, User
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
+from django.urls import reverse
 
 from chat import routing
 from chat.models import ChatMessage, Thread
@@ -98,3 +99,14 @@ class ChatConsumerTests(TransactionTestCase):
         self.assertTrue(await alice_ws.receive_nothing())
         self.assertEqual(await self.message_count(), 0)
         await alice_ws.disconnect()
+
+
+class ChatPageAuthTests(TestCase):
+    def test_messages_page_redirects_anonymous_users_to_login(self):
+        url = reverse('messages')
+        response = self.client.get(url)
+        self.assertRedirects(
+            response,
+            f"{reverse('login_or_register')}?next={url}",
+            fetch_redirect_response=False,
+        )

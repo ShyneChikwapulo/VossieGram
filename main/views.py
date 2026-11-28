@@ -21,7 +21,7 @@ from django.conf import settings as django_settings
 
 # Create your views here.
 
-@login_required(login_url='login_or_register')
+@login_required
 def index(request):
     user_object = User.objects.get(username=request.user.username)
     user_profile = Profile.objects.get(user=user_object)
@@ -73,7 +73,7 @@ def index(request):
     posts = Post.objects.all()
     return render(request, 'index.html', {'user_profile': user_profile, 'posts': feed_list, 'suggestions_username_profile_list':suggestions_username_profile_list[:4]})
 
-@login_required(login_url='login_or_register')
+@login_required
 def upload(request):
     if request.method == 'POST':
         user = request.user.username
@@ -96,7 +96,7 @@ def upload(request):
 
     return redirect('/')
 
-@login_required(login_url='login_or_register')
+@login_required
 def search(request):
     user_object = User.objects.get(username=request.user.username)
     user_profile = Profile.objects.get(user=user_object)
@@ -120,7 +120,7 @@ def search(request):
         username_profile_list = list(chain(*username_profile_list))
     return render(request, 'search.html', {'user_profile': user_profile, 'username_profile_list':username_profile_list})
 
-@login_required(login_url='login_or_register')
+@login_required
 @require_POST
 def like_post(request):
     try:
@@ -143,7 +143,7 @@ def like_post(request):
     return redirect('/')
 
 
-@login_required(login_url='login_or_register')
+@login_required
 def profile(request, pk):
     user_object = User.objects.get(username=pk)
     user_profile = Profile.objects.get(user=user_object)
@@ -181,7 +181,7 @@ def profile(request, pk):
     }
     return render(request, 'profile.html', context)
 
-@login_required(login_url='login_or_register')
+@login_required
 def follow(request):
     if request.method != 'POST':
         return redirect('/')
@@ -200,7 +200,7 @@ def follow(request):
     return redirect('profile', pk=user)
 
 
-@login_required(login_url='login_or_register')
+@login_required
 def settings(request):
     user_profile = Profile.objects.get(user=request.user)
 
@@ -230,7 +230,7 @@ def settings(request):
 
    
 
-@login_required(login_url='login_or_register')
+@login_required
 def logout(request):
     auth.logout(request)
     return redirect('login_or_register')
@@ -256,11 +256,11 @@ def proxy_news(request):
 
 
 
-@login_required(login_url='signin')
+@login_required
 def Library(request):
     return render(request, 'Library.html')
 
-@login_required(login_url='signin')
+@login_required
 def Book(request):
     return render(request, 'book.html')
 

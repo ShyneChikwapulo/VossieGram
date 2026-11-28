@@ -105,3 +105,15 @@ class LikePostViewTests(TestCase):
         response = self.client.post(self.url, {'post_id': self.post.id})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(LikePost.objects.count(), 0)
+
+
+class LoginRedirectTests(TestCase):
+    def test_anonymous_users_are_sent_to_the_login_page(self):
+        login_url = reverse('login_or_register')
+        urls = ['/', reverse('settings'), reverse('search'), reverse('Library'), reverse('book.html')]
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertRedirects(
+                    response, f'{login_url}?next={url}', fetch_redirect_response=False
+                )

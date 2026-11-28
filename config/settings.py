@@ -154,6 +154,8 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 NEWS_API_KEY = os.environ.get('NEWS_API_KEY', '')
 
+LOGIN_URL = 'login_or_register'
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels.layers.InMemoryChannelLayer',
