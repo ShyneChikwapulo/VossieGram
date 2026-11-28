@@ -24,3 +24,7 @@ db.sqlite3
 *.sqlite3
 media/*
 !media/blank-profile-picture.png
+
+# Frontend build
+node_modules/
+static/dist/
