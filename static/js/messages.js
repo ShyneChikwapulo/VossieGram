@@ -78,34 +78,24 @@ function displayNewMessage(message, sent_by_id, thread_id, profile_img_url) {
     }
     
     const isCurrentUser = sent_by_id == USER_ID;
-    let messageElement;
-    
-    if (isCurrentUser) {
-        messageElement = `
-            <div class="message sent">
-                <div class="message-avatar">
-                    <img src="${profile_img_url}" class="avatar-img">
-                </div>            
-                <div class="message-content">
-                    <p>${message}</p>
-                    <span class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
-                </div>
+    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+
+    // Set user-controlled values with .text()/.attr() so they are never parsed as HTML.
+    const messageElement = $(`
+        <div class="message ${isCurrentUser ? 'sent' : 'received'}">
+            <div class="message-avatar">
+                <img class="avatar-img">
             </div>
-        `;
-    } else {
-        messageElement = `
-            <div class="message received">
-                <div class="message-avatar">
-                    <img src="${profile_img_url}" class="avatar-img">
-                </div>
-                <div class="message-content">
-                    <p>${message}</p>
-                    <span class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
-                </div>
+            <div class="message-content">
+                <p></p>
+                <span class="message-time"></span>
             </div>
-        `;
-    }
-    
+        </div>
+    `);
+    messageElement.find('.avatar-img').attr('src', profile_img_url);
+    messageElement.find('p').text(message);
+    messageElement.find('.message-time').text(time);
+
     messagesContainer.append(messageElement);
     scrollToBottom(chat_id);
     updateConversationPreview(thread_id, message);
