@@ -1,0 +1,49 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VossieGram{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen overflow-x-hidden bg-canvas font-sans text-ink">
+    {# Layout for signed-in pages. The sign-in page does not extend this template. #}
+    {% include 'components/sidebar.html' %}
+
+    <div class="lg:ml-[228px]">
+        <header class="sticky top-0 z-30 flex h-[88px] items-center gap-5 border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur-xl md:px-8">
+            <span class="hidden text-sm font-semibold xl:block">{% block header_title %}{% endblock %}</span>
+            <form action="{% url 'search' %}" method="post" role="search" class="min-w-0 flex-1 xl:ml-8 xl:max-w-[430px]">
+                {% csrf_token %}
+                <label class="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200/50 bg-canvas px-4 focus-within:ring-2 focus-within:ring-blue-500">
+                    {% icon 'search' css_class='text-slate-500' %}
+                    <input type="search" name="username" aria-label="Search for people" placeholder="Search for people..." class="h-11 w-full min-w-0 bg-transparent text-sm outline-none">
+                </label>
+            </form>
+            <div class="ml-auto flex items-center gap-3">
+                <button type="button" data-open-dialog="composer" aria-label="Create post" class="btn flex items-center gap-2 bg-brand-strong text-white hover:bg-blue-800">
+                    {% icon 'plus' %}<span class="hidden sm:inline">Create post</span>
+                </button>
+                <a href="{% url 'profile' pk=user.username %}" aria-label="My profile" class="rounded-full ring-2 ring-blue-100 ring-offset-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                    {% include 'components/avatar.html' with image=user.profile.profileimg name=user.username %}
+                </a>
+            </div>
+        </header>
+
+        {% include 'components/mobile_nav.html' %}
+
+        <main class="mx-auto max-w-[1510px] p-5 md:p-8">
+            {% include 'components/flash_messages.html' %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% include 'components/composer.html' %}
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
