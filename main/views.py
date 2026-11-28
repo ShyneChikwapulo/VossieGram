@@ -10,7 +10,7 @@ from django.contrib import messages
 from .forms import PostForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse 
+from django.http import JsonResponse 
 from itertools import chain
 from django.http import JsonResponse
 import requests
