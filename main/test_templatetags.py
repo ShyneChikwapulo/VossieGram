@@ -1,10 +1,12 @@
 import re
+from datetime import timedelta
 
 from django.conf import settings
 from django.template import Context, Template
 from django.test import SimpleTestCase
+from django.utils import timezone
 
-from main.templatetags.ui import ICON_PATHS
+from main.templatetags.ui import ICON_PATHS, time_ago
 
 
 def render(source):
@@ -41,3 +43,15 @@ class IconTagTests(SimpleTestCase):
             for path in folder.rglob('*.html'):
                 used |= set(re.findall(r"{%\s*icon\s+['\"]([\w-]+)['\"]", path.read_text()))
         self.assertLessEqual(used, set(ICON_PATHS))
+
+
+class TimeAgoFilterTests(SimpleTestCase):
+    def test_recent_times_read_just_now(self):
+        self.assertEqual(time_ago(timezone.now() - timedelta(seconds=20)), 'Just now')
+
+    def test_future_times_do_not_break_the_page(self):
+        self.assertEqual(time_ago(timezone.now() + timedelta(minutes=5)), 'Just now')
+
+    def test_older_times_use_only_the_largest_unit(self):
+        self.assertEqual(time_ago(timezone.now() - timedelta(hours=3, minutes=40)), '3 hours ago')
+        self.assertEqual(time_ago(timezone.now() - timedelta(days=2, hours=5)), '2 days ago')

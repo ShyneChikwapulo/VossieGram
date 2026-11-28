@@ -1,5 +1,9 @@
+from datetime import timedelta
+
 from django import template
+from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.timesince import timesince
 
 register = template.Library()
 
@@ -53,3 +57,15 @@ def icon(name, size=5, css_class=''):
         css_class,
         path,
     )
+
+
+@register.filter
+def time_ago(value):
+    """Short relative time such as '3 hours ago'."""
+    if value is None:
+        return ''
+    if timezone.now() - value < timedelta(minutes=1):
+        return 'Just now'
+    # timesince joins the number and unit with a non-breaking space; use a plain one.
+    label = timesince(value, depth=1).replace('\xa0', ' ')
+    return f'{label} ago'
