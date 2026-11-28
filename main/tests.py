@@ -1,8 +1,13 @@
+import io
+import tempfile
 import uuid
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from .models import FollowersCount, LikePost, Post, Profile
 
@@ -117,3 +122,46 @@ class LoginRedirectTests(TestCase):
                 self.assertRedirects(
                     response, f'{login_url}?next={url}', fetch_redirect_response=False
                 )
+
+
+def image_file(name='pic.png'):
+    buffer = io.BytesIO()
+    Image.new('RGB', (1, 1)).save(buffer, 'PNG')
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
+
+
+class UploadViewTests(TestCase):
+    def setUp(self):
+        media = tempfile.TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=media.name))
+        self.alice = make_user('alice')
+        self.client.force_login(self.alice)
+        self.url = reverse('upload')
+
+    def test_valid_image_creates_a_post_owned_by_the_logged_in_user(self):
+        response = self.client.post(self.url, {'image_upload': image_file(), 'caption': 'hello'})
+        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        post = Post.objects.get()
+        self.assertEqual(post.user, 'alice')
+        self.assertEqual(post.caption, 'hello')
+
+    def test_caption_is_optional(self):
+        self.client.post(self.url, {'image_upload': image_file()})
+        self.assertEqual(Post.objects.count(), 1)
+
+    def test_missing_image_creates_nothing_and_explains_why(self):
+        response = self.client.post(self.url, {'caption': 'no image'})
+        self.assertEqual(Post.objects.count(), 0)
+        texts = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertIn('You must select an image to upload!', texts)
+
+    def test_non_image_file_is_rejected(self):
+        evil = SimpleUploadedFile('evil.html', b'<script>alert(1)</script>', content_type='text/html')
+        self.client.post(self.url, {'image_upload': evil, 'caption': 'x'})
+        self.assertEqual(Post.objects.count(), 0)
+
+    def test_get_does_not_create_anything(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        self.assertEqual(Post.objects.count(), 0)

@@ -7,6 +7,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
+from .forms import PostForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse 
@@ -75,25 +76,19 @@ def index(request):
 
 @login_required
 def upload(request):
-    if request.method == 'POST':
-        user = request.user.username
-        image = request.FILES.get('image_upload')  # Make sure this matches your form's input name
-        caption = request.POST.get('caption', '')  # Safer get() with default
+    if request.method != 'POST':
+        return redirect('/')
 
-        # Validate image exists
-        if not image:
-            messages.error(request, "You must select an image to upload!")
-            return redirect('/')  # Or return to upload page if you have one
-
-        # Create and save post
-        try:
-            new_post = Post.objects.create(user=user, image=image, caption=caption)
-            messages.success(request, "Post uploaded successfully!")
-            return redirect('/')
-        except Exception as e:
-            messages.error(request, f"Error uploading post: {str(e)}")
-            return redirect('/')
-
+    form = PostForm(request.POST, {'image': request.FILES.get('image_upload')})
+    if form.is_valid():
+        post = form.save(commit=False)
+        post.user = request.user.username
+        post.save()
+        messages.success(request, 'Post uploaded successfully!')
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
     return redirect('/')
 
 @login_required
