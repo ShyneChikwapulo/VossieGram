@@ -1,2 +1,20 @@
-/main/config.py
+# Python
+__pycache__/
+*.py[cod]
 venv/
+myenv/
+.venv/
+
+# Environment and secrets
+.env
+/main/config.py
+
+# Django
+staticfiles/
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

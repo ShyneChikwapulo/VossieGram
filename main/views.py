@@ -1,100 +1,84 @@
+import uuid
+
+from django.db import transaction
+from django.db.models import F
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
+from .forms import PostForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse 
+from django.http import JsonResponse 
 from itertools import chain
 from django.http import JsonResponse
-import random
 import requests
-from .config import NEWS_API_KEY
+from django.conf import settings as django_settings
 # from django.urls import reverse
 
-# print(NEWS_API_KEY)
 # from chat.models import Thread
 
 # Create your views here.
 
-@login_required(login_url='login_or_register')
+@login_required
 def index(request):
-    user_object = User.objects.get(username=request.user.username)
-    user_profile = Profile.objects.get(user=user_object)
+    user_profile = Profile.objects.select_related('user').get(user=request.user)
 
-    user_following_list = []
-    feed = []
+    followed_usernames = list(
+        FollowersCount.objects.filter(follower=request.user.username)
+        .values_list('user', flat=True)
+    )
 
-    user_following = FollowersCount.objects.filter(follower=request.user.username)
+    followed_profiles = Profile.objects.filter(
+        user__username__in=followed_usernames
+    ).select_related('user')
+    profile_images = {profile.user.username: profile.profileimg for profile in followed_profiles}
 
-    for users in user_following:
-        user_following_list.append(users.user)
-
-    for usernames in user_following_list:
-        feeds_lists = Post.objects.filter(user=usernames)
-        feed.append(feeds_lists)
-
-    feed_list = list(chain(*feed))
-
-    # Fetch profile images for each post
+    # Oldest first: the template reverses this list to show the newest post on top.
+    feed_list = list(
+        Post.objects.filter(user__in=list(profile_images)).order_by('created_at')
+    )
     for post in feed_list:
-        post.profile_image = Profile.objects.get(user__username=post.user).profileimg
+        post.profile_image = profile_images[post.user]
 
-    #user suggestion starts
-    all_users = User.objects.all()
-    user_following_all = []
+    suggestions = list(
+        Profile.objects.exclude(user__username__in=followed_usernames)
+        .exclude(user=request.user)
+        .select_related('user')
+        .order_by('?')[:4]
+    )
 
-    for user in user_following:
-        user_list = User.objects.get(username=user.user)
-        user_following_all.append(user_list)
+    context = {
+        'user_profile': user_profile,
+        'posts': feed_list,
+        'suggestions_username_profile_list': suggestions,
+    }
+    return render(request, 'index.html', context)
 
-    new_suggestions_list = [x for x in list(all_users) if (x not in list(user_following_all))]
-    current_user = User.objects.filter(username=request.user.username)
-    final_suggestions_list = [x for x in list(new_suggestions_list) if (x not in list(current_user))]
-    random.shuffle(final_suggestions_list)
-
-    username_profile = []
-    username_profile_list = []
-    
-    for users in final_suggestions_list:
-        username_profile.append(users.id)
-
-    for ids in username_profile:
-        profile_list = Profile.objects.filter(id_user=ids)
-        username_profile_list.append(profile_list)
-
-    suggestions_username_profile_list = list(chain(*username_profile_list))
-
-
-    posts = Post.objects.all()
-    return render(request, 'index.html', {'user_profile': user_profile, 'posts': feed_list, 'suggestions_username_profile_list':suggestions_username_profile_list[:4]})
-
-@login_required(login_url='login_or_register')
+@login_required
 def upload(request):
-    if request.method == 'POST':
-        user = request.user.username
-        image = request.FILES.get('image_upload')  # Make sure this matches your form's input name
-        caption = request.POST.get('caption', '')  # Safer get() with default
+    if request.method != 'POST':
+        return redirect('/')
 
-        # Validate image exists
-        if not image:
-            messages.error(request, "You must select an image to upload!")
-            return redirect('/')  # Or return to upload page if you have one
-
-        # Create and save post
-        try:
-            new_post = Post.objects.create(user=user, image=image, caption=caption)
-            messages.success(request, "Post uploaded successfully!")
-            return redirect('/')
-        except Exception as e:
-            messages.error(request, f"Error uploading post: {str(e)}")
-            return redirect('/')
-
+    form = PostForm(request.POST, {'image': request.FILES.get('image_upload')})
+    if form.is_valid():
+        post = form.save(commit=False)
+        post.user = request.user.username
+        post.save()
+        messages.success(request, 'Post uploaded successfully!')
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
     return redirect('/')
 
-@login_required(login_url='login_or_register')
+@login_required
 def search(request):
     user_object = User.objects.get(username=request.user.username)
     user_profile = Profile.objects.get(user=user_object)
+
+    username_profile_list = []
 
     if request.method == 'POST':
         username = request.POST['username']
@@ -113,29 +97,30 @@ def search(request):
         username_profile_list = list(chain(*username_profile_list))
     return render(request, 'search.html', {'user_profile': user_profile, 'username_profile_list':username_profile_list})
 
-@login_required(login_url='login_or_register')
+@login_required
+@require_POST
 def like_post(request):
+    try:
+        post_id = uuid.UUID(request.POST.get('post_id', ''))
+    except ValueError:
+        raise Http404('Invalid post id')
+
+    post = get_object_or_404(Post, id=post_id)
     username = request.user.username
-    post_id = request.GET.get('post_id')
 
-    post = Post.objects.get(id=post_id)
+    with transaction.atomic():
+        existing_like = LikePost.objects.filter(post_id=str(post.id), username=username)
+        if existing_like.exists():
+            existing_like.delete()
+            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
+        else:
+            LikePost.objects.create(post_id=str(post.id), username=username)
+            Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') + 1)
 
-    like_filter = LikePost.objects.filter(post_id=post_id, username=username).first()
+    return redirect('/')
 
-    if like_filter == None:
-        new_like = LikePost.objects.create(post_id=post_id, username=username)
-        new_like.save()
 
-        post.num_of_likes = post.num_of_likes+1
-        post.save()
-        return redirect('/')
-    else:
-        like_filter.delete()
-        post.num_of_likes = post.num_of_likes-1
-        post.save()
-        return redirect('/')
-
-@login_required(login_url='login_or_register')
+@login_required
 def profile(request, pk):
     user_object = User.objects.get(username=pk)
     user_profile = Profile.objects.get(user=user_object)
@@ -173,26 +158,26 @@ def profile(request, pk):
     }
     return render(request, 'profile.html', context)
 
-@login_required(login_url='login_or_register')
+@login_required
 def follow(request):
-   if request.method == 'POST':
-       follower = request.POST['follower']
-       user = request.POST['user']
+    if request.method != 'POST':
+        return redirect('/')
 
-       if FollowersCount.objects.filter(follower=follower, user=user).first():
-           delete_follower = FollowersCount.objects.get(follower=follower, user=user)
-           delete_follower.delete()
-           return redirect('/profile/'+user)
-       else:
-           new_follower = FollowersCount.objects.create(follower=follower, user=user)
-           new_follower.save()
-           return redirect('/profile/'+user)
+    follower = request.user.username
+    user = request.POST.get('user', '')
 
-   else:
-       
-       return redirect('/')
+    if not user or user == follower or not User.objects.filter(username=user).exists():
+        return redirect('/')
 
-@login_required(login_url='login_or_register')
+    existing = FollowersCount.objects.filter(follower=follower, user=user)
+    if existing.exists():
+        existing.delete()
+    else:
+        FollowersCount.objects.create(follower=follower, user=user)
+    return redirect('profile', pk=user)
+
+
+@login_required
 def settings(request):
     user_profile = Profile.objects.get(user=request.user)
 
@@ -222,7 +207,7 @@ def settings(request):
 
    
 
-@login_required(login_url='login_or_register')
+@login_required
 def logout(request):
     auth.logout(request)
     return redirect('login_or_register')
@@ -231,22 +216,28 @@ def logout(request):
 
 
 def proxy_news(request):
+    api_key = django_settings.NEWS_API_KEY
+    if not api_key:
+        return JsonResponse({'error': 'News API key is not configured'}, status=503)
     try:
-        # Make a request to the News API
-        response = requests.get(f'https://newsapi.org/v2/top-headlines?sources=bbc-news&apiKey={NEWS_API_KEY}')
-        data = response.json()
-        return JsonResponse(data)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+        response = requests.get(
+            'https://newsapi.org/v2/top-headlines',
+            params={'sources': 'bbc-news', 'apiKey': api_key},
+            timeout=5,
+        )
+        response.raise_for_status()
+        return JsonResponse(response.json())
+    except requests.RequestException:
+        return JsonResponse({'error': 'News service unavailable'}, status=502)
 
 
 
 
-@login_required(login_url='signin')
+@login_required
 def Library(request):
     return render(request, 'Library.html')
 
-@login_required(login_url='signin')
+@login_required
 def Book(request):
     return render(request, 'book.html')
 

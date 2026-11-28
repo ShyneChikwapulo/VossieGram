@@ -87,7 +87,6 @@
         <div class="profile-actions">
             <form action="/follow" method="POST" style="margin: 0;">
                 {% csrf_token %}
-                <input type="hidden" value="{{user.username}}" name="follower">
                 <input type="hidden" value="{{user_object.username}}" name="user">
                 
                 {% if user_object.username == user.username %}
