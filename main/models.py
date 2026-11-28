@@ -39,6 +39,11 @@ class LikePost(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='likes')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='likes')
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['post', 'user'], name='unique_like_per_user_and_post'),
+        ]
+
     def __str__(self):
         return f'{self.user.username} likes {self.post_id}'
 
@@ -46,6 +51,12 @@ class LikePost(models.Model):
 class FollowersCount(models.Model):
     follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='followers')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['follower', 'user'], name='unique_follow_per_pair'),
+            models.CheckConstraint(check=~models.Q(follower=models.F('user')), name='no_self_follow'),
+        ]
 
     def __str__(self):
         return f'{self.follower.username} follows {self.user.username}'

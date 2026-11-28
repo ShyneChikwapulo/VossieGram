@@ -5,7 +5,7 @@ import uuid
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -311,3 +311,29 @@ class FeedRenderingTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, '/profile/bob')
         self.assertContains(response, 'hello feed')
+
+
+class ConstraintTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.post = Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='hi')
+
+    def test_a_user_can_like_a_post_only_once(self):
+        LikePost.objects.create(post=self.post, user=self.alice)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            LikePost.objects.create(post=self.post, user=self.alice)
+
+    def test_a_follow_pair_can_exist_only_once(self):
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            FollowersCount.objects.create(follower=self.alice, user=self.bob)
+
+    def test_following_in_both_directions_is_allowed(self):
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        FollowersCount.objects.create(follower=self.bob, user=self.alice)
+        self.assertEqual(FollowersCount.objects.count(), 2)
+
+    def test_nobody_can_follow_themselves(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            FollowersCount.objects.create(follower=self.alice, user=self.alice)
