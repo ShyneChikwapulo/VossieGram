@@ -176,22 +176,22 @@ def profile(request, pk):
 
 @login_required(login_url='login_or_register')
 def follow(request):
-   if request.method == 'POST':
-       follower = request.POST['follower']
-       user = request.POST['user']
+    if request.method != 'POST':
+        return redirect('/')
 
-       if FollowersCount.objects.filter(follower=follower, user=user).first():
-           delete_follower = FollowersCount.objects.get(follower=follower, user=user)
-           delete_follower.delete()
-           return redirect('/profile/'+user)
-       else:
-           new_follower = FollowersCount.objects.create(follower=follower, user=user)
-           new_follower.save()
-           return redirect('/profile/'+user)
+    follower = request.user.username
+    user = request.POST.get('user', '')
 
-   else:
-       
-       return redirect('/')
+    if not user or user == follower or not User.objects.filter(username=user).exists():
+        return redirect('/')
+
+    existing = FollowersCount.objects.filter(follower=follower, user=user)
+    if existing.exists():
+        existing.delete()
+    else:
+        FollowersCount.objects.create(follower=follower, user=user)
+    return redirect('profile', pk=user)
+
 
 @login_required(login_url='login_or_register')
 def settings(request):
