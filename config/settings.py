@@ -52,7 +52,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'chat',
     'main',
-    
+    'library',
 ]
 
 ASGI_APPLICATION = 'config.asgi.application'
@@ -156,6 +156,11 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 NEWS_API_KEY = os.environ.get('NEWS_API_KEY', '')
 
 LOGIN_URL = 'login_or_register'
+
+# Book sources (see library/providers). Open Library asks API clients to identify
+# themselves, so set a contact address for the User-Agent header.
+BOOKS_CONTACT_EMAIL = os.environ.get('BOOKS_CONTACT_EMAIL', '')
+BOOKS_HTTP_TIMEOUT = float(os.environ.get('BOOKS_HTTP_TIMEOUT', '8'))
 
 CHANNEL_LAYERS = {
     'default': {
