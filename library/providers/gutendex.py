@@ -47,7 +47,11 @@ class GutendexProvider:
             params['search'] = query.strip()
         data = get_json(BOOKS_URL, params)
         books = [book for item in data.get('results', []) if (book := self.parse(item))]
-        return ProviderPage(books=books, total=int(data.get('count') or 0))
+        return ProviderPage(
+            books=books,
+            total=int(data.get('count') or 0),
+            has_more=bool(data.get('next')),
+        )
 
     def parse(self, item):
         book_id = item.get('id')

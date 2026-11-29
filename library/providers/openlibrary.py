@@ -44,7 +44,8 @@ class OpenLibraryProvider:
             'page': page,
         })
         books = [book for doc in data.get('docs', []) if (book := self.parse(doc, textbooks))]
-        return ProviderPage(books=books, total=int(data.get('numFound') or 0))
+        total = int(data.get('numFound') or 0)
+        return ProviderPage(books=books, total=total, has_more=page * per_page < total)
 
     def parse(self, doc, textbooks=False):
         key = doc.get('key')
