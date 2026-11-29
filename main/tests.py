@@ -202,6 +202,13 @@ class UploadViewTests(TestCase):
         self.assertRedirects(response, '/', fetch_redirect_response=False)
         self.assertEqual(Post.objects.count(), 0)
 
+    def test_oversized_image_is_rejected(self):
+        big = SimpleUploadedFile('big.png', b'0' * (5 * 1024 * 1024 + 1), content_type='image/png')
+        response = self.client.post(self.url, {'image_upload': big, 'caption': 'x'})
+        self.assertEqual(Post.objects.count(), 0)
+        texts = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertIn('Images must be 5 MB or smaller.', texts)
+
 
 class IndexViewTests(TestCase):
     def setUp(self):
@@ -648,3 +655,65 @@ class NextRedirectTests(TestCase):
         response = self.client.get('/', {'feed': 'following'})
         self.assertContains(response, f'name="next" value="/?feed=following#post-{self.post.id}"')
         self.assertContains(response, 'name="next" value="/?feed=following"')
+
+
+class SettingsPageTests(TestCase):
+    def setUp(self):
+        media = tempfile.TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=media.name))
+        self.alice = make_user('alice')
+        Profile.objects.filter(user=self.alice).update(bio='Old bio', location='Durban')
+        self.client.force_login(self.alice)
+        self.url = reverse('settings')
+
+    def profile(self):
+        return Profile.objects.get(user=self.alice)
+
+    def post(self, **data):
+        return self.client.post(self.url, {'bio': 'x', 'location': 'y', **data})
+
+    def test_page_uses_the_base_layout_and_prefills_the_form(self):
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'settings.html')
+        self.assertTemplateUsed(response, 'base.html')
+        self.assertContains(response, 'Old bio')
+        self.assertContains(response, 'value="Durban"')
+        self.assertContains(response, 'enctype="multipart/form-data"')
+
+    def test_saving_updates_the_profile_and_confirms(self):
+        response = self.post(bio='New bio', location='Cape Town')
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertEqual((self.profile().bio, self.profile().location), ('New bio', 'Cape Town'))
+        texts = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertIn('Your profile has been updated.', texts)
+
+    def test_a_new_photo_replaces_the_old_one(self):
+        self.post(profileimg=image_file('me.png'))
+        self.assertIn('me', self.profile().profileimg.name)
+
+    def test_saving_without_a_photo_keeps_the_current_one(self):
+        before = self.profile().profileimg.name
+        self.post()
+        self.assertEqual(self.profile().profileimg.name, before)
+
+    def test_non_image_uploads_are_rejected(self):
+        evil = SimpleUploadedFile('evil.html', b'<script>alert(1)</script>', content_type='text/html')
+        response = self.post(profileimg=evil)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'role="alert"')
+        self.assertEqual(self.profile().bio, 'Old bio')
+
+    def test_oversized_uploads_are_rejected(self):
+        big = SimpleUploadedFile('big.png', b'0' * (5 * 1024 * 1024 + 1), content_type='image/png')
+        response = self.post(profileimg=big)
+        self.assertContains(response, 'Images must be 5 MB or smaller.')
+        self.assertEqual(self.profile().bio, 'Old bio')
+
+    def test_overlong_bios_are_rejected(self):
+        response = self.post(bio='x' * 501)
+        self.assertContains(response, 'role="alert"')
+        self.assertEqual(self.profile().bio, 'Old bio')
+
+    def test_missing_fields_no_longer_crash(self):
+        self.assertEqual(self.client.post(self.url, {}).status_code, 302)

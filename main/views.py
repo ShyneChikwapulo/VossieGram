@@ -8,7 +8,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
-from .forms import PostForm
+from .forms import PostForm, ProfileForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse 
@@ -170,30 +170,15 @@ def settings(request):
     user_profile = Profile.objects.get(user=request.user)
 
     if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=user_profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('settings')
+    else:
+        form = ProfileForm(instance=user_profile)
 
-        if request.FILES.get('image') == None:
-            image = user_profile.profileimg
-            bio = request.POST['bio']
-            location = request.POST['location']
-
-            user_profile.profileimg  = image
-            user_profile.bio = bio
-            user_profile.location = location
-            user_profile.save()
-        if request.FILES.get('image') != None:
-            image = request.FILES.get('image')
-            bio = request.POST['bio']
-            location = request.POST['location']
-
-            user_profile.profileimg  = image
-            user_profile.bio = bio
-            user_profile.location = location
-            user_profile.save()
-        return redirect('settings')
-
-    return render(request, 'setting.html',{'user_profile': user_profile, 'is_settings_page': True   })
-
-   
+    return render(request, 'settings.html', {'form': form, 'user_profile': user_profile})
 
 @login_required
 def logout(request):
