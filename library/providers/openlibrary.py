@@ -5,6 +5,7 @@ from library.books import ACCESS_BORROW, ACCESS_INFO, ACCESS_OPEN, Book
 
 from .base import BookNotFound, ProviderError, ProviderPage
 from .http import get_json
+from .text import iso_languages
 
 SEARCH_URL = 'https://openlibrary.org/search.json'
 SEARCH_FIELDS = ','.join([
@@ -15,12 +16,6 @@ COVER_URL = 'https://covers.openlibrary.org/b/id/{}-M.jpg'
 WORK_URL = 'https://openlibrary.org/works/{}.json'
 WORK_ID = re.compile(r'OL\d+W')
 
-# Open Library uses three-letter MARC language codes.
-LANGUAGES = {
-    'eng': 'en', 'fre': 'fr', 'ger': 'de', 'spa': 'es', 'ita': 'it', 'por': 'pt',
-    'dut': 'nl', 'rus': 'ru', 'lat': 'la', 'chi': 'zh', 'jpn': 'ja', 'afr': 'af',
-    'zul': 'zu', 'xho': 'xh', 'sot': 'st', 'tsn': 'tn',
-}
 ACCESS = {'public': ACCESS_OPEN, 'borrowable': ACCESS_BORROW}
 
 MAX_SUBJECTS = 8
@@ -73,7 +68,7 @@ class OpenLibraryProvider:
             year=doc.get('first_publish_year'),
             subjects=tuple(subjects[:MAX_SUBJECTS]),
             isbns=tuple((doc.get('isbn') or [])[:MAX_ISBNS]),
-            languages=tuple(LANGUAGES[code] for code in doc.get('language') or [] if code in LANGUAGES),
+            languages=iso_languages(doc.get('language')),
             publisher=publishers[0] if publishers else '',
             is_textbook=textbooks or any('textbook' in subject.lower() for subject in subjects),
             access=access,

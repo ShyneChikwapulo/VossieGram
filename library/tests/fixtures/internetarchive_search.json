@@ -1,0 +1,131 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 290,
+    "params": {
+      "query": "(title:algebra OR subject:algebra) AND mediatype:texts AND NOT access-restricted-item:true AND (collection:(opentextbooklibrary OR gutenberg) OR licenseurl:(*creativecommons.org* OR *publicdomain*))",
+      "qin": "(title:(algebra) OR subject:(algebra)) AND mediatype:texts AND NOT access-restricted-item:true AND (collection:(opentextbooklibrary OR gutenberg) OR licenseurl:(*creativecommons.org* OR *publicdomain*))",
+      "fields": "identifier,title,creator,year,description,language,subject,licenseurl,collection",
+      "wt": "json",
+      "sort": "downloads desc",
+      "rows": 5,
+      "start": 0
+    }
+  },
+  "response": {
+    "numFound": 1133,
+    "start": 0,
+    "docs": [
+      {
+        "collection": [
+          "opentextbooklibrary",
+          "patron-library-collection",
+          "fav-notend",
+          "fav-talha_khan355",
+          "fav-myler_zetta"
+        ],
+        "creator": [
+          "Annamaria Farbizio",
+          "Andrew Gloag",
+          "Melissa Kramer",
+          "Anne Gloag"
+        ],
+        "identifier": "ost-math-ck_12_algebra___basic",
+        "language": "eng",
+        "licenseurl": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "subject": [
+          "basic",
+          "math",
+          "algebra"
+        ],
+        "title": "Algebra - Basic",
+        "year": 2012
+      },
+      {
+        "collection": [
+          "booksbylanguage_spanish",
+          "booksbylanguage",
+          "fav-bia_palavecino",
+          "fav-enzo_rodriguez",
+          "fav-latrucha16"
+        ],
+        "creator": "Abu Hassan Al-Hemyari",
+        "description": "Aritmética Teoría de Conjuntos Lógica Álgebra Geometría Trigonometría Geometría Analítica Cálculo Diferencial e Integral",
+        "identifier": "matematicas-simplificadas-4ta-edicion",
+        "language": "spa",
+        "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "subject": [
+          "Aritmética",
+          "Teoría de Conjuntos",
+          "Lógica",
+          "Álgebra",
+          "Geometría"
+        ],
+        "title": "Matemáticas S (4ta Edición)",
+        "year": 2023
+      },
+      {
+        "collection": [
+          "opentextbooklibrary",
+          "patron-library-collection",
+          "fav-kvpmumbai",
+          "fav-just4comments",
+          "fav-mr_l854"
+        ],
+        "creator": "Leonard I. Schiff",
+        "identifier": "ost-physics-schiff-quantummechanics",
+        "language": "eng",
+        "subject": [
+          "schrodinger",
+          "dirac",
+          "eigenfunctions",
+          "symmetry",
+          "matrix algebra"
+        ],
+        "title": "Quantum Mechanics",
+        "year": 1968
+      },
+      {
+        "collection": [
+          "opentextbooklibrary",
+          "patron-library-collection",
+          "fav---victor--",
+          "fav-_r_358",
+          "fav-alexander330"
+        ],
+        "creator": [
+          "Manjula Sharma",
+          "Paul Peter Urone",
+          "Kim Dirks",
+          "Roger Hinrichs"
+        ],
+        "identifier": "ost-physics-col11406",
+        "language": "eng",
+        "subject": [
+          "introductory",
+          "physics",
+          "classical mechanics",
+          "algebra"
+        ],
+        "title": "College Physics",
+        "year": 2012
+      },
+      {
+        "collection": [
+          "folkscanomy_mathematics",
+          "folkscanomy",
+          "fav-delavega_tesla",
+          "fav-estef_nia_r_p_campos",
+          "fav-mirela_menezes"
+        ],
+        "creator": "Domingues Iezzi",
+        "description": "A consagrada obra dos professores Hygino Domingues e Gelson Iezzi",
+        "identifier": "algebramodernadominguesiezzi",
+        "language": "por",
+        "licenseurl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "subject": "algebra",
+        "title": "Algebra Moderna Domingues Iezzi"
+      }
+    ]
+  }
+}
