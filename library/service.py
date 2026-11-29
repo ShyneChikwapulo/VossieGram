@@ -2,7 +2,7 @@ import hashlib
 import json
 import logging
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
@@ -90,13 +90,27 @@ def dedupe(books):
     return kept
 
 
+def down_key(name):
+    return f'library:source-down:v1:{name}'
+
+
+def mark_down(name):
+    """Skip a failing source for a while so that every search does not wait on it."""
+    cache.set(down_key(name), True, settings.BOOKS_SOURCE_COOLDOWN)
+
+
 def query_sources(providers, names, query, kind, page, per_page):
     """Ask the named sources in parallel. A failing source is reported, never raised."""
-    pages, failed = {}, []
-    if not names:
+    pages, failed, active = {}, [], []
+    for name in names:
+        if cache.get(down_key(name)):
+            failed.append(providers[name].label)  # failed recently: skipped for the cooldown
+        else:
+            active.append(name)
+    if not active:
         return pages, failed
 
-    pool = ThreadPoolExecutor(max_workers=len(names))
+    pool = ThreadPoolExecutor(max_workers=len(active))
     try:
         futures = {
             name: pool.submit(
@@ -107,19 +121,31 @@ def query_sources(providers, names, query, kind, page, per_page):
                 page=page,
                 per_page=per_page,
             )
-            for name in names
+            for name in active
         }
+        done, _ = wait(list(futures.values()), timeout=settings.BOOKS_SEARCH_DEADLINE)
         for name, future in futures.items():
+            label = providers[name].label
+            if future not in done:
+                logger.warning(
+                    'Book source %s did not answer within %ss', name, settings.BOOKS_SEARCH_DEADLINE
+                )
+                mark_down(name)
+                failed.append(label)
+                continue
             try:
-                pages[name] = future.result(timeout=settings.BOOKS_HTTP_TIMEOUT + 4)
+                pages[name] = future.result()
             except ProviderError as error:
                 logger.warning('Book source %s unavailable: %s', name, error)
-                failed.append(providers[name].label)
+                mark_down(name)
+                failed.append(label)
             except Exception:
                 logger.exception('Book source %s failed unexpectedly', name)
-                failed.append(providers[name].label)
+                mark_down(name)
+                failed.append(label)
     finally:
-        # Do not let a hung source hold the response; its request has its own timeout.
+        # A source that missed the deadline keeps running until its own request
+        # timeout; do not wait for it.
         pool.shutdown(wait=False, cancel_futures=True)
     return pages, failed
 

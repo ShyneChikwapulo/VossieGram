@@ -161,6 +161,10 @@ LOGIN_URL = 'login_or_register'
 # themselves, so set a contact address for the User-Agent header.
 BOOKS_CONTACT_EMAIL = os.environ.get('BOOKS_CONTACT_EMAIL', '')
 BOOKS_HTTP_TIMEOUT = float(os.environ.get('BOOKS_HTTP_TIMEOUT', '8'))
+# A search waits at most this long for all sources; a slow or failing source is
+# then skipped for the cooldown (seconds) so later searches do not wait on it.
+BOOKS_SEARCH_DEADLINE = float(os.environ.get('BOOKS_SEARCH_DEADLINE', '6'))
+BOOKS_SOURCE_COOLDOWN = int(os.environ.get('BOOKS_SOURCE_COOLDOWN', '60'))
 
 CHANNEL_LAYERS = {
     'default': {

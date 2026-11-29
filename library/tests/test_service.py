@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 
 from library.books import ACCESS_BORROW, ACCESS_INFO, ACCESS_OPEN, Book
 from library.providers.base import BookNotFound, ProviderError, ProviderPage
-from library.service import dedupe, get_book, search_books
+from library.service import dedupe, down_key, get_book, search_books
 
 
 def make_book(provider, external_id, title=None, authors=(), access=ACCESS_INFO, isbns=(), **extra):
@@ -146,6 +146,7 @@ class SearchCachingTests(ServiceTestCase):
         with self.assertLogs('library.service', level='WARNING'):
             self.assertTrue(search_books('x', providers=providers).failed)
         providers['openlibrary'].error = None
+        cache.delete(down_key('openlibrary'))  # the cooldown would otherwise skip it
         self.assertEqual(search_books('x', providers=providers).failed, [])
         self.assertEqual(len(providers['openlibrary'].calls), 2)
 
