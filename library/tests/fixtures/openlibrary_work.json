@@ -1,0 +1,45 @@
+{
+  "subjects": [
+    "Calculus",
+    "Problems, exercises",
+    "Analyse (wiskunde)",
+    "Calcul infinitésimal",
+    "Cálculo"
+  ],
+  "key": "/works/OL100903W",
+  "title": "Calculus",
+  "authors": [
+    {
+      "author": {
+        "key": "/authors/OL32369A"
+      },
+      "type": {
+        "key": "/type/author_role"
+      }
+    }
+  ],
+  "type": {
+    "key": "/type/work"
+  },
+  "covers": [
+    364094,
+    363739,
+    3882367,
+    3886536,
+    1258541
+  ],
+  "description": {
+    "type": "/type/text",
+    "value": "James Stewart's CALCULUS texts are widely renowned for their mathematical precision and accuracy, clarity of exposition, and outstanding examples and problem sets. Millions of students worldwide have explored calculus through Stewart's trademark style, while instructors have turned to his approach time and time again. In the Eighth Edition of CALCULUS, Stewart continues to set the standard for the course while adding carefully revised content. The patient explanations, superb exercises, focus on problem solving, and carefully graded problem sets that have made Stewart's texts best-sellers cont..."
+  },
+  "latest_revision": 23,
+  "revision": 23,
+  "created": {
+    "type": "/type/datetime",
+    "value": "2009-10-17T17:59:12.548417"
+  },
+  "last_modified": {
+    "type": "/type/datetime",
+    "value": "2024-08-26T17:18:38.524536"
+  }
+}

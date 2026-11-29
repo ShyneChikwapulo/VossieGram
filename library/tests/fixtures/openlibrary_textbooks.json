@@ -1,0 +1,689 @@
+{
+  "numFound": 478,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 478,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "subject:textbooks calculus",
+  "offset": null,
+  "docs": [
+    {
+      "author_alternative_name": [
+        "JAMES STEWART"
+      ],
+      "author_key": [
+        "OL32369A"
+      ],
+      "author_name": [
+        "James Stewart"
+      ],
+      "contributor": [
+        "Davison, T. M. K.",
+        "Ferroni, Bryan."
+      ],
+      "cover_edition_key": "OL7784971M",
+      "cover_i": 364094,
+      "ddc": [
+        "515.15 s",
+        "515",
+        "515.15"
+      ],
+      "ebook_access": "printdisabled",
+      "ebook_count_i": 12,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 29,
+      "edition_key": [
+        "OL58356522M",
+        "OL25273325M",
+        "OL27983777M",
+        "OL28438837M",
+        "OL28463351M"
+      ],
+      "first_publish_year": 1986,
+      "format": [
+        "hardcover",
+        "Hardcover",
+        "Paperback"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculus0000stew_k4y8",
+        "calculusearlyvec0000jame",
+        "multivariablecal0000stew",
+        "calculusimth151m0000stew",
+        "calculus0000stew_j8a1"
+      ],
+      "ia_collection": [
+        "internetarchivebooks",
+        "printdisabled"
+      ],
+      "isbn": [
+        "9780840058188",
+        "0534497225",
+        "053439339X",
+        "9780534425005",
+        "9780534982683"
+      ],
+      "key": "/works/OL100903W",
+      "language": [
+        "eng"
+      ],
+      "last_modified_i": 1781326151,
+      "lcc": [
+        "QA-0303.00000000.S88254 1989",
+        "QA-0303.00000000.S8825 1987",
+        "QA-0303.00000000.S88252 1999",
+        "QA-0303.00000000.S8825 2011",
+        "QA-0303.00000000.S8825 1991"
+      ],
+      "lccn": [
+        "2010936608",
+        "2015937035",
+        "94029764",
+        "2002112186",
+        "90020282"
+      ],
+      "number_of_pages_median": 1057,
+      "oclc": [
+        "651906312",
+        "892432745",
+        "52203357",
+        "30979420",
+        "900726921"
+      ],
+      "osp_count": 12853,
+      "printdisabled_s": "OL27983777M;OL7784971M;OL9573754M;OL26499492M;OL32763262M;OL365421M;OL22366363M;OL21408680M;OL387003M;OL1862600M;OL2713208M",
+      "public_scan_b": false,
+      "publish_date": [
+        "1991",
+        "December 1986",
+        "June 1989",
+        "2008",
+        "1989"
+      ],
+      "publish_place": [
+        "Monterey, California",
+        "Pacific Grove, Cal",
+        "Pacific Grove, Calif",
+        "Monterey, Calif",
+        "Toronto"
+      ],
+      "publish_year": [
+        2016,
+        2017,
+        1986,
+        1987,
+        1989
+      ],
+      "publisher": [
+        "Wadsworth Pub Co",
+        "Brooks/Cole, Cengage Learning",
+        "Brooks/Cole Publishing Company",
+        "Brooks Cole",
+        "Breton Pub Co"
+      ],
+      "seed": [
+        "/books/OL58356522M",
+        "/books/OL25273325M",
+        "/books/OL27983777M",
+        "/books/OL28438837M",
+        "/books/OL28463351M"
+      ],
+      "title": "Calculus",
+      "title_suggest": "Calculus",
+      "type": "work",
+      "id_goodreads": [
+        "2705093",
+        "1766431",
+        "4815010",
+        "4815010",
+        "1674025"
+      ],
+      "id_librarything": [
+        "2471382",
+        "2471382",
+        "45833",
+        "45833",
+        "45833"
+      ],
+      "subject": [
+        "Calculus",
+        "Problems, exercises",
+        "Analyse (wiskunde)",
+        "Calcul infinitésimal",
+        "Cálculo"
+      ],
+      "ia_box_id": [
+        "IA177001"
+      ],
+      "ratings_average": 3.9047618,
+      "ratings_sortable": 3.2855322,
+      "ratings_count": 21,
+      "ratings_count_1": 2,
+      "ratings_count_2": 2,
+      "ratings_count_3": 2,
+      "ratings_count_4": 5,
+      "ratings_count_5": 10,
+      "readinglog_count": 785,
+      "want_to_read_count": 695,
+      "currently_reading_count": 61,
+      "already_read_count": 29,
+      "stopped_reading_count": 0,
+      "trending_score_hourly_11": 1,
+      "trending_score_hourly_10": 0,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 0,
+      "trending_score_hourly_15": 0,
+      "trending_score_hourly_14": 0,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 1,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 0,
+      "_root_": "/works/OL100903W",
+      "trending_score_hourly_0": 11,
+      "trending_score_hourly_1": 0,
+      "trending_score_hourly_2": 1,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 0,
+      "trending_score_hourly_5": 0,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 1,
+      "trending_score_hourly_9": 0,
+      "subject_facet": [
+        "515",
+        "Analyse (wiskunde)",
+        "Analyse numérique",
+        "Analysis",
+        "Analytic Geometry"
+      ],
+      "trending_z_score": 1.1098139,
+      "trending_score_hourly_sum": 16,
+      "ddc_sort": "515.15 s",
+      "trending_score_daily_5": 14,
+      "trending_score_daily_6": 7,
+      "trending_score_daily_1": 4,
+      "lcc_sort": "QA-0303.00000000.S88254 1989",
+      "trending_score_daily_2": 19,
+      "trending_score_daily_3": 2,
+      "trending_score_daily_4": 9,
+      "subject_key": [
+        "515",
+        "analyse_(wiskunde)",
+        "analyse_numérique",
+        "analysis",
+        "analytic_geometry"
+      ],
+      "trending_score_daily_0": 7,
+      "trending_score_hourly_20": 1,
+      "publisher_facet": [
+        "1995",
+        "Breton Pub Co",
+        "Brooks / Cole",
+        "Brooks Cole",
+        "Brooks/Cole"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 0,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883164648113438720,
+      "author_facet": [
+        "OL32369A James Stewart"
+      ]
+    },
+    {
+      "author_alternative_name": [
+        "S. P. Thompson",
+        "Thompson, Sylvanus Phillips",
+        "Silvanus Thompson",
+        "Thompson, Sylvanus P.",
+        "Silvanus P. Thompson"
+      ],
+      "author_key": [
+        "OL112716A"
+      ],
+      "author_name": [
+        "Silvanus Phillips Thompson"
+      ],
+      "contributor": [
+        "Gardner, Martin, 1914-",
+        "Martin Gardner (Editor)"
+      ],
+      "cover_edition_key": "OL4106318M",
+      "cover_i": 173276,
+      "ddc": [
+        "517",
+        "515"
+      ],
+      "ebook_access": "public",
+      "ebook_count_i": 6,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 30,
+      "edition_key": [
+        "OL61382135M",
+        "OL59172577M",
+        "OL30228744M",
+        "OL30348342M",
+        "OL27355724M"
+      ],
+      "first_publish_year": 1914,
+      "first_sentence": [
+        "The preliminary terror, which chokes off most high school students from even attempting to learn how to calculate, can be abolished once for all by simply stating what is the meaning-in common-sense terms-of the two principal symbols that are used in calculating."
+      ],
+      "format": [
+        "hardcover",
+        "Paperback"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculusmadeeasy00thom_850",
+        "calculusmadeeasy0000silv_e6j3",
+        "calculusmadeeasy1983thom",
+        "calculusmadeeasy1983thom",
+        "calculusmadeeasy00thom_0"
+      ],
+      "ia_collection": [
+        "americana",
+        "delawarecountydistrictlibrary",
+        "internet-books",
+        "internetarchivebooks",
+        "printdisabled"
+      ],
+      "isbn": [
+        "9788970445328",
+        "0894901494",
+        "0333772431",
+        "9798654926715",
+        "9781629920283"
+      ],
+      "key": "/works/OL1084219W",
+      "language": [
+        "eng"
+      ],
+      "last_modified_i": 1782101429,
+      "lcc": [
+        "QA-0303.00000000.T45 1966",
+        "QA-0303.00000000.T45 1927",
+        "QA-0303.00000000 T45 1919",
+        "QA-0303.00000000.T45 1980",
+        "QA-0303.00000000.T45 1987"
+      ],
+      "lccn": [
+        "86013377",
+        "80021033",
+        "19012481",
+        "31033115",
+        "98010433"
+      ],
+      "lending_edition_s": "OL19960414M",
+      "lending_identifier_s": "calculusmadeeasy00thom_850",
+      "number_of_pages_median": 265,
+      "oclc": [
+        "6127763",
+        "1228844",
+        "13666242",
+        "1139117",
+        "14438038"
+      ],
+      "osp_count": 74,
+      "printdisabled_s": "OL18956019M;OL24763927M;OL24670153M;OL351037M;OL4106318M",
+      "public_scan_b": true,
+      "publish_date": [
+        "1983",
+        "1987",
+        "1965",
+        "1927",
+        "Aug 27, 1944"
+      ],
+      "publish_place": [
+        "London",
+        "New York",
+        "Hillside, N.J"
+      ],
+      "publish_year": [
+        1921,
+        1927,
+        1942,
+        1944,
+        1946
+      ],
+      "publisher": [
+        "St. Martin's P",
+        "Palgrave Macmillan",
+        "Enslow Publishers",
+        "St. Martin's P.",
+        "Fairhaven Press"
+      ],
+      "seed": [
+        "/books/OL61382135M",
+        "/books/OL59172577M",
+        "/books/OL30228744M",
+        "/books/OL30348342M",
+        "/books/OL27355724M"
+      ],
+      "title": "Calculus Made Easy",
+      "title_suggest": "Calculus Made Easy",
+      "type": "work",
+      "id_amazon": [
+        "1629920282",
+        "B0007DUYKG"
+      ],
+      "id_doi": [
+        "10.1604/9781409724674"
+      ],
+      "id_librarything": [
+        "124800",
+        "124800",
+        "124800",
+        "124800",
+        "124800"
+      ],
+      "id_goodreads": [
+        "3749786",
+        "993292",
+        "6639",
+        "818063",
+        "2184906"
+      ],
+      "subject": [
+        "Calculus",
+        "Textbooks",
+        "Mathematics textbooks",
+        "Calculus textbooks",
+        "Analyse (wiskunde)"
+      ],
+      "ia_box_id": [
+        "IA1529909",
+        "IA119909",
+        "IA110402"
+      ],
+      "ratings_average": 3.6666667,
+      "ratings_sortable": 2.810898,
+      "ratings_count": 9,
+      "ratings_count_1": 1,
+      "ratings_count_2": 1,
+      "ratings_count_3": 2,
+      "ratings_count_4": 1,
+      "ratings_count_5": 4,
+      "readinglog_count": 188,
+      "want_to_read_count": 171,
+      "currently_reading_count": 7,
+      "already_read_count": 10,
+      "stopped_reading_count": 0,
+      "trending_score_hourly_11": 0,
+      "trending_score_hourly_10": 0,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 0,
+      "trending_score_hourly_15": 0,
+      "trending_score_hourly_14": 1,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 0,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 1,
+      "_root_": "/works/OL1084219W",
+      "trending_score_hourly_0": 0,
+      "trending_score_hourly_1": 1,
+      "trending_score_hourly_2": 0,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 1,
+      "trending_score_hourly_5": 2,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 0,
+      "trending_score_hourly_9": 0,
+      "subject_facet": [
+        "Analyse (wiskunde)",
+        "Calculus",
+        "Calculus textbooks",
+        "Càlcul",
+        "Cálculo diferencial e integral"
+      ],
+      "trending_z_score": 0.0,
+      "trending_score_hourly_sum": 6,
+      "ddc_sort": "517",
+      "trending_score_daily_5": 5,
+      "trending_score_daily_6": 4,
+      "trending_score_daily_1": 0,
+      "lcc_sort": "QA-0303.00000000.T45 1966",
+      "trending_score_daily_2": 1,
+      "trending_score_daily_3": 0,
+      "trending_score_daily_4": 13,
+      "subject_key": [
+        "analyse_(wiskunde)",
+        "calculus",
+        "calculus_textbooks",
+        "càlcul",
+        "cálculo_diferencial_e_integral"
+      ],
+      "trending_score_daily_0": 0,
+      "trending_score_hourly_20": 0,
+      "publisher_facet": [
+        "Enslow Publishers",
+        "Fairhaven Press",
+        "Independently Published",
+        "Macmillan",
+        "Macmillan and co., limited"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 0,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883172112578904066,
+      "author_facet": [
+        "OL112716A Silvanus Phillips Thompson"
+      ]
+    },
+    {
+      "author_key": [
+        "OL727541A"
+      ],
+      "author_name": [
+        "Dennis D. Berkey"
+      ],
+      "contributor": [
+        "Blanchard, Paul, 1951-"
+      ],
+      "cover_edition_key": "OL2396751M",
+      "cover_height": 3961,
+      "cover_i": 6793847,
+      "cover_width": 3077,
+      "ddc": [
+        "515"
+      ],
+      "ebook_access": "borrowable",
+      "ebook_count_i": 1,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 9,
+      "edition_key": [
+        "OL46960573M",
+        "OL2396751M",
+        "OL22705325M",
+        "OL9944563M",
+        "OL3177570M"
+      ],
+      "first_publish_year": 1984,
+      "format": [
+        "Paperback"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculus00berk"
+      ],
+      "ia_collection": [
+        "inlibrary",
+        "internetarchivebooks",
+        "openlibrary-d-ol",
+        "printdisabled"
+      ],
+      "isbn": [
+        "0030088992",
+        "9780030469275",
+        "9780030089077",
+        "0030089077",
+        "9780030089022"
+      ],
+      "key": "/works/OL3974850W",
+      "language": [
+        "eng"
+      ],
+      "last_modified_i": 1781710223,
+      "lcc": [
+        "QA-0303.00000000.B48 1988",
+        "QA-0303.00000000.B48 1992",
+        "QA-0303.00000000.B485 1992",
+        "QA-0303.00000000",
+        "QA-0303.00000000.B48 1984"
+      ],
+      "lccn": [
+        "83020046",
+        "87026531",
+        "91053208"
+      ],
+      "lending_edition_s": "OL2396751M",
+      "lending_identifier_s": "calculus00berk",
+      "number_of_pages_median": 1062,
+      "oclc": [
+        "29290376",
+        "20366958"
+      ],
+      "osp_count": 15,
+      "printdisabled_s": "OL2396751M",
+      "public_scan_b": false,
+      "publish_date": [
+        "1992",
+        "December 1987",
+        "1988",
+        "November 1997",
+        "1988-01-01"
+      ],
+      "publish_place": [
+        "New York",
+        "London",
+        "Fort Worth",
+        "Philadelphia"
+      ],
+      "publish_year": [
+        1984,
+        1987,
+        1988,
+        1992,
+        1997
+      ],
+      "publisher": [
+        "Saunders College Publishing",
+        "Saunders College Pub.",
+        "Harcourt Brace College Publishers",
+        "Saunders College Pub"
+      ],
+      "seed": [
+        "/books/OL46960573M",
+        "/books/OL2396751M",
+        "/books/OL22705325M",
+        "/books/OL9944563M",
+        "/books/OL3177570M"
+      ],
+      "title": "Calculus",
+      "title_suggest": "Calculus",
+      "type": "work",
+      "id_goodreads": [
+        "2911351",
+        "2911351",
+        "5146287",
+        "3102658",
+        "2911351"
+      ],
+      "id_librarything": [
+        "674007",
+        "674007",
+        "674007",
+        "674007",
+        "674007"
+      ],
+      "subject": [
+        "Calculus",
+        "Textbooks",
+        "Mathematics textbooks",
+        "Calculus textbooks"
+      ],
+      "ia_box_id": [
+        "IA116322"
+      ],
+      "ratings_average": 5.0,
+      "ratings_sortable": 2.6973765,
+      "ratings_count": 2,
+      "ratings_count_1": 0,
+      "ratings_count_2": 0,
+      "ratings_count_3": 0,
+      "ratings_count_4": 0,
+      "ratings_count_5": 2,
+      "readinglog_count": 61,
+      "want_to_read_count": 53,
+      "currently_reading_count": 5,
+      "already_read_count": 3,
+      "stopped_reading_count": 0,
+      "trending_score_hourly_11": 0,
+      "trending_score_hourly_10": 0,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 0,
+      "trending_score_hourly_15": 0,
+      "trending_score_hourly_14": 0,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 0,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 0,
+      "_root_": "/works/OL3974850W",
+      "trending_score_hourly_0": 0,
+      "trending_score_hourly_1": 0,
+      "trending_score_hourly_2": 0,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 0,
+      "trending_score_hourly_5": 0,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 0,
+      "trending_score_hourly_9": 0,
+      "subject_facet": [
+        "Calculus",
+        "Calculus textbooks",
+        "Mathematics textbooks",
+        "Textbooks"
+      ],
+      "trending_z_score": 0.0,
+      "trending_score_hourly_sum": 0,
+      "ddc_sort": "515",
+      "trending_score_daily_5": 0,
+      "trending_score_daily_6": 0,
+      "trending_score_daily_1": 0,
+      "lcc_sort": "QA-0303.00000000.B485 1992",
+      "trending_score_daily_2": 0,
+      "trending_score_daily_3": 0,
+      "trending_score_daily_4": 1,
+      "subject_key": [
+        "calculus",
+        "calculus_textbooks",
+        "mathematics_textbooks",
+        "textbooks"
+      ],
+      "trending_score_daily_0": 0,
+      "trending_score_hourly_20": 0,
+      "publisher_facet": [
+        "Harcourt Brace College Publishers",
+        "Saunders College Pub",
+        "Saunders College Pub.",
+        "Saunders College Publishing"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 0,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883086872093130752,
+      "author_facet": [
+        "OL727541A Dennis D. Berkey"
+      ]
+    }
+  ]
+}

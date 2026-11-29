@@ -1,0 +1,323 @@
+{
+  "id": 30,
+  "meta": {
+    "seo_title": "All available subjects for our free textbooks | OpenStax",
+    "search_description": "Peer-reviewed. Openly licensed. 100% free textbooks. Backed by additional learning resources. Review our OpenStax digital resources & decide if they are right for you.",
+    "type": "books.BookIndex",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/30/",
+    "html_url": null,
+    "slug": "subjects",
+    "show_in_menus": false,
+    "first_published_at": "2016-03-08T19:15:49.026000-06:00",
+    "alias_of": null,
+    "parent": {
+      "id": 821,
+      "meta": {
+        "type": "pages.RootPage",
+        "detail_url": "https://openstax.org/apps/cms/api/v2/pages/821/",
+        "html_url": "https://openstax.org/"
+      },
+      "title": "Home"
+    },
+    "locale": "en"
+  },
+  "title": "Books",
+  "page_description": "<h2>Peer-reviewed. Openly licensed. 100% free.</h2><p>And backed by additional learning resources. Review our OpenStax textbooks and decide if they are right for your course. Simple to adopt, free to use. We make it easy to improve student access to education materials in K12 and higher education. <br/></p>",
+  "dev_standards_heading": "Development Standards",
+  "dev_standard_1_heading": "Expert Authors",
+  "dev_standard_1_description": "<p data-block-key=\"akbub\">Our open source textbooks are written by professional content developers who are experts in their fields.<br/></p>",
+  "dev_standard_2_heading": "Standard Scope and Sequence",
+  "dev_standard_2_description": "<p data-block-key=\"phqja\">All textbooks meet standard scope and sequence requirements, making them seamlessly adaptable into existing courses.</p>",
+  "dev_standard_3_heading": "Peer Reviewed",
+  "dev_standard_3_description": "<p data-block-key=\"z0qqx\">OpenStax textbooks undergo a rigorous peer review process. You can view the list of contributors when you click on each book.</p>",
+  "dev_standard_4_heading": null,
+  "dev_standard_4_description": "With philanthropic support, our books have helped <b>43.4 million students save $3.4 billion in educational costs</b> since 2012. <a href=\"/impact\">Learn more about our impact</a> and how you can help.",
+  "subject_list_heading": "Subjects",
+  "translations": [
+    {
+      "type": "translation",
+      "value": [
+        {
+          "locale": "es",
+          "slug": "sujetas"
+        }
+      ],
+      "id": "f034d48d-591c-47cb-bb02-3789e97a0e30"
+    }
+  ],
+  "books": [
+    {
+      "id": 873,
+      "slug": "books/additive-manufacturing-essentials",
+      "book_state": "live",
+      "title": "Additive Manufacturing Essentials",
+      "subjects": [
+        "Science",
+        "Business"
+      ],
+      "subject_categories": [
+        "Business Technologies",
+        "Additive Manufacturing Essentials"
+      ],
+      "k12subject": [],
+      "is_ap": false,
+      "is_hs": false,
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_web_card.svg",
+      "cover_color": "blue",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+      "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf",
+      "webview_link": "",
+      "webview_rex_link": "https://openstax.org/books/additive-manufacturing-essentials/pages/1-introduction",
+      "bookshare_link": "",
+      "amazon_coming_soon": false,
+      "amazon_link": "https://he.kendallhunt.com/product/openstax-additive-manufacturing-essentials?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+      "audiobook_link": "",
+      "bookstore_coming_soon": false,
+      "salesforce_abbreviation": "Additive Manufacturing Essentials",
+      "salesforce_name": "Additive Manufacturing Essentials",
+      "urls": [
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://creativecommons.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ]
+      ],
+      "last_updated_pdf": null,
+      "has_faculty_resources": false,
+      "has_student_resources": false,
+      "assignable_book": false,
+      "promote_snippet": [],
+      "promote_tags": []
+    },
+    {
+      "id": 867,
+      "slug": "books/algebra-1",
+      "book_state": "live",
+      "title": "Algebra 1",
+      "subjects": [
+        "Math"
+      ],
+      "subject_categories": [
+        "Secondary Math"
+      ],
+      "k12subject": [
+        "Algebra",
+        "Math"
+      ],
+      "is_ap": false,
+      "is_hs": false,
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_1_web_card.svg",
+      "cover_color": "raise-green",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-1_-_WEB.pdf",
+      "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-1_-_WEB.pdf",
+      "webview_link": "",
+      "webview_rex_link": "https://openstax.org/books/algebra-1/pages/quick-start",
+      "bookshare_link": "",
+      "amazon_coming_soon": false,
+      "amazon_link": "https://k12.kendallhunt.com/product/openstax-algebra-1-texas-edition-student-edition-set?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+      "audiobook_link": "",
+      "bookstore_coming_soon": false,
+      "salesforce_abbreviation": "Algebra 1",
+      "salesforce_name": "Algebra 1",
+      "urls": [
+        [
+          "http://openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://creativecommons.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ]
+      ],
+      "last_updated_pdf": null,
+      "has_faculty_resources": false,
+      "has_student_resources": false,
+      "assignable_book": true,
+      "promote_snippet": [
+        {
+          "type": "content",
+          "value": {
+            "id": 2,
+            "name": "Assignable",
+            "description": "<h2>Power up your OpenStax experience with Assignable!</h2>\r\n OpenStax Assignable is our official teaching and learning platform! This affordable tool lets you assign customized assessments, readings, and activities directly within your LMS, including Blackboard, Canvas, D2L Brightspace, Moodle, and Schoology. OpenStax Assignable is designed to boost student success and save you time with features like auto-grading, instant feedback, and LMS grade sync. Learn more <a href=//openstax.org/assignable>here</a>!",
+            "image": "https://assets.openstax.org/oscms-prodcms/media/original_images/Assignable_icon_1.jpg"
+          },
+          "id": "7f17f68b-724b-4c65-9d36-6bf12afd1b47"
+        }
+      ],
+      "promote_tags": [
+        "Assignable"
+      ]
+    },
+    {
+      "id": 38,
+      "slug": "books/algebra-and-trigonometry",
+      "book_state": "retired",
+      "title": "Algebra and Trigonometry",
+      "subjects": [
+        "Math"
+      ],
+      "subject_categories": [],
+      "k12subject": [],
+      "is_ap": false,
+      "is_hs": false,
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_trigonometry.svg",
+      "cover_color": "red",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AlgebraAndTrigonometry-OP_1tE6R5r.pdf",
+      "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AlgebraAndTrigonometry-OP_1tE6R5r.pdf",
+      "webview_link": "https://cnx.org/contents/13ac107a-f15f-49d2-97e8-60ab2e3b519c",
+      "webview_rex_link": "https://openstax.org/books/algebra-and-trigonometry/pages/1-introduction-to-prerequisites",
+      "bookshare_link": "",
+      "amazon_coming_soon": false,
+      "amazon_link": "https://buyprint.openstax.org/algebra-and-trigonometry?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+      "audiobook_link": "",
+      "bookstore_coming_soon": false,
+      "salesforce_abbreviation": "Algebra and Trigonometry",
+      "salesforce_name": "Algebra and Trigonometry",
+      "urls": [
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://creativecommons.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ]
+      ],
+      "last_updated_pdf": null,
+      "has_faculty_resources": false,
+      "has_student_resources": false,
+      "assignable_book": false,
+      "promote_snippet": [],
+      "promote_tags": []
+    },
+    {
+      "id": 553,
+      "slug": "books/algebra-and-trigonometry-2e",
+      "book_state": "live",
+      "title": "Algebra and Trigonometry 2e",
+      "subjects": [
+        "Math"
+      ],
+      "subject_categories": [
+        "Algebra and Trigonometry"
+      ],
+      "k12subject": [
+        "Algebra"
+      ],
+      "is_ap": false,
+      "is_hs": false,
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_trigonometry_2e.svg",
+      "cover_color": "yellow",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-and-trigonometry-2e_-_WEB.pdf",
+      "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-and-trigonometry-2e_-_WEB.pdf",
+      "webview_link": "https://cnx.org/contents/eaefdaf1-bda0-4ada-a9fe-f1c065bfcc4e",
+      "webview_rex_link": "https://openstax.org/books/algebra-and-trigonometry-2e/pages/1-introduction-to-prerequisites",
+      "bookshare_link": "",
+      "amazon_coming_soon": false,
+      "amazon_link": "https://he.kendallhunt.com/product/openstax-algebra-and-trigonometry-2e-hardcover?utm_source=openstax&utm_medium=website&utm_campaign=book-page",
+      "audiobook_link": "",
+      "bookstore_coming_soon": false,
+      "salesforce_abbreviation": "Algebra and Trigonometry",
+      "salesforce_name": "Algebra and Trigonometry",
+      "urls": [
+        [
+          "https://openstax.org",
+          "http://openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://creativecommons.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ]
+      ],
+      "last_updated_pdf": null,
+      "has_faculty_resources": false,
+      "has_student_resources": false,
+      "assignable_book": false,
+      "promote_snippet": [],
+      "promote_tags": []
+    },
+    {
+      "id": 84,
+      "slug": "books/american-government",
+      "book_state": "retired",
+      "title": "American Government",
+      "subjects": [
+        "Social Sciences"
+      ],
+      "subject_categories": [],
+      "k12subject": [],
+      "is_ap": false,
+      "is_hs": false,
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/american_government.svg",
+      "cover_color": "light-blue",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AmericanGovernment-OP.pdf",
+      "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AmericanGovernment-OP.pdf",
+      "webview_link": "https://cnx.org/contents/5bcc0e59-7345-421d-8507-a1e4608685e8",
+      "webview_rex_link": "",
+      "bookshare_link": "",
+      "amazon_coming_soon": false,
+      "amazon_link": "",
+      "audiobook_link": "",
+      "bookstore_coming_soon": false,
+      "salesforce_abbreviation": "American Government",
+      "salesforce_name": "American Government",
+      "urls": [
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://creativecommons.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ],
+        [
+          "https://assets.openstax.org"
+        ]
+      ],
+      "last_updated_pdf": null,
+      "has_faculty_resources": false,
+      "has_student_resources": false,
+      "assignable_book": false,
+      "promote_snippet": [],
+      "promote_tags": []
+    }
+  ],
+  "promote_image": null
+}

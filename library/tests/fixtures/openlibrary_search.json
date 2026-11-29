@@ -1,0 +1,722 @@
+{
+  "numFound": 19518,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 19518,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "calculus",
+  "offset": null,
+  "docs": [
+    {
+      "author_alternative_name": [
+        "JAMES STEWART"
+      ],
+      "author_key": [
+        "OL32369A"
+      ],
+      "author_name": [
+        "James Stewart"
+      ],
+      "contributor": [
+        "Davison, T. M. K.",
+        "Ferroni, Bryan."
+      ],
+      "cover_edition_key": "OL7784971M",
+      "cover_i": 364094,
+      "ddc": [
+        "515.15 s",
+        "515",
+        "515.15"
+      ],
+      "ebook_access": "printdisabled",
+      "ebook_count_i": 12,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 29,
+      "edition_key": [
+        "OL58356522M",
+        "OL25273325M",
+        "OL27983777M",
+        "OL28438837M",
+        "OL28463351M"
+      ],
+      "first_publish_year": 1986,
+      "format": [
+        "hardcover",
+        "Hardcover",
+        "Paperback"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculus0000stew_k4y8",
+        "calculusearlyvec0000jame",
+        "multivariablecal0000stew",
+        "calculusimth151m0000stew",
+        "calculus0000stew_j8a1"
+      ],
+      "ia_collection": [
+        "internetarchivebooks",
+        "printdisabled"
+      ],
+      "isbn": [
+        "9780840058188",
+        "0534497225",
+        "053439339X",
+        "9780534425005",
+        "9780534982683"
+      ],
+      "key": "/works/OL100903W",
+      "language": [
+        "eng"
+      ],
+      "last_modified_i": 1781326151,
+      "lcc": [
+        "QA-0303.00000000.S88254 1989",
+        "QA-0303.00000000.S8825 1987",
+        "QA-0303.00000000.S88252 1999",
+        "QA-0303.00000000.S8825 2011",
+        "QA-0303.00000000.S8825 1991"
+      ],
+      "lccn": [
+        "2010936608",
+        "2015937035",
+        "94029764",
+        "2002112186",
+        "90020282"
+      ],
+      "number_of_pages_median": 1057,
+      "oclc": [
+        "651906312",
+        "892432745",
+        "52203357",
+        "30979420",
+        "900726921"
+      ],
+      "osp_count": 12853,
+      "printdisabled_s": "OL27983777M;OL7784971M;OL9573754M;OL26499492M;OL32763262M;OL365421M;OL22366363M;OL21408680M;OL387003M;OL1862600M;OL2713208M",
+      "public_scan_b": false,
+      "publish_date": [
+        "1991",
+        "December 1986",
+        "June 1989",
+        "2008",
+        "1989"
+      ],
+      "publish_place": [
+        "Monterey, California",
+        "Pacific Grove, Cal",
+        "Pacific Grove, Calif",
+        "Monterey, Calif",
+        "Toronto"
+      ],
+      "publish_year": [
+        2016,
+        2017,
+        1986,
+        1987,
+        1989
+      ],
+      "publisher": [
+        "Wadsworth Pub Co",
+        "Brooks/Cole, Cengage Learning",
+        "Brooks/Cole Publishing Company",
+        "Brooks Cole",
+        "Breton Pub Co"
+      ],
+      "seed": [
+        "/books/OL58356522M",
+        "/books/OL25273325M",
+        "/books/OL27983777M",
+        "/books/OL28438837M",
+        "/books/OL28463351M"
+      ],
+      "title": "Calculus",
+      "title_suggest": "Calculus",
+      "type": "work",
+      "id_goodreads": [
+        "2705093",
+        "1766431",
+        "4815010",
+        "4815010",
+        "1674025"
+      ],
+      "id_librarything": [
+        "2471382",
+        "2471382",
+        "45833",
+        "45833",
+        "45833"
+      ],
+      "subject": [
+        "Calculus",
+        "Problems, exercises",
+        "Analyse (wiskunde)",
+        "Calcul infinitésimal",
+        "Cálculo"
+      ],
+      "ia_box_id": [
+        "IA177001"
+      ],
+      "ratings_average": 3.9047618,
+      "ratings_sortable": 3.2855322,
+      "ratings_count": 21,
+      "ratings_count_1": 2,
+      "ratings_count_2": 2,
+      "ratings_count_3": 2,
+      "ratings_count_4": 5,
+      "ratings_count_5": 10,
+      "readinglog_count": 785,
+      "want_to_read_count": 695,
+      "currently_reading_count": 61,
+      "already_read_count": 29,
+      "stopped_reading_count": 0,
+      "trending_score_hourly_11": 1,
+      "trending_score_hourly_10": 0,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 0,
+      "trending_score_hourly_15": 0,
+      "trending_score_hourly_14": 0,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 1,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 0,
+      "_root_": "/works/OL100903W",
+      "trending_score_hourly_0": 11,
+      "trending_score_hourly_1": 0,
+      "trending_score_hourly_2": 1,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 0,
+      "trending_score_hourly_5": 0,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 1,
+      "trending_score_hourly_9": 0,
+      "subject_facet": [
+        "515",
+        "Analyse (wiskunde)",
+        "Analyse numérique",
+        "Analysis",
+        "Analytic Geometry"
+      ],
+      "trending_z_score": 1.1098139,
+      "trending_score_hourly_sum": 16,
+      "ddc_sort": "515.15 s",
+      "trending_score_daily_5": 14,
+      "trending_score_daily_6": 7,
+      "trending_score_daily_1": 4,
+      "lcc_sort": "QA-0303.00000000.S88254 1989",
+      "trending_score_daily_2": 19,
+      "trending_score_daily_3": 2,
+      "trending_score_daily_4": 9,
+      "subject_key": [
+        "515",
+        "analyse_(wiskunde)",
+        "analyse_numérique",
+        "analysis",
+        "analytic_geometry"
+      ],
+      "trending_score_daily_0": 7,
+      "trending_score_hourly_20": 1,
+      "publisher_facet": [
+        "1995",
+        "Breton Pub Co",
+        "Brooks / Cole",
+        "Brooks Cole",
+        "Brooks/Cole"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 0,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883164648113438720,
+      "author_facet": [
+        "OL32369A James Stewart"
+      ]
+    },
+    {
+      "author_alternative_name": [
+        "Anton"
+      ],
+      "author_key": [
+        "OL30353A",
+        "OL2736241A"
+      ],
+      "author_name": [
+        "Howard Anton",
+        "Albert Herr"
+      ],
+      "contributor": [
+        "Herr, Albert."
+      ],
+      "cover_edition_key": "OL3179002M",
+      "cover_height": 3317,
+      "cover_i": 12849304,
+      "cover_width": 2561,
+      "ddc": [
+        "516.04",
+        "515",
+        "515.15"
+      ],
+      "ebook_access": "printdisabled",
+      "ebook_count_i": 6,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 26,
+      "edition_key": [
+        "OL7611780M",
+        "OL26233083M",
+        "OL3177312M",
+        "OL10332695M",
+        "OL4408206M"
+      ],
+      "first_publish_year": 1980,
+      "format": [
+        "Hardcover"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculuswithanal0002anto",
+        "calculuswithanal0000anto",
+        "studentssolution0000anto",
+        "calculuswithanal00anto",
+        "calculuswithanal0000anto_p7f8"
+      ],
+      "ia_collection": [
+        "americana",
+        "dartmouthlibrary-ol",
+        "drakeuniversity-ol",
+        "framingham-ol",
+        "internetarchivebooks"
+      ],
+      "isbn": [
+        "0471509019",
+        "9780471094432",
+        "9780471572596",
+        "0471082716",
+        "9780471110828"
+      ],
+      "key": "/works/OL485861W",
+      "language": [
+        "eng",
+        "und"
+      ],
+      "last_modified_i": 1795489108,
+      "lcc": [
+        "QA-0303.00000000.A53 1988",
+        "QA-0303.00000000.A53",
+        "QA-0303.00000000.A53 1995b",
+        "QA-0303.00000000.A53 1984",
+        "QA-0303.00000000.A53 1988b"
+      ],
+      "lccn": [
+        "83019778",
+        "94036646",
+        "83021581",
+        "81050266",
+        "94035400"
+      ],
+      "number_of_pages_median": 1053,
+      "oclc": [
+        "220944891",
+        "31166578",
+        "10018345",
+        "230951669",
+        "33664819"
+      ],
+      "osp_count": 73,
+      "printdisabled_s": "OL3177312M;OL1109987M;OL22782051M;OL2401499M;OL2401528M;OL3179002M",
+      "public_scan_b": false,
+      "publish_date": [
+        "1980",
+        "1981",
+        "May 2000",
+        "1992",
+        "1984"
+      ],
+      "publish_place": [
+        "New York",
+        "Chichester"
+      ],
+      "publish_year": [
+        1984,
+        1988,
+        1989,
+        1992,
+        1994
+      ],
+      "publisher": [
+        "New York : Wiley, c1995.",
+        "John Wiley & Sons Inc",
+        "Wiley",
+        "John Wiley and Sons Ltd"
+      ],
+      "seed": [
+        "/books/OL7611780M",
+        "/books/OL26233083M",
+        "/books/OL3177312M",
+        "/books/OL10332695M",
+        "/books/OL4408206M"
+      ],
+      "title": "Calculus with analytic geometry",
+      "title_suggest": "Calculus with analytic geometry",
+      "type": "work",
+      "id_goodreads": [
+        "4155357",
+        "4936189",
+        "3533942",
+        "2421071",
+        "603200"
+      ],
+      "id_librarything": [
+        "1623987",
+        "404952",
+        "211320",
+        "211320",
+        "211320"
+      ],
+      "subject": [
+        "Calculus",
+        "Geometry analytic",
+        "Textbooks",
+        "Geometry textbooks",
+        "Mathematics"
+      ],
+      "ia_box_id": [
+        "IA107911",
+        "IA181301",
+        "IA40203501"
+      ],
+      "ratings_average": 4.3076925,
+      "ratings_sortable": 3.4323359,
+      "ratings_count": 13,
+      "ratings_count_1": 1,
+      "ratings_count_2": 0,
+      "ratings_count_3": 1,
+      "ratings_count_4": 3,
+      "ratings_count_5": 8,
+      "readinglog_count": 401,
+      "want_to_read_count": 350,
+      "currently_reading_count": 41,
+      "already_read_count": 10,
+      "stopped_reading_count": 0,
+      "literary_form_key": [
+        "OL184T"
+      ],
+      "literary_form_name": [
+        "Nonfiction"
+      ],
+      "trending_score_hourly_11": 1,
+      "trending_score_hourly_10": 0,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 0,
+      "trending_score_hourly_15": 1,
+      "trending_score_hourly_14": 0,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 0,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 0,
+      "_root_": "/works/OL485861W",
+      "trending_score_hourly_0": 0,
+      "trending_score_hourly_1": 0,
+      "trending_score_hourly_2": 0,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 0,
+      "trending_score_hourly_5": 0,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 0,
+      "trending_score_hourly_9": 0,
+      "subject_facet": [
+        "Analysis",
+        "Analytic Geometry",
+        "Analytische Geometrie",
+        "Calcul infinitesimal",
+        "Calcul infinitésimal"
+      ],
+      "trending_z_score": 0.0,
+      "trending_score_hourly_sum": 2,
+      "ddc_sort": "516.04",
+      "trending_score_daily_5": 0,
+      "trending_score_daily_6": 2,
+      "trending_score_daily_1": 0,
+      "lcc_sort": "QA-0303.00000000.A59 1995 Suppl.",
+      "trending_score_daily_2": 2,
+      "trending_score_daily_3": 1,
+      "trending_score_daily_4": 3,
+      "subject_key": [
+        "analysis",
+        "analytic_geometry",
+        "analytische_geometrie",
+        "calcul_infinitesimal",
+        "calcul_infinitésimal"
+      ],
+      "trending_score_daily_0": 1,
+      "trending_score_hourly_20": 0,
+      "publisher_facet": [
+        "John Wiley & Sons Inc",
+        "John Wiley and Sons Ltd",
+        "New York : Wiley, c1995.",
+        "Wiley"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 0,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883148638282055692,
+      "author_facet": [
+        "OL2736241A Albert Herr",
+        "OL30353A Howard Anton"
+      ]
+    },
+    {
+      "author_alternative_name": [
+        "Anton"
+      ],
+      "author_key": [
+        "OL30353A",
+        "OL2732633A",
+        "OL2730118A",
+        "OL1181243A",
+        "OL2849686A"
+      ],
+      "author_name": [
+        "Howard Anton",
+        "Howard A. Anton",
+        "Irl Bivens",
+        "Stephen Davis",
+        "Bernard V. Zandy"
+      ],
+      "contributor": [
+        "Bivens, Irl.",
+        "Bivens, Irl",
+        "Polaski, Thomas",
+        "Davis, Stephen, 1952-",
+        "Anton, Howard."
+      ],
+      "cover_edition_key": "OL28004261M",
+      "cover_height": 500,
+      "cover_i": 9388541,
+      "cover_width": 386,
+      "ddc": [
+        "515"
+      ],
+      "ebook_access": "printdisabled",
+      "ebook_count_i": 7,
+      "ebook_provider": [
+        "ia"
+      ],
+      "edition_count": 51,
+      "edition_key": [
+        "OL30733498M",
+        "OL29728877M",
+        "OL28755257M",
+        "OL28615766M",
+        "OL28004261M"
+      ],
+      "first_publish_year": 1980,
+      "first_sentence": [
+        "Many scientific laws and engineering principles describe how one quantity depends on another.",
+        "One of the important themes in calculus is the analysis of relationships between physical or mathematical quantities.",
+        "Certain topics in algebra, geometry, analytical geometry, and trigonometry are essential in preparing to study calculus.",
+        "Calculus, sometimes called the \"mathematics of change,\" is the branch of mathematics concerned with describing the precise way in which changes in one variable relate to changes in another."
+      ],
+      "format": [
+        "Paperback",
+        "Hardcover",
+        "ring-bound"
+      ],
+      "has_fulltext": true,
+      "ia": [
+        "calculusmultivar0009anto",
+        "calculusearlytra0000anto",
+        "calculusearlytra0008anto",
+        "calculus0000anto_n5e7",
+        "calculus07edanto"
+      ],
+      "ia_collection": [
+        "cnusd-ol",
+        "internetarchivebooks",
+        "openlibrary-d-ol",
+        "printdisabled",
+        "rochester-ol"
+      ],
+      "isbn": [
+        "0471243485",
+        "0471246174",
+        "9780471153061",
+        "0471244619",
+        "0471153060"
+      ],
+      "key": "/works/OL485863W",
+      "language": [
+        "eng"
+      ],
+      "last_modified_i": 1795492057,
+      "lcc": [
+        "QA-0303.20000000.A58 2005",
+        "QA-0303.20000000.A58 2009",
+        "QA-0303.20000000.A58 2002",
+        "QA-0303.00000000.A53 1999",
+        "QA-0303.00000000.A53 1981"
+      ],
+      "lccn": [
+        "2001017824",
+        "2005277005",
+        "2002284567",
+        "2001016867",
+        "81001609"
+      ],
+      "number_of_pages_median": 928,
+      "oclc": [
+        "46240253",
+        "217253474",
+        "915596142",
+        "57754177",
+        "57591668"
+      ],
+      "osp_count": 10,
+      "printdisabled_s": "OL30733498M;OL28755257M;OL3433863M;OL3941010M;OL3701195M;OL3421114M;OL354202M",
+      "public_scan_b": false,
+      "publish_date": [
+        "1999",
+        "2013",
+        "December 1997",
+        "2016",
+        "2018"
+      ],
+      "publish_place": [
+        "New York",
+        "Hoboken, NJ",
+        "Chichester",
+        "New York, NY",
+        "Chichester (etc.)"
+      ],
+      "publish_year": [
+        2016,
+        1985,
+        2018,
+        1984,
+        1988
+      ],
+      "publisher": [
+        "Wiley & Sons, Incorporated, John",
+        "Cliffs Notes",
+        "John Wiley & Sons, Inc.",
+        "Wiley Custom Learning Solutions",
+        "John Wiley & Sons Inc"
+      ],
+      "seed": [
+        "/books/OL30733498M",
+        "/books/OL29728877M",
+        "/books/OL28755257M",
+        "/books/OL28615766M",
+        "/books/OL28004261M"
+      ],
+      "title": "Calculus",
+      "title_suggest": "Calculus",
+      "type": "work",
+      "id_librarything": [
+        "404951",
+        "1939796",
+        "6719428",
+        "5500498",
+        "3424039"
+      ],
+      "id_goodreads": [
+        "1115665",
+        "939197",
+        "241507",
+        "939195",
+        "1239670"
+      ],
+      "subject": [
+        "Calculus",
+        "Textbooks",
+        "maths",
+        "mathematics",
+        "Mathematics textbooks"
+      ],
+      "ia_box_id": [
+        "IA140113"
+      ],
+      "ratings_average": 4.4545455,
+      "ratings_sortable": 3.416637,
+      "ratings_count": 11,
+      "ratings_count_1": 1,
+      "ratings_count_2": 0,
+      "ratings_count_3": 1,
+      "ratings_count_4": 0,
+      "ratings_count_5": 9,
+      "readinglog_count": 328,
+      "want_to_read_count": 298,
+      "currently_reading_count": 24,
+      "already_read_count": 6,
+      "stopped_reading_count": 0,
+      "trending_score_hourly_11": 1,
+      "trending_score_hourly_10": 1,
+      "trending_score_hourly_13": 0,
+      "trending_score_hourly_12": 1,
+      "trending_score_hourly_15": 0,
+      "trending_score_hourly_14": 3,
+      "trending_score_hourly_17": 0,
+      "trending_score_hourly_16": 3,
+      "trending_score_hourly_19": 0,
+      "trending_score_hourly_18": 3,
+      "_root_": "/works/OL485863W",
+      "trending_score_hourly_0": 0,
+      "trending_score_hourly_1": 0,
+      "trending_score_hourly_2": 0,
+      "trending_score_hourly_3": 0,
+      "trending_score_hourly_4": 0,
+      "trending_score_hourly_5": 0,
+      "trending_score_hourly_6": 0,
+      "trending_score_hourly_7": 0,
+      "trending_score_hourly_8": 0,
+      "trending_score_hourly_9": 1,
+      "subject_facet": [
+        "Analyse (wiskunde)",
+        "Analytic Geometry",
+        "Book Notes",
+        "Calcul infinitésimal",
+        "Calculus"
+      ],
+      "trending_z_score": 0.36259314,
+      "trending_score_hourly_sum": 16,
+      "ddc_sort": "515",
+      "trending_score_daily_5": 7,
+      "trending_score_daily_6": 24,
+      "trending_score_daily_1": 2,
+      "lcc_sort": "QA-0303.20000000.A572 2002",
+      "trending_score_daily_2": 2,
+      "trending_score_daily_3": 30,
+      "trending_score_daily_4": 4,
+      "subject_key": [
+        "analyse_(wiskunde)",
+        "analytic_geometry",
+        "book_notes",
+        "calcul_infinitésimal",
+        "calculus"
+      ],
+      "trending_score_daily_0": 14,
+      "trending_score_hourly_20": 2,
+      "publisher_facet": [
+        "Cliffs Notes",
+        "John Wiley & Sons",
+        "John Wiley & Sons Inc",
+        "John Wiley & Sons, Inc.",
+        "Wiley"
+      ],
+      "trending_score_hourly_22": 0,
+      "trending_score_hourly_21": 1,
+      "trending_score_hourly_23": 0,
+      "_version_": 1883179178610655235,
+      "author_facet": [
+        "OL1181243A Stephen Davis",
+        "OL2730118A Irl Bivens",
+        "OL2732633A Howard A. Anton",
+        "OL2846267A Jonathan J. White",
+        "OL2849686A Bernard V. Zandy"
+      ]
+    }
+  ]
+}

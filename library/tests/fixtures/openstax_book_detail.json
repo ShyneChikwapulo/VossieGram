@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "total_count": 1
+  },
+  "items": [
+    {
+      "id": 38,
+      "meta": {
+        "slug": "algebra-and-trigonometry",
+        "type": "books.Book",
+        "detail_url": "https://openstax.org/apps/cms/api/v2/pages/38/",
+        "html_url": "https://openstax.org/details/books/algebra-and-trigonometry",
+        "first_published_at": "2016-03-09T09:53:01.890636-06:00",
+        "locale": "en"
+      },
+      "title": "Algebra and Trigonometry",
+      "book_subjects": [
+        {
+          "id": 214,
+          "meta": {
+            "type": "books.BookSubjects"
+          },
+          "subject_name": "Math",
+          "subject_page_content": "Simple to use, simple to adopt. Our math textbooks are designed to meet the standard scope and sequence requirements of their respective courses – and are 100% free online. Complete with free resources for educators (like LMS course shells, lecture slides, instructor answer keys, and more), all OpenStax textbooks are fully customizable. Explore our texts below and adopt any and all parts useful to your course.",
+          "subject_search_description": "Math"
+        }
+      ],
+      "description": "<p data-block-key=\"b0flc\"><i>Algebra and Trigonometry</i> provides a comprehensive exploration of algebraic principles and meets scope and sequence requirements for a typical introductory algebra and trigonometry course. The modular approach and the richness of content ensure that the book meets the needs of a variety of courses. <i>Algebra and Trigonometry</i> offers a wealth of examples with detailed, conceptual explanations, building a strong foundation in the material before asking students to apply what they’ve learned.</p>",
+      "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_trigonometry.svg",
+      "print_isbn_13": "978-1-938168-37-6",
+      "digital_isbn_13": "978-1-947172-10-4",
+      "license_name": "Creative Commons Attribution License",
+      "license_version": "4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AlgebraAndTrigonometry-OP_1tE6R5r.pdf",
+      "webview_rex_link": "https://openstax.org/books/algebra-and-trigonometry/pages/1-introduction-to-prerequisites"
+    }
+  ]
+}
