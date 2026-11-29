@@ -1,6 +1,9 @@
+import re
+from dataclasses import replace
+
 from library.books import ACCESS_BORROW, ACCESS_INFO, ACCESS_OPEN, Book
 
-from .base import ProviderPage
+from .base import BookNotFound, ProviderError, ProviderPage
 from .http import get_json
 
 SEARCH_URL = 'https://openlibrary.org/search.json'
@@ -9,6 +12,8 @@ SEARCH_FIELDS = ','.join([
     'subject', 'language', 'ebook_access', 'ia', 'publisher',
 ])
 COVER_URL = 'https://covers.openlibrary.org/b/id/{}-M.jpg'
+WORK_URL = 'https://openlibrary.org/works/{}.json'
+WORK_ID = re.compile(r'OL\d+W')
 
 # Open Library uses three-letter MARC language codes.
 LANGUAGES = {
@@ -75,3 +80,25 @@ class OpenLibraryProvider:
             info_url=f'https://openlibrary.org{key}',
             read_url=f'https://archive.org/details/{archive_ids[0]}' if access == ACCESS_OPEN and archive_ids else '',
         )
+
+    def detail(self, external_id):
+        """The search entry for one work plus the description from its work record."""
+        if not WORK_ID.fullmatch(external_id):
+            raise BookNotFound(external_id)
+
+        key = f'/works/{external_id}'
+        data = get_json(SEARCH_URL, {'q': f'key:{key}', 'fields': SEARCH_FIELDS, 'limit': 1})
+        docs = data.get('docs') or []
+        book = self.parse(docs[0]) if docs else None
+        if book is None:
+            raise BookNotFound(external_id)
+
+        try:
+            work = get_json(WORK_URL.format(external_id))
+        except ProviderError:
+            return book  # the catalogue entry is still useful without the description
+
+        description = work.get('description') or ''
+        if isinstance(description, dict):
+            description = description.get('value', '')
+        return replace(book, description=str(description).strip())

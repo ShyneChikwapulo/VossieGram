@@ -2,7 +2,7 @@ import re
 
 from library.books import ACCESS_OPEN, Book, Download
 
-from .base import ProviderPage
+from .base import BookNotFound, ProviderPage
 from .http import get_json
 
 BOOKS_URL = 'https://gutendex.com/books'
@@ -84,3 +84,16 @@ class GutendexProvider:
             read_url=first_format(formats, 'text/html'),
             downloads=downloads,
         )
+
+    def detail(self, external_id):
+        """Look one book up by its Project Gutenberg id."""
+        if not (external_id.isascii() and external_id.isdigit()):
+            raise BookNotFound(external_id)
+
+        data = get_json(BOOKS_URL, {'ids': external_id})
+        for item in data.get('results', []):
+            if str(item.get('id')) == external_id:
+                book = self.parse(item)
+                if book:
+                    return book
+        raise BookNotFound(external_id)
