@@ -68,6 +68,7 @@
                 <form action="{% url 'like-post' %}" method="post">
                     {% csrf_token %}
                     <input type="hidden" name="post_id" value="{{ post.id }}">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
                     <button type="submit" aria-pressed="{% if post.liked %}true{% else %}false{% endif %}" aria-label="{% if post.liked %}Unlike{% else %}Like{% endif %} this post" class="flex min-h-11 items-center gap-2 text-sm focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if post.liked %}text-blue-700{% else %}text-slate-600{% endif %}">
                         {% if post.liked %}{% icon 'heart' css_class='fill-blue-100' %}{% else %}{% icon 'heart' %}{% endif %}
                         <span>{{ post.num_of_likes }}</span>
@@ -102,6 +103,7 @@
                     <form action="{% url 'follow' %}" method="post">
                         {% csrf_token %}
                         <input type="hidden" name="user" value="{{ person.user.username }}">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <button type="submit" aria-label="Follow {{ person.user.username }}" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'plus' size=4 %}</button>
                     </form>
                 </li>

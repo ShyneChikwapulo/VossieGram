@@ -609,3 +609,42 @@ class ProfilePageTests(TestCase):
     def test_empty_states_differ_for_your_own_profile(self):
         self.assertContains(self.get(), 'No posts yet')
         self.assertContains(self.get('alice'), 'You haven’t shared anything yet')
+
+
+class NextRedirectTests(TestCase):
+    def setUp(self):
+        self.alice = make_user('alice')
+        self.bob = make_user('bob')
+        self.post = Post.objects.create(user=self.bob, image='post_images/test.jpg', caption='hi')
+        self.client.force_login(self.alice)
+
+    def test_liking_returns_to_a_safe_next_url(self):
+        response = self.client.post(
+            reverse('like-post'), {'post_id': self.post.id, 'next': '/?feed=following'}
+        )
+        self.assertRedirects(response, '/?feed=following', fetch_redirect_response=False)
+
+    def test_liking_ignores_external_next_urls(self):
+        for target in ('https://evil.example/', '//evil.example/', 'javascript:alert(1)'):
+            with self.subTest(target=target):
+                response = self.client.post(
+                    reverse('like-post'), {'post_id': self.post.id, 'next': target}
+                )
+                self.assertRedirects(response, '/', fetch_redirect_response=False)
+
+    def test_following_returns_to_a_safe_next_url(self):
+        response = self.client.post(reverse('follow'), {'user': 'bob', 'next': '/?feed=following'})
+        self.assertRedirects(response, '/?feed=following', fetch_redirect_response=False)
+
+    def test_following_ignores_external_next_urls(self):
+        response = self.client.post(reverse('follow'), {'user': 'bob', 'next': 'https://evil.example/'})
+        self.assertRedirects(
+            response, reverse('profile', kwargs={'pk': 'bob'}), fetch_redirect_response=False
+        )
+
+    def test_home_forms_carry_the_current_page_as_next(self):
+        make_user('carol')
+        FollowersCount.objects.create(follower=self.alice, user=self.bob)
+        response = self.client.get('/', {'feed': 'following'})
+        self.assertContains(response, f'name="next" value="/?feed=following#post-{self.post.id}"')
+        self.assertContains(response, 'name="next" value="/?feed=following"')

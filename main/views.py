@@ -3,6 +3,7 @@ import uuid
 from django.db import transaction
 from django.db.models import F, Q
 from django.http import Http404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
@@ -24,6 +25,16 @@ FEED_FOR_YOU = 'for_you'
 FEED_FOLLOWING = 'following'
 FEED_LIMIT = 50
 SEARCH_LIMIT = 30
+
+
+def redirect_back(request, *default_args, **default_kwargs):
+    """Redirect to a safe `next` URL from the submitted form, else to the default."""
+    target = request.POST.get('next', '')
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(target)
+    return redirect(*default_args, **default_kwargs)
 
 
 @login_required
@@ -112,7 +123,7 @@ def like_post(request):
             like.delete()
             Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
 
-    return redirect('/')
+    return redirect_back(request, '/')
 
 @login_required
 def profile(request, pk):
@@ -151,7 +162,7 @@ def follow(request):
     deleted, _ = FollowersCount.objects.filter(follower=request.user, user=target).delete()
     if not deleted:
         FollowersCount.objects.get_or_create(follower=request.user, user=target)
-    return redirect('profile', pk=target.username)
+    return redirect_back(request, 'profile', pk=target.username)
 
 
 @login_required
