@@ -34,12 +34,12 @@ def url_with(base, **params):
     return f'{base}?{urllib.parse.urlencode(params)}'
 
 
-def trim(value):
+def trim(value, limit=MAX_ITEMS):
     """Shorten long lists and strings so fixtures stay small and readable."""
     if isinstance(value, list):
-        return [trim(item) for item in value[:MAX_ITEMS]]
+        return [trim(item, limit) for item in value[:limit]]
     if isinstance(value, dict):
-        return {key: trim(item) for key, item in value.items()}
+        return {key: trim(item, limit) for key, item in value.items()}
     if isinstance(value, str) and len(value) > MAX_TEXT:
         return value[:MAX_TEXT] + '...'
     return value
@@ -53,18 +53,33 @@ def fetch(url):
         return json.load(response)
 
 
-def record(name, url):
+def record(name, url, limit=MAX_ITEMS, transform=None):
     try:
         data = fetch(url)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         print(f'FAILED  {name}: {error}')
         return None
+    if transform:
+        data = transform(data)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f'{name}.json'
-    path.write_text(json.dumps(trim(data), indent=2, ensure_ascii=False) + '\n')
+    path.write_text(json.dumps(trim(data, limit), indent=2, ensure_ascii=False) + '\n')
     keys = list(data)[:8] if isinstance(data, dict) else type(data).__name__
     print(f'ok      {name}: {path.stat().st_size} bytes, top-level: {keys}')
     return data
+
+
+def ia_item_summary(data):
+    """Keep only bibliographic metadata and the file list.
+
+    Reviews and uploader details belong to other people and are not republished.
+    """
+    metadata = {
+        key: value
+        for key, value in (data.get('metadata') or {}).items()
+        if key not in ('uploader', 'scanner', 'backup_location')
+    }
+    return {'metadata': metadata, 'files': data.get('files', [])}
 
 
 def pause():
@@ -87,6 +102,32 @@ if wanted('openlibrary'):
 
 if wanted('gutendex'):
     record('gutendex_search', url_with('https://gutendex.com/books', search='algebra'))
+
+if wanted('internetarchive'):
+    fields = [
+        'identifier', 'title', 'creator', 'year', 'description', 'language',
+        'subject', 'licenseurl', 'collection',
+    ]
+    openly_available = (
+        'mediatype:texts AND NOT access-restricted-item:true AND '
+        '(collection:(opentextbooklibrary OR gutenberg) OR '
+        'licenseurl:(*creativecommons.org* OR *publicdomain*))'
+    )
+    query = f'(title:(algebra) OR subject:(algebra)) AND {openly_available}'
+    params = [('q', query), *[('fl[]', field) for field in fields],
+              ('sort[]', 'downloads desc'), ('rows', 5), ('page', 1), ('output', 'json')]
+    ia_search = record(
+        'internetarchive_search',
+        'https://archive.org/advancedsearch.php?' + urllib.parse.urlencode(params),
+    )
+    docs = ia_search['response']['docs'] if ia_search else []
+    if docs:
+        record(
+            'internetarchive_item',
+            f"https://archive.org/metadata/{docs[0]['identifier']}",
+            limit=60,
+            transform=ia_item_summary,
+        )
 
 if wanted('openstax'):
     record('openstax_books', 'https://openstax.org/apps/cms/api/books/')

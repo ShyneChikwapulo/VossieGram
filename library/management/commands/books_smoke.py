@@ -3,7 +3,12 @@ from django.core.management.base import BaseCommand, CommandError
 from library.providers.base import BookNotFound, ProviderError
 from library.service import PROVIDERS
 
-QUERIES = {'openstax': 'algebra', 'openlibrary': 'calculus', 'gutendex': 'algebra'}
+QUERIES = {
+    'openstax': 'algebra',
+    'openlibrary': 'calculus',
+    'internetarchive': 'algebra',
+    'gutendex': 'algebra',
+}
 
 
 class Command(BaseCommand):

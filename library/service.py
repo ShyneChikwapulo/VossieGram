@@ -12,6 +12,7 @@ from django.core.cache import cache
 from .books import ACCESS_BORROW, ACCESS_INFO, ACCESS_OPEN
 from .providers.base import BookNotFound, ProviderError
 from .providers.gutendex import GutendexProvider
+from .providers.internetarchive import InternetArchiveProvider
 from .providers.openlibrary import OpenLibraryProvider
 from .providers.openstax import OpenStaxProvider
 
@@ -24,15 +25,17 @@ KINDS = (KIND_ALL, KIND_TEXTBOOKS, KIND_FREE)
 
 PROVIDERS = {
     provider.name: provider
-    for provider in (OpenStaxProvider(), OpenLibraryProvider(), GutendexProvider())
+    for provider in (
+        OpenStaxProvider(), OpenLibraryProvider(), InternetArchiveProvider(), GutendexProvider(),
+    )
 }
 
 # Which sources answer each kind of search, in priority order. Gutenberg has no
 # textbook filter, so it only takes part in the other two.
 SOURCES = {
-    KIND_ALL: ('openstax', 'openlibrary', 'gutendex'),
-    KIND_TEXTBOOKS: ('openstax', 'openlibrary'),
-    KIND_FREE: ('openstax', 'gutendex', 'openlibrary'),
+    KIND_ALL: ('openstax', 'openlibrary', 'internetarchive', 'gutendex'),
+    KIND_TEXTBOOKS: ('openstax', 'openlibrary', 'internetarchive'),
+    KIND_FREE: ('openstax', 'gutendex', 'internetarchive', 'openlibrary'),
 }
 
 SEARCH_TTL = 60 * 60
