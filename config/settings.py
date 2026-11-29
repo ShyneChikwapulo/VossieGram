@@ -165,6 +165,10 @@ BOOKS_HTTP_TIMEOUT = float(os.environ.get('BOOKS_HTTP_TIMEOUT', '8'))
 # then skipped for the cooldown (seconds) so later searches do not wait on it.
 BOOKS_SEARCH_DEADLINE = float(os.environ.get('BOOKS_SEARCH_DEADLINE', '6'))
 BOOKS_SOURCE_COOLDOWN = int(os.environ.get('BOOKS_SOURCE_COOLDOWN', '60'))
+# Requests per user per window (seconds) to the books API. Each search can call
+# several third-party services, so this protects them from our users.
+BOOKS_API_RATE_LIMIT = int(os.environ.get('BOOKS_API_RATE_LIMIT', '60'))
+BOOKS_API_RATE_WINDOW = int(os.environ.get('BOOKS_API_RATE_WINDOW', '60'))
 
 CHANNEL_LAYERS = {
     'default': {
