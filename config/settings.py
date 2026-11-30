@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -178,3 +179,7 @@ CHANNEL_LAYERS = {
         # }
     }
 }
+# The default password hasher is deliberately slow, and the tests create hundreds
+# of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
