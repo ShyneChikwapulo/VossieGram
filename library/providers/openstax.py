@@ -1,14 +1,13 @@
-import html
 import re
 from dataclasses import replace
 
 from django.core.cache import cache
-from django.utils.html import strip_tags
 
 from library.books import ACCESS_OPEN, Book, Download
 
 from .base import BookNotFound, ProviderError, ProviderPage
 from .http import get_json
+from .text import plain_text
 
 CATALOGUE_URL = 'https://openstax.org/apps/cms/api/books/'
 PAGES_URL = 'https://openstax.org/apps/cms/api/v2/pages/'
@@ -20,12 +19,6 @@ DETAIL_FIELDS = (
 CATALOGUE_CACHE_KEY = 'library:openstax:catalogue:v1'
 CATALOGUE_TTL = 24 * 60 * 60
 SLUG = re.compile(r'[a-z0-9][a-z0-9-]*')
-
-
-def plain_text(markup):
-    """Reduce the HTML OpenStax uses for descriptions to plain text."""
-    text = html.unescape(strip_tags(markup or ''))
-    return re.sub(r'\s+', ' ', text).strip()
 
 
 class OpenStaxProvider:

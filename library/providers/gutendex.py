@@ -1,9 +1,8 @@
-import re
-
 from library.books import ACCESS_OPEN, Book, Download
 
 from .base import BookNotFound, ProviderPage
 from .http import get_json
+from .text import display_name
 
 BOOKS_URL = 'https://gutendex.com/books'
 
@@ -14,17 +13,7 @@ DOWNLOAD_TYPES = (
     ('application/x-mobipocket-ebook', 'Kindle (MOBI)'),
     ('text/plain', 'Plain text'),
 )
-PARENTHETICAL = re.compile(r'\s*\([^)]*\)')
 MAX_SUBJECTS = 8
-
-
-def display_name(name):
-    """Turn 'Last, First (Full Name)' into 'First Last'."""
-    name = PARENTHETICAL.sub('', name).strip()
-    if ',' in name:
-        last, first = (part.strip() for part in name.split(',', 1))
-        return f'{first} {last}'.strip()
-    return name
 
 
 def first_format(formats, prefix):
