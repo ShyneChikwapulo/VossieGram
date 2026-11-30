@@ -39,7 +39,11 @@ class IconTagTests(SimpleTestCase):
 
     def test_every_icon_used_in_templates_exists(self):
         used = set()
-        for folder in (settings.BASE_DIR / 'templates', settings.BASE_DIR / 'chat' / 'templates'):
+        for folder in (
+            settings.BASE_DIR / 'templates',
+            settings.BASE_DIR / 'chat' / 'templates',
+            settings.BASE_DIR / 'library' / 'templates',
+        ):
             for path in folder.rglob('*.html'):
                 used |= set(re.findall(r"{%\s*icon\s+['\"]([\w-]+)['\"]", path.read_text()))
         self.assertLessEqual(used, set(ICON_PATHS))

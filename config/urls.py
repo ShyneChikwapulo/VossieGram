@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('chat/', include('chat.urls')),
     path('api/books/', include('library.urls')),
+    path('library/', include('library.page_urls')),
     path('', include('main.urls')),
     
 

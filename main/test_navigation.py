@@ -35,7 +35,7 @@ class NavigationTests(TestCase):
         self.assertEqual(self.active(self.nav('/chat/messages/')['nav_primary']), ['Messages'])
 
     def test_library_stays_active_in_the_book_viewer(self):
-        self.assertEqual(self.active(self.nav('/book.html')['nav_primary']), ['Library'])
+        self.assertEqual(self.active(self.nav('/library/openstax/algebra-1')['nav_primary']), ['Library'])
 
     def test_my_profile_is_active_only_on_your_own_profile(self):
         User.objects.create_user('bob', password='pass12345!')

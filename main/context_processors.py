@@ -3,7 +3,7 @@ from django.urls import reverse
 # (label, url name to link to, url names that mark the item active, icon)
 PRIMARY_ITEMS = (
     ('Home', 'index', {'index'}, 'home'),
-    ('Library', 'Library', {'Library', 'book.html'}, 'book'),
+    ('Library', 'library', {'library', 'library_book'}, 'book'),
     ('Messages', 'messages', {'messages'}, 'chat'),
 )
 

@@ -151,7 +151,7 @@ class LikePostViewTests(TestCase):
 class LoginRedirectTests(TestCase):
     def test_anonymous_users_are_sent_to_the_login_page(self):
         login_url = reverse('login_or_register')
-        urls = ['/', reverse('settings'), reverse('search'), reverse('Library'), reverse('book.html')]
+        urls = ['/', reverse('settings'), reverse('search'), reverse('library'), '/library/openstax/algebra-1']
         for url in urls:
             with self.subTest(url=url):
                 response = self.client.get(url)

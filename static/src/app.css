@@ -2,6 +2,7 @@
 
 @source '../../templates';
 @source '../../chat/templates';
+@source '../../library/templates';
 @source '../../main/templatetags';
 
 @theme {

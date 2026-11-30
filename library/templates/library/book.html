@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load ui library_ui %}
+
+{% block title %}{{ book.title }} | VossieGram{% endblock %}
+{% block header_title %}Library{% endblock %}
+
+{% block content %}
+{% with source=book.provider|source_label %}
+<div class="mx-auto max-w-4xl space-y-5">
+    <a href="{% url 'library' %}" class="btn inline-flex items-center gap-2 text-blue-700">{% icon 'arrow' size=4 css_class='rotate-180' %}Back to the library</a>
+
+    <article class="card p-6 md:p-8">
+        <div class="flex flex-col gap-6 md:flex-row">
+            <div class="w-40 shrink-0 self-center md:self-start">
+                <div class="aspect-[3/4] overflow-hidden rounded-xl bg-slate-100">
+                    {% with cover=book.cover_url|safe_url %}
+                        {% if cover %}
+                            <img src="{{ cover }}" alt="Cover of {{ book.title }}" referrerpolicy="no-referrer" class="h-full w-full object-cover">
+                        {% else %}
+                            <div class="flex h-full items-center justify-center text-blue-800">{% icon 'book' size=12 %}</div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                    {% if book.access == 'open' %}<span class="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800">Free to read</span>{% elif book.access == 'borrow' %}<span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">Borrow online</span>{% else %}<span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">Catalogue entry</span>{% endif %}
+                    {% if book.is_textbook %}<span class="rounded-md bg-blue-50 px-2 py-0.5 text-blue-800">Textbook</span>{% endif %}
+                </div>
+                <h1 class="mt-3 text-2xl font-bold tracking-tight">{{ book.title }}</h1>
+                {% if book.authors %}<p class="mt-1 text-sm text-slate-600">by {{ book.authors|join:", " }}</p>{% endif %}
+
+                <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                    {% if book.year %}<div><dt class="text-xs text-slate-600">First published</dt><dd class="font-medium">{{ book.year }}</dd></div>{% endif %}
+                    {% if book.publisher %}<div><dt class="text-xs text-slate-600">Publisher</dt><dd class="font-medium">{{ book.publisher }}</dd></div>{% endif %}
+                    {% if book.languages %}<div><dt class="text-xs text-slate-600">Language</dt><dd class="font-medium">{{ book.languages|join:", "|upper }}</dd></div>{% endif %}
+                    {% if book.license %}<div class="col-span-2 sm:col-span-3"><dt class="text-xs text-slate-600">Licence</dt><dd class="font-medium">{{ book.license }}</dd></div>{% endif %}
+                    {% if book.isbns %}<div class="col-span-2 sm:col-span-3"><dt class="text-xs text-slate-600">ISBN</dt><dd class="font-medium">{{ book.isbns|join:", " }}</dd></div>{% endif %}
+                </dl>
+
+                <div class="mt-6 flex flex-wrap gap-3">
+                    {% with read=book.read_url|safe_url %}{% if read %}
+                    <a href="{{ read }}" target="_blank" rel="noopener noreferrer" class="btn flex items-center gap-2 bg-brand text-white hover:bg-blue-800">{% icon 'book' size=4 %}Read online</a>
+                    {% endif %}{% endwith %}
+                    {% for download in book.downloads %}{% with url=download.url|safe_url %}{% if url %}
+                    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn flex items-center gap-2 border border-slate-200 text-slate-700">{% icon 'download' size=4 %}Download {{ download.label }}</a>
+                    {% endif %}{% endwith %}{% endfor %}
+                    {% with info=book.info_url|safe_url %}{% if info %}
+                    <a href="{{ info }}" target="_blank" rel="noopener noreferrer" class="btn flex items-center border border-slate-200 text-blue-700">View at {{ source }}</a>
+                    {% endif %}{% endwith %}
+                </div>
+                {% if book.access == 'borrow' %}<p class="mt-3 text-sm text-slate-600">This book can be borrowed online with a free account at {{ source }}.</p>{% endif %}
+            </div>
+        </div>
+    </article>
+
+    <section class="card p-6" aria-labelledby="about-heading">
+        <h2 id="about-heading" class="font-bold">About this book</h2>
+        {% if book.description %}
+            <p class="mt-3 text-sm leading-7 text-slate-700">{{ book.description|linebreaksbr }}</p>
+        {% else %}
+            <p class="mt-3 text-sm text-slate-600">No description is available for this book.</p>
+        {% endif %}
+        {% if book.subjects %}
+        <ul class="mt-4 flex flex-wrap gap-2" aria-label="Subjects">
+            {% for subject in book.subjects %}<li class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-700">{{ subject }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <p class="text-xs leading-6 text-slate-600">Information from {{ source }}. The book and its files belong to their owners, so check the licence before reusing them.</p>
+</div>
+{% endwith %}
+{% endblock %}

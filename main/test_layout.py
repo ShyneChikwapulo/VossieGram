@@ -27,13 +27,13 @@ class BaseLayoutTests(TestCase):
 
     def test_sidebar_links_to_the_main_sections(self):
         html = self.render()
-        for url in ('/', '/Library', '/chat/messages/', '/profile/alice', '/settings/'):
+        for url in ('/', '/library/', '/chat/messages/', '/profile/alice', '/settings/'):
             with self.subTest(url=url):
                 self.assertIn(f'href="{url}"', html)
 
     def test_the_current_section_is_marked_for_assistive_technology(self):
-        html = self.render('/Library')
-        self.assertRegex(html, r'href="/Library"\s+aria-current="page"')
+        html = self.render('/library/')
+        self.assertRegex(html, r'href="/library/"\s+aria-current="page"')
         self.assertNotRegex(html, r'href="/chat/messages/"\s+aria-current="page"')
 
     def test_logout_is_a_post_form_with_a_csrf_token(self):

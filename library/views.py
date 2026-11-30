@@ -1,13 +1,17 @@
 import time
 from functools import wraps
+from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
+from django.shortcuts import render
+from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from .providers.base import BookNotFound, ProviderError
-from .service import KIND_ALL, KINDS, get_book, search_books
+from .service import KIND_ALL, KINDS, PROVIDERS, get_book, search_books
 
 MAX_QUERY_LENGTH = 200
 MAX_PAGE = 50
@@ -90,3 +94,61 @@ def book_detail(request, provider, external_id):
     except ProviderError:
         return json_error('source_unavailable', 'The source of this book could not be reached.', 502)
     return JsonResponse({'book': book.to_dict()})
+
+
+# --- Pages -------------------------------------------------------------------
+
+TABS = (
+    (KIND_ALL, 'All books'),
+    ('textbooks', 'Textbooks'),
+    ('free', 'Free to read'),
+)
+
+
+def library_url(query, kind, page=None):
+    params = {}
+    if query:
+        params['q'] = query
+    params['kind'] = kind
+    if page and page > 1:
+        params['page'] = page
+    return f"{reverse('library')}?{urlencode(params)}"
+
+
+@login_required
+def library(request):
+    query = ' '.join(request.GET.get('q', '').split())[:MAX_QUERY_LENGTH]
+    kind = request.GET.get('kind', KIND_ALL)
+    if kind not in KINDS:
+        kind = KIND_ALL
+    try:
+        page = int(request.GET.get('page', 1))
+    except ValueError:
+        page = 1
+    page = min(max(page, 1), MAX_PAGE)
+
+    result = search_books(query, kind=kind, page=page, per_page=PER_PAGE)
+    return render(request, 'library/index.html', {
+        'query': query,
+        'kind': kind,
+        'tabs': [
+            {'label': label, 'url': library_url(query, tab_kind), 'active': tab_kind == kind}
+            for tab_kind, label in TABS
+        ],
+        'books': result.books,
+        'unavailable': result.failed,
+        'prev_url': library_url(query, kind, page - 1) if page > 1 else '',
+        'next_url': library_url(query, kind, page + 1) if result.has_more else '',
+    })
+
+
+@login_required
+def book(request, provider, external_id):
+    try:
+        item = get_book(provider, external_id)
+    except BookNotFound:
+        raise Http404('No such book')
+    except ProviderError:
+        source = PROVIDERS[provider].label if provider in PROVIDERS else 'The source'
+        return render(request, 'library/unavailable.html', {'source': source}, status=502)
+    return render(request, 'library/book.html', {'book': item})

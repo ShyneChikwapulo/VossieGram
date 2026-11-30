@@ -206,17 +206,6 @@ def proxy_news(request):
 
 
 
-@login_required
-def Library(request):
-    return render(request, 'Library.html')
-
-@login_required
-def Book(request):
-    return render(request, 'book.html')
-
-
-
-
 def login_or_register(request):
     if request.method == 'POST':
         if 'signup' in request.POST:
