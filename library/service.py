@@ -167,6 +167,12 @@ def search_books(query='', kind=KIND_ALL, page=1, per_page=20, providers=None):
     names = [name for name in SOURCES[kind] if name in providers]
     pages, failed = query_sources(providers, names, query, kind, page, per_page)
 
+    # Sources whose search entries are complete need no second request for the book page.
+    for name, source_page in pages.items():
+        if getattr(providers[name], 'search_results_are_complete', False):
+            for book in source_page.books:
+                cache.set(cache_key('book', name, book.external_id), book, BOOK_TTL)
+
     groups = [pages[name].books for name in names if name in pages]
     interleaved = [book for group in zip_longest(*groups) for book in group if book is not None]
     result = SearchResult(

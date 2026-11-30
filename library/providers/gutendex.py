@@ -29,6 +29,8 @@ class GutendexProvider:
 
     name = 'gutendex'
     label = 'Project Gutenberg'
+    # A search entry holds everything a book page shows, so the page needs no second request.
+    search_results_are_complete = True
 
     def search(self, query, *, textbooks=False, free=False, page=1, per_page=None):
         params = {'page': page}
