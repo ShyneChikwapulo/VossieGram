@@ -8,7 +8,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
-from .forms import PostForm, ProfileForm
+from django.contrib.auth.forms import AuthenticationForm
+from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse 
@@ -27,12 +28,20 @@ FEED_LIMIT = 50
 SEARCH_LIMIT = 30
 
 
-def redirect_back(request, *default_args, **default_kwargs):
-    """Redirect to a safe `next` URL from the submitted form, else to the default."""
-    target = request.POST.get('next', '')
+def safe_next_url(request):
+    """The `next` URL from the form or query string, but only if it points at this site."""
+    target = request.POST.get('next') or request.GET.get('next') or ''
     if target and url_has_allowed_host_and_scheme(
         target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
+        return target
+    return ''
+
+
+def redirect_back(request, *default_args, **default_kwargs):
+    """Redirect to a safe `next` URL from the submitted form, else to the default."""
+    target = safe_next_url(request)
+    if target:
         return redirect(target)
     return redirect(*default_args, **default_kwargs)
 
@@ -207,46 +216,31 @@ def proxy_news(request):
 
 
 def login_or_register(request):
+    next_url = safe_next_url(request)
+    if request.user.is_authenticated:
+        return redirect(next_url or '/')
+
+    mode = 'signup' if request.GET.get('mode') == 'signup' else 'signin'
+    signin_form = AuthenticationForm(request)
+    signup_form = SignUpForm()
+
     if request.method == 'POST':
         if 'signup' in request.POST:
-            # Signup Logic
-            username = request.POST['username']
-            email = request.POST['email']
-            password = request.POST['password']
-            password2 = request.POST['password2']
-            
-            if password == password2:
-                if User.objects.filter(email=email).exists():
-                    messages.info(request, 'Email Taken')
-                    return redirect('login_or_register')
-                elif User.objects.filter(username=username).exists():
-                    messages.info(request, 'Username taken')
-                    return redirect('login_or_register')
-                else:
-                    user = User.objects.create_user(username=username, email=email, password=password)
-                    user.save()
-
-                    # Log user in and direct to settings page
-                    user_login = auth.authenticate(username=username, password=password)
-                    auth.login(request, user_login)
-
-                    return redirect('settings')
-            else:
-                messages.info(request, 'Passwords do not match!')
-                return redirect('login_or_register')
+            mode = 'signup'
+            signup_form = SignUpForm(request.POST)
+            if signup_form.is_valid():
+                auth.login(request, signup_form.save())
+                return redirect('settings')
         elif 'signin' in request.POST:
-            # Signin Logic
-            username = request.POST['username']
-            password = request.POST['password']
+            mode = 'signin'
+            signin_form = AuthenticationForm(request, data=request.POST)
+            if signin_form.is_valid():
+                auth.login(request, signin_form.get_user())
+                return redirect(next_url or '/')
 
-            user = auth.authenticate(username=username, password=password)
-
-            if user is not None:
-                auth.login(request, user)
-                return redirect('/')
-            else:
-                messages.info(request, 'Invalid credentials')
-                return redirect('login_or_register')
-    return render(request, 'LoginorRegister.html')
-
-
+    return render(request, 'auth.html', {
+        'mode': mode,
+        'signin_form': signin_form,
+        'signup_form': signup_form,
+        'next': next_url,
+    })
