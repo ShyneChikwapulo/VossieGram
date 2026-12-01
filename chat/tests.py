@@ -125,8 +125,10 @@ class ThreadViewTests(TestCase):
 
     def test_creates_thread_and_redirects_to_messages(self):
         response = self.post(self.bob.id)
-        self.assertRedirects(response, reverse('messages'), fetch_redirect_response=False)
-        self.assertEqual(Thread.objects.count(), 1)
+        thread = Thread.objects.get()
+        self.assertRedirects(
+            response, f"{reverse('messages')}?thread={thread.id}", fetch_redirect_response=False
+        )
 
     def test_does_not_duplicate_a_thread_in_either_direction(self):
         self.post(self.bob.id)
@@ -151,4 +153,4 @@ class ThreadViewTests(TestCase):
         self.post(self.bob.id)
         response = self.client.get(reverse('messages'))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['second_person_profile'].user, self.bob)
+        self.assertEqual(response.context['active']['other'], self.bob)

@@ -1,128 +1,134 @@
-// WebSocket connection
-const USER_ID = $('#logged-in-user').val();
+// Live chat: sends and receives messages over the websocket and keeps the page in sync.
+(() => {
+  const root = document.querySelector('[data-chat]');
+  if (!root) return;
 
-// Initialize WebSocket
-let loc = window.location;
-let wsStart = 'ws://';
+  const userId = Number(root.dataset.userId);
+  const activeThread = Number(root.dataset.activeThread) || null;
+  const log = root.querySelector('[data-messages]');
+  const form = root.querySelector('[data-message-form]');
+  const input = form ? form.querySelector('input') : null;
+  const status = root.querySelector('[data-connection-status]');
+  const conversations = root.querySelector('[data-conversation-list]');
+  const template = document.getElementById('message-template');
 
-if (loc.protocol === 'https:') {
-    wsStart = 'wss://';
-}
+  const clock = new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' });
+  const formatTime = (iso) => clock.format(new Date(iso));
 
-let endpoint = wsStart + loc.host + loc.pathname;
-var socket = new WebSocket(endpoint);
+  function setStatus(text) {
+    if (!status) return;
+    status.textContent = text;
+    status.hidden = !text;
+  }
 
-socket.onopen = function(e) {
-    console.log('WebSocket connection established', e);
-};
+  // The server renders times in UTC; show them in the reader's own time zone.
+  root.querySelectorAll('time[data-local-time]').forEach((el) => {
+    el.textContent = formatTime(el.dateTime);
+  });
+  if (log) log.scrollTop = log.scrollHeight;
 
-socket.onmessage = function(e) {
-    console.log('Message received', e);
-    let data = JSON.parse(e.data);
-    let message = data.message;
-    let sent_by_id = data.sent_by;
-    let thread_id = data.thread_id;
-    let sender_profile_img_url = data.sender_profile_img_url;
-    
-    displayNewMessage(message, sent_by_id, thread_id, sender_profile_img_url);
-};
+  const seen = new Set(
+    Array.from(root.querySelectorAll('[data-message-id]'), (el) => el.dataset.messageId),
+  );
 
-socket.onerror = function(e) {
-    console.log('WebSocket error', e);
-};
+  function appendMessage(data, mine) {
+    if (!log || !template) return;
+    const id = String(data.id);
+    if (seen.has(id)) return;
+    seen.add(id);
 
-socket.onclose = function(e) {
-    console.log('WebSocket closed', e);
-    // Implement reconnection logic here if needed
-};
+    log.querySelector('[data-empty]')?.remove();
+    const node = template.content.firstElementChild.cloneNode(true);
+    node.dataset.messageId = id;
+    node.classList.toggle('flex-row-reverse', mine);
+    node.querySelector('[data-bubble]').classList.add(
+      ...(mine ? ['rounded-br-sm', 'bg-brand', 'text-white'] : ['rounded-bl-sm', 'bg-white', 'shadow-sm']),
+    );
+    node.querySelector('[data-text]').textContent = data.message;
 
- 
-//  
-$(document).on('submit', '.message-form', function(e) {
-    e.preventDefault();
-    
-    const form = $(this);
-    const messageInput = form.find('.message-input');
-    const message = messageInput.val().trim();
-    
-    if (!message) return;
-    
-    const thread_id = form.data('thread-id');
-    const chatWindow = form.closest('.chat-window');
-    const send_to = chatWindow.data('other-user');
-    
-    const data = {
-        'message': message,
-        'sent_by': USER_ID,
-        'send_to': send_to,
-        'thread_id': thread_id
-    };
-    
-    socket.send(JSON.stringify(data));
-    messageInput.val('');
-    
-     
-});
+    const time = node.querySelector('[data-time]');
+    time.dateTime = data.sent_at;
+    time.textContent = formatTime(data.sent_at);
+    time.classList.add(mine ? 'text-blue-100' : 'text-slate-600');
 
- 
-function displayNewMessage(message, sent_by_id, thread_id, profile_img_url) {
-    if (!message.trim()) return;
-    
-    const chat_id = 'chat_' + thread_id;
-    const messagesContainer = $(`.chat-window[chat-id="${chat_id}"] .messages-container`);
-    
-    // Check if this message is already displayed (compare last message)
-    const lastMessage = messagesContainer.find('.message').last();
-    if (lastMessage.length && lastMessage.find('.message-content p').text() === message) {
-        return; // Skip if this message is already displayed
+    const image = node.querySelector('[data-avatar-img]');
+    const url = data.sender_profile_img_url;
+    if (typeof url === 'string' && url.startsWith('/')) image.src = url;
+    else image.remove();
+
+    log.append(node);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function updateConversation(data, mine) {
+    const item = conversations?.querySelector(
+      `[data-conversation][data-thread-id="${data.thread_id}"]`,
+    );
+    if (!item) {
+      if (!mine) setStatus('You have a new conversation. Refresh the page to see it.');
+      return;
     }
-    
-    const isCurrentUser = sent_by_id == USER_ID;
-    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
 
-    // Set user-controlled values with .text()/.attr() so they are never parsed as HTML.
-    const messageElement = $(`
-        <div class="message ${isCurrentUser ? 'sent' : 'received'}">
-            <div class="message-avatar">
-                <img class="avatar-img">
-            </div>
-            <div class="message-content">
-                <p></p>
-                <span class="message-time"></span>
-            </div>
-        </div>
-    `);
-    messageElement.find('.avatar-img').attr('src', profile_img_url);
-    messageElement.find('p').text(message);
-    messageElement.find('.message-time').text(time);
-
-    messagesContainer.append(messageElement);
-    scrollToBottom(chat_id);
-    updateConversationPreview(thread_id, message);
-}
-
-function scrollToBottom(chat_id) {
-    const messagesContainer = $(`.chat-window[chat-id="${chat_id}"] .messages-container`);
-    messagesContainer.scrollTop(messagesContainer[0].scrollHeight);
-}
-
-function updateConversationPreview(thread_id, message) {
-    const conversationItem = $(`.conversation-item[data-thread-id="${thread_id}"]`);
-    
-    if (conversationItem.length) {
-        conversationItem.find('.conversation-preview').text(message);
-        conversationItem.find('.conversation-time').text(new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
-        
-        // Move to top of conversation list
-        conversationItem.parent().prepend(conversationItem);
+    item.querySelector('[data-conversation-preview]').textContent = (mine ? 'You: ' : '') + data.message;
+    const time = item.querySelector('[data-conversation-time]');
+    if (time) {
+      time.dateTime = data.sent_at;
+      time.textContent = formatTime(data.sent_at);
     }
-}
+    conversations.prepend(item);
 
-// Initialize chat functionality
-$(document).ready(function() {
-    // Scroll to bottom of active chat on load
-    const activeChat = $('.chat-window.active');
-    if (activeChat.length) {
-        scrollToBottom(activeChat.attr('chat-id'));
+    if (!mine && data.thread_id !== activeThread) {
+      item.querySelector('[data-unread]')?.removeAttribute('hidden');
+      item.querySelector('[data-conversation-name]')?.classList.add('font-bold');
     }
-});
+  }
+
+  function onMessage(event) {
+    let data;
+    try {
+      data = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (!data.message || !data.thread_id || !data.id) return;
+
+    const mine = data.sent_by === userId;
+    if (data.thread_id === activeThread) appendMessage(data, mine);
+    updateConversation(data, mine);
+  }
+
+  // Connection with automatic reconnection.
+  let socket = null;
+  let attempts = 0;
+  let leaving = false;
+  window.addEventListener('beforeunload', () => { leaving = true; });
+
+  function connect() {
+    const scheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    socket = new WebSocket(scheme + window.location.host + root.dataset.socketPath);
+    socket.addEventListener('open', () => {
+      attempts = 0;
+      setStatus('');
+    });
+    socket.addEventListener('message', onMessage);
+    socket.addEventListener('close', () => {
+      if (leaving || attempts >= 8) return;
+      attempts += 1;
+      setStatus('Reconnecting...');
+      setTimeout(connect, Math.min(500 * 2 ** attempts, 15000));
+    });
+  }
+  connect();
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || !activeThread) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      setStatus('You are not connected right now, so that message was not sent.');
+      return;
+    }
+    socket.send(JSON.stringify({ message: text, thread_id: activeThread }));
+    input.value = '';
+  });
+})();
