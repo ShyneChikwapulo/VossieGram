@@ -12,15 +12,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse 
-from django.http import JsonResponse
-import requests
-from django.conf import settings as django_settings
-# from django.urls import reverse
 
-# from chat.models import Thread
-
-# Create your views here.
 
 FEED_FOR_YOU = 'for_you'
 FEED_FOLLOWING = 'following'
@@ -194,26 +186,6 @@ def settings(request):
 def logout(request):
     auth.logout(request)
     return redirect('login_or_register')
-
-
-
-
-def proxy_news(request):
-    api_key = django_settings.NEWS_API_KEY
-    if not api_key:
-        return JsonResponse({'error': 'News API key is not configured'}, status=503)
-    try:
-        response = requests.get(
-            'https://newsapi.org/v2/top-headlines',
-            params={'sources': 'bbc-news', 'apiKey': api_key},
-            timeout=5,
-        )
-        response.raise_for_status()
-        return JsonResponse(response.json())
-    except requests.RequestException:
-        return JsonResponse({'error': 'News service unavailable'}, status=502)
-
-
 
 
 def login_or_register(request):

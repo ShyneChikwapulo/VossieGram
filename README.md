@@ -9,7 +9,7 @@ Within our platform, users have the freedom to engage in a myriad of activities.
 
 Follow these steps to set up the project on your local machine:
 
-note: to use the News-API you need to create an account "https://newsapi.org", then get your free api key. Copy `.env.example` to `.env` and set `NEWS_API_KEY` there:
+Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
 ```

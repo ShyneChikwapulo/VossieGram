@@ -1,6 +1,6 @@
 from django.urls import path
+
 from . import views
-from .views import proxy_news
 
 urlpatterns = [
     path('', views.index, name='index'),
@@ -12,7 +12,4 @@ urlpatterns = [
     path('like-post', views.like_post, name='like-post'),
     path('login-or-register', views.login_or_register, name='login_or_register'),
     path('logout', views.logout, name='logout'),
-    path('api/news/', proxy_news, name='proxy_news'),
-    
-   
 ]
