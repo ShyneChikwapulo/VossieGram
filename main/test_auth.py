@@ -124,3 +124,22 @@ class SignUpTests(TestCase):
         response = self.client.post(URL, {'signup': ''})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'role="alert"')
+
+
+class LogoutTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice', password=PASSWORD)
+        self.client.force_login(self.user)
+
+    def test_get_is_not_allowed_and_keeps_the_session(self):
+        self.assertEqual(self.client.get('/logout').status_code, 405)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_post_signs_out_and_returns_to_the_login_page(self):
+        response = self.client.post('/logout')
+        self.assertRedirects(response, '/login-or-register', fetch_redirect_response=False)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_visitors_who_are_not_signed_in_are_sent_to_the_login_page(self):
+        self.client.logout()
+        self.assertEqual(self.client.post('/logout').status_code, 302)

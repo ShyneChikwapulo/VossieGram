@@ -190,6 +190,7 @@ def settings(request):
     return render(request, 'settings.html', {'form': form, 'user_profile': user_profile})
 
 @login_required
+@require_POST
 def logout(request):
     auth.logout(request)
     return redirect('login_or_register')
