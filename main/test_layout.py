@@ -69,3 +69,12 @@ class AvatarPartialTests(TestCase):
         self.assertIn('h-10 w-10', self.render(image=None, name='zoe'))
         self.assertIn('h-16 w-16', self.render(image=None, name='zoe', large=True))
         self.assertIn('h-24 w-24', self.render(image=None, name='zoe', xlarge=True))
+
+
+class FaviconTests(TestCase):
+    def test_signed_in_pages_link_the_favicon(self):
+        self.client.force_login(User.objects.create_user('alice', password='pass12345!'))
+        self.assertContains(self.client.get('/'), 'rel="icon" type="image/svg+xml" href="/static/favicon.svg"')
+
+    def test_the_sign_in_page_links_the_favicon(self):
+        self.assertContains(self.client.get('/login-or-register'), 'href="/static/favicon.svg"')
