@@ -165,6 +165,8 @@ BOOKS_HTTP_TIMEOUT = float(os.environ.get('BOOKS_HTTP_TIMEOUT', '8'))
 # A search waits at most this long for all sources; a slow or failing source is
 # then skipped for the cooldown (seconds) so later searches do not wait on it.
 BOOKS_SEARCH_DEADLINE = float(os.environ.get('BOOKS_SEARCH_DEADLINE', '6'))
+# Once one source has answered, the others get only this many more seconds.
+BOOKS_SEARCH_GRACE = float(os.environ.get('BOOKS_SEARCH_GRACE', '2'))
 BOOKS_SOURCE_COOLDOWN = int(os.environ.get('BOOKS_SOURCE_COOLDOWN', '60'))
 # Requests per user per window (seconds) to the books API. Each search can call
 # several third-party services, so this protects them from our users.

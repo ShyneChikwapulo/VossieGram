@@ -80,3 +80,45 @@ class ResilienceTests(SimpleTestCase):
         self.assertEqual(result.books, [])
         self.assertEqual(len(result.failed), 3)
         self.assertTrue(all(not provider.calls for provider in providers.values()))
+
+
+class GracePeriodTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    @override_settings(BOOKS_SEARCH_DEADLINE=3.0, BOOKS_SEARCH_GRACE=0.05)
+    def test_stragglers_are_dropped_soon_after_the_first_source_answers(self):
+        providers = {
+            'openstax': FakeProvider('openstax', [make_book('openstax', 'a1')]),
+            'gutendex': SlowProvider('gutendex', delay=1.0),
+        }
+        started = time.monotonic()
+        with self.assertLogs('library.service', level='WARNING'):
+            result = search_books('x', providers=providers)
+        self.assertLess(time.monotonic() - started, 0.6)
+        self.assertEqual([book.external_id for book in result.books], ['a1'])
+        self.assertEqual(result.failed, ['Gutendex'])
+        self.assertTrue(cache.get(down_key('gutendex')))
+        time.sleep(1.0)  # let the straggler's thread finish before the test ends
+
+    @override_settings(BOOKS_SEARCH_DEADLINE=3.0, BOOKS_SEARCH_GRACE=1.0)
+    def test_sources_that_answer_within_the_grace_period_are_included(self):
+        providers = {
+            'openstax': FakeProvider('openstax', [make_book('openstax', 'a1')]),
+            'gutendex': SlowProvider('gutendex', delay=0.1),
+        }
+        result = search_books('x', providers=providers)
+        self.assertEqual(sorted(book.external_id for book in result.books), ['a1', 'slow'])
+        self.assertEqual(result.failed, [])
+
+    @override_settings(BOOKS_SEARCH_DEADLINE=3.0, BOOKS_SEARCH_GRACE=0.05)
+    def test_a_quick_failure_does_not_start_the_grace_period(self):
+        providers = {
+            'openstax': FakeProvider('openstax', error=ProviderError('down')),
+            'gutendex': SlowProvider('gutendex', delay=0.3),
+        }
+        with self.assertLogs('library.service', level='WARNING'):
+            result = search_books('x', providers=providers)
+        self.assertEqual([book.external_id for book in result.books], ['slow'])
+        self.assertEqual(result.failed, ['Openstax'])

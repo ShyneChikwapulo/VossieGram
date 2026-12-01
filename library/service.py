@@ -2,7 +2,8 @@ import hashlib
 import json
 import logging
 import re
-from concurrent.futures import ThreadPoolExecutor, wait
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 
@@ -102,6 +103,29 @@ def mark_down(name):
     cache.set(down_key(name), True, settings.BOOKS_SOURCE_COOLDOWN)
 
 
+def wait_for_sources(futures):
+    """Wait for the sources, but stop soon after the first successful answer.
+
+    Once one source has answered, the others get a short grace period, so a slow
+    source costs the reader a couple of seconds at most instead of the full deadline.
+    """
+    hard_end = time.monotonic() + settings.BOOKS_SEARCH_DEADLINE
+    soft_end = None
+    pending, done = set(futures), set()
+    while pending:
+        end = hard_end if soft_end is None else min(hard_end, soft_end)
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            break
+        finished, pending = wait(pending, timeout=remaining, return_when=FIRST_COMPLETED)
+        if not finished:
+            break
+        done |= finished
+        if soft_end is None and any(future.exception() is None for future in finished):
+            soft_end = time.monotonic() + settings.BOOKS_SEARCH_GRACE
+    return done
+
+
 def query_sources(providers, names, query, kind, page, per_page):
     """Ask the named sources in parallel. A failing source is reported, never raised."""
     pages, failed, active = {}, [], []
@@ -126,13 +150,11 @@ def query_sources(providers, names, query, kind, page, per_page):
             )
             for name in active
         }
-        done, _ = wait(list(futures.values()), timeout=settings.BOOKS_SEARCH_DEADLINE)
+        done = wait_for_sources(list(futures.values()))
         for name, future in futures.items():
             label = providers[name].label
             if future not in done:
-                logger.warning(
-                    'Book source %s did not answer within %ss', name, settings.BOOKS_SEARCH_DEADLINE
-                )
+                logger.warning('Book source %s did not answer in time', name)
                 mark_down(name)
                 failed.append(label)
                 continue
