@@ -8,7 +8,7 @@ A campus social network built with Django and Django Channels. Share photos, fol
 - **Profiles** you can follow, message and edit. Profile and post photos are validated as real images of at most 5 MB.
 - **Real-time messaging** between two people over websockets. Conversations are ordered by latest activity, and each message is checked against the conversation's participants on the server.
 - **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
-- **Accounts** with validated sign-up (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in.
+- **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -44,7 +44,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes and one conversation. `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
@@ -64,6 +64,26 @@ Settings are read from environment variables, or from `.env` in the project root
 | `BOOKS_SOURCE_COOLDOWN` | `60` | Seconds a source that failed or timed out is skipped. |
 | `BOOKS_API_RATE_LIMIT` / `BOOKS_API_RATE_WINDOW` | `60` / `60` | Requests per user per window (seconds) to the books API. |
 | `LOGIN_ATTEMPT_LIMIT` / `LOGIN_IP_LIMIT` / `LOGIN_ATTEMPT_WINDOW` | `5` / `20` / `900` | Failed sign-ins allowed per username and per address within the window (seconds). |
+| `INVITE_ATTEMPT_LIMIT` / `INVITE_ATTEMPT_WINDOW` | `10` / `900` | Wrong invite codes allowed per client address within the window (seconds). |
+
+## Invite-only sign-up
+
+VossieGram is meant for Eduvos IT students, so nobody can create an account without a single-use invite code. Signing in is unchanged; only sign-up asks for a code.
+
+Create codes from the terminal:
+
+```bash
+python manage.py create_invites --count 5 --note "Cohort 2027" --expires-days 30
+```
+
+This prints one code per line (for example `K7MQ-3WXD`), up to 500 per run, and `--note` and `--expires-days` are optional. Codes can also be created and checked in the admin under *Invite codes*, which shows which are used, by whom and when. A code is 8 characters without look-alikes (no `I`, `O`, `0` or `1`), and it can be typed in any case, with or without the dash.
+
+How it behaves:
+
+- A code works once. It is redeemed in the same transaction that creates the account, using one conditional update, so two people cannot use the same code at the same moment. A sign-up that fails for another reason (for example, mismatched passwords) does not use the code up.
+- Unknown, used and expired codes all get the same error, so a wrong guess reveals nothing.
+- Wrong codes are counted per client address (10 per 15 minutes by default, see the settings table). Past the limit, sign-up answers `429` with a `Retry-After` header until the window ends, even for a valid code. Other sign-up mistakes and signing in are not affected.
+- Accounts that already exist are unaffected. After pulling this feature, run `python manage.py migrate`.
 
 ## The library and its API
 
@@ -130,6 +150,7 @@ Book information, covers and files belong to their owners and sources. Each book
 
 ```text
 config/     Django settings, URLs, ASGI application
+access/     invite codes: model, admin, sign-up throttle; create_invites command
 main/       accounts, profiles, feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
@@ -155,6 +176,7 @@ python manage.py books_smoke   # one real search and detail call per book source
 - Uploads are validated as images and capped at 5 MB.
 - Third-party text is always escaped, and third-party URLs are only rendered when they are absolute `http(s)` URLs.
 - Sign-in failures are throttled per username and per address; usernames and emails are unique ignoring case.
+- Sign-up needs a single-use invite code, redeemed atomically with account creation; wrong codes are throttled per address and never say whether a code exists.
 - Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
 - Secrets live in the environment, not in the repository.
 

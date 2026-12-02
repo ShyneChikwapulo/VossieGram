@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
 from django.contrib.auth.forms import AuthenticationForm
+from access import throttle as invite_throttle
 from . import throttle
 from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
@@ -203,10 +204,18 @@ def login_or_register(request):
     if request.method == 'POST':
         if 'signup' in request.POST:
             mode = 'signup'
-            signup_form = SignUpForm(request.POST)
-            if signup_form.is_valid():
-                auth.login(request, signup_form.save())
-                return redirect('settings')
+            ip = invite_throttle.client_ip(request)
+            throttled_for = invite_throttle.retry_after(ip)
+            if not throttled_for:
+                signup_form = SignUpForm(request.POST)
+                if signup_form.is_valid():
+                    user = signup_form.save()
+                    if user is not None:
+                        auth.login(request, user)
+                        return redirect('settings')
+                # Only a code that was typed and refused counts as a guess.
+                if 'invite_code' in signup_form.errors and request.POST.get('invite_code', '').strip():
+                    invite_throttle.record_failure(ip)
         elif 'signin' in request.POST:
             mode = 'signin'
             username = request.POST.get('username', '')
