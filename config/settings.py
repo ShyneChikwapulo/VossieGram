@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'main',
     'library',
     'access',
+    'points',
 ]
 
 ASGI_APPLICATION = 'config.asgi.application'
