@@ -11,6 +11,8 @@ from django.contrib.auth.models import User, auth
 from django.contrib import messages 
 from django.contrib.auth.forms import AuthenticationForm
 from access import throttle as invite_throttle
+from points import rules as xp_rules
+from points.services import award as award_xp
 from . import throttle
 from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
@@ -90,6 +92,7 @@ def upload(request):
         post = form.save(commit=False)
         post.user = request.user
         post.save()
+        award_xp(request.user, xp_rules.POST_CREATED, key=f'post:{post.pk}')
         messages.success(request, 'Post uploaded successfully!')
     else:
         for errors in form.errors.values():
@@ -126,6 +129,11 @@ def like_post(request):
         else:
             like.delete()
             Post.objects.filter(pk=post.pk).update(num_of_likes=F('num_of_likes') - 1)
+
+    # Only a new like from someone else earns XP, once per person and post, so
+    # unliking and liking again cannot be used to farm it.
+    if created and post.user_id != request.user.pk:
+        award_xp(post.user, xp_rules.LIKE_RECEIVED, key=f'like:{post.pk}:{request.user.pk}')
 
     return redirect_back(request, '/')
 

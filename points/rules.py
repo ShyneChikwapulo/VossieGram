@@ -19,4 +19,10 @@ class Rule:
             raise ValueError('A daily cap must be positive when set.')
 
 
-RULES: dict[str, Rule] = {}
+POST_CREATED = 'post_created'
+LIKE_RECEIVED = 'like_received'
+
+RULES: dict[str, Rule] = {
+    POST_CREATED: Rule(amount=10, daily_cap=5),
+    LIKE_RECEIVED: Rule(amount=2, daily_cap=20),
+}
