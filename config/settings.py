@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'chat',
     'main',
     'library',
+    'access',
 ]
 
 ASGI_APPLICATION = 'config.asgi.application'
