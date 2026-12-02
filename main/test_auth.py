@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase
 
 from main.models import Profile
@@ -9,6 +10,8 @@ PASSWORD = 'Zebra-lamp-42!'
 
 class SignInTests(TestCase):
     def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
         self.user = User.objects.create_user('alice', 'alice@example.com', PASSWORD)
 
     def sign_in(self, **overrides):

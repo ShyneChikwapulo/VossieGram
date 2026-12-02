@@ -1,3 +1,4 @@
+import math
 import uuid
 
 from django.db import transaction
@@ -9,6 +10,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User, auth
 from django.contrib import messages 
 from django.contrib.auth.forms import AuthenticationForm
+from . import throttle
 from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
 from django.contrib.auth.decorators import login_required
@@ -196,6 +198,7 @@ def login_or_register(request):
     mode = 'signup' if request.GET.get('mode') == 'signup' else 'signin'
     signin_form = AuthenticationForm(request)
     signup_form = SignUpForm()
+    throttled_for = 0
 
     if request.method == 'POST':
         if 'signup' in request.POST:
@@ -206,14 +209,24 @@ def login_or_register(request):
                 return redirect('settings')
         elif 'signin' in request.POST:
             mode = 'signin'
-            signin_form = AuthenticationForm(request, data=request.POST)
-            if signin_form.is_valid():
-                auth.login(request, signin_form.get_user())
-                return redirect(next_url or '/')
+            username = request.POST.get('username', '')
+            ip = throttle.client_ip(request)
+            throttled_for = throttle.retry_after(username, ip)
+            if not throttled_for:
+                signin_form = AuthenticationForm(request, data=request.POST)
+                if signin_form.is_valid():
+                    throttle.reset(username)
+                    auth.login(request, signin_form.get_user())
+                    return redirect(next_url or '/')
+                throttle.record_failure(username, ip)
 
-    return render(request, 'auth.html', {
+    response = render(request, 'auth.html', {
         'mode': mode,
         'signin_form': signin_form,
         'signup_form': signup_form,
         'next': next_url,
-    })
+        'retry_minutes': math.ceil(throttled_for / 60) if throttled_for else 0,
+    }, status=429 if throttled_for else 200)
+    if throttled_for:
+        response['Retry-After'] = str(throttled_for)
+    return response
