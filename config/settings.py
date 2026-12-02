@@ -161,6 +161,9 @@ LOGIN_URL = 'login_or_register'
 LOGIN_ATTEMPT_LIMIT = int(os.environ.get('LOGIN_ATTEMPT_LIMIT', '5'))
 LOGIN_IP_LIMIT = int(os.environ.get('LOGIN_IP_LIMIT', '20'))
 LOGIN_ATTEMPT_WINDOW = int(os.environ.get('LOGIN_ATTEMPT_WINDOW', '900'))
+# Wrong invite codes allowed per client address within the window (seconds).
+INVITE_ATTEMPT_LIMIT = int(os.environ.get('INVITE_ATTEMPT_LIMIT', '10'))
+INVITE_ATTEMPT_WINDOW = int(os.environ.get('INVITE_ATTEMPT_WINDOW', '900'))
 
 # Book sources (see library/providers). Open Library asks API clients to identify
 # themselves, so set a contact address for the User-Agent header.
