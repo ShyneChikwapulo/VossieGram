@@ -13,6 +13,8 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from access.models import InviteCode
+
 from .models import FollowersCount, LikePost, Post, Profile
 
 
@@ -288,8 +290,10 @@ class ProfileCreationTests(TestCase):
         self.assertTrue(Profile.objects.filter(user=admin).exists())
 
     def test_signup_creates_exactly_one_profile_and_redirects_to_settings(self):
+        invite = InviteCode.objects.create()
         response = self.client.post(reverse('login_or_register'), {
             'signup': '',
+            'invite_code': invite.code,
             'username': 'erin',
             'email': 'erin@example.com',
             'password': 'pass12345!',

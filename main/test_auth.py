@@ -1,7 +1,12 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 
+from access.models import InviteCode
+from main.forms import SignUpForm
 from main.models import Profile
 
 URL = '/login-or-register'
@@ -75,11 +80,13 @@ class SignInTests(TestCase):
 class SignUpTests(TestCase):
     def setUp(self):
         User.objects.create_user('Alice', 'alice@example.com', PASSWORD)
+        self.invite = InviteCode.objects.create()
 
     def sign_up(self, **overrides):
         data = {
             'signup': '', 'username': 'newbie', 'email': 'newbie@example.com',
-            'password': PASSWORD, 'password2': PASSWORD, **overrides,
+            'password': PASSWORD, 'password2': PASSWORD,
+            'invite_code': self.invite.code, **overrides,
         }
         return self.client.post(URL, data)
 
@@ -146,3 +153,79 @@ class LogoutTests(TestCase):
     def test_visitors_who_are_not_signed_in_are_sent_to_the_login_page(self):
         self.client.logout()
         self.assertEqual(self.client.post('/logout').status_code, 302)
+
+
+class InviteRequiredTests(TestCase):
+    def setUp(self):
+        self.invite = InviteCode.objects.create(note='Cohort 2027')
+
+    def data(self, **overrides):
+        return {
+            'signup': '', 'username': 'newbie', 'email': 'newbie@example.com',
+            'password': PASSWORD, 'password2': PASSWORD,
+            'invite_code': self.invite.code, **overrides,
+        }
+
+    def sign_up(self, **overrides):
+        return self.client.post(URL, self.data(**overrides))
+
+    def test_the_sign_up_page_asks_for_an_invite_code(self):
+        response = self.client.get(URL, {'mode': 'signup'})
+        self.assertContains(response, 'name="invite_code"')
+
+    def test_a_valid_code_creates_the_account_and_is_used_up(self):
+        response = self.sign_up()
+        self.assertRedirects(response, '/settings/', fetch_redirect_response=False)
+        user = User.objects.get(username='newbie')
+        self.invite.refresh_from_db()
+        self.assertEqual(self.invite.used_by, user)
+
+    def test_the_code_may_be_typed_loosely(self):
+        typed = f' {self.invite.display_code.lower()} '
+        response = self.sign_up(invite_code=typed)
+        self.assertRedirects(response, '/settings/', fetch_redirect_response=False)
+
+    def test_a_missing_code_is_rejected(self):
+        for value in ('', '   '):
+            with self.subTest(value=value):
+                response = self.sign_up(invite_code=value)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'role="alert"')
+                self.assertFalse(User.objects.filter(username='newbie').exists())
+
+    def test_unknown_used_and_expired_codes_get_the_same_message(self):
+        earlier = User.objects.create_user('earlier', 'earlier@example.com', PASSWORD)
+        used = InviteCode.objects.create()
+        InviteCode.redeem(used.code, earlier)
+        expired = InviteCode.objects.create(expires_at=timezone.now() - timedelta(minutes=1))
+        for code in ('ZZZZZZZZ', used.code, expired.code):
+            with self.subTest(code=code):
+                response = self.sign_up(invite_code=code)
+                self.assertContains(response, 'not valid')
+                self.assertFalse(User.objects.filter(username='newbie').exists())
+
+    def test_a_failed_signup_does_not_use_up_the_code(self):
+        self.sign_up(password2='Mismatch-pw-77!')
+        self.invite.refresh_from_db()
+        self.assertIsNone(self.invite.used_by)
+        self.assertRedirects(self.sign_up(), '/settings/', fetch_redirect_response=False)
+
+    def test_a_code_cannot_create_two_accounts(self):
+        self.sign_up()
+        self.client.logout()
+        response = self.sign_up(username='second', email='second@example.com')
+        self.assertContains(response, 'not valid')
+        self.assertFalse(User.objects.filter(username='second').exists())
+
+    def test_a_code_used_between_validation_and_saving_creates_no_account(self):
+        form = SignUpForm(self.data())
+        self.assertTrue(form.is_valid())
+        rival = User.objects.create_user('rival', 'rival@example.com', PASSWORD)
+        InviteCode.redeem(self.invite.code, rival)
+        self.assertIsNone(form.save())
+        self.assertFalse(User.objects.filter(username='newbie').exists())
+        self.assertIn('invite_code', form.errors)
+
+    def test_the_code_is_kept_in_the_form_after_an_error(self):
+        response = self.sign_up(password2='Mismatch-pw-77!')
+        self.assertContains(response, f'value="{self.invite.code}"')

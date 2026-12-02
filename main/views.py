@@ -205,8 +205,10 @@ def login_or_register(request):
             mode = 'signup'
             signup_form = SignUpForm(request.POST)
             if signup_form.is_valid():
-                auth.login(request, signup_form.save())
-                return redirect('settings')
+                user = signup_form.save()
+                if user is not None:
+                    auth.login(request, user)
+                    return redirect('settings')
         elif 'signin' in request.POST:
             mode = 'signin'
             username = request.POST.get('username', '')

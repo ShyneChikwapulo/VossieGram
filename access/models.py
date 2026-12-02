@@ -16,6 +16,14 @@ def generate_code():
     return ''.join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
 
 
+class InviteCodeQuerySet(models.QuerySet):
+    def available(self):
+        """Codes that are not used up and have not expired."""
+        return self.filter(used_by__isnull=True).filter(
+            Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+        )
+
+
 class InviteCode(models.Model):
     """A single-use code that lets one person create an account."""
 
@@ -30,6 +38,8 @@ class InviteCode(models.Model):
         User, null=True, blank=True, on_delete=models.SET_NULL, related_name='invite_used',
     )
     used_at = models.DateTimeField(null=True, blank=True)
+
+    objects = InviteCodeQuerySet.as_manager()
 
     class Meta:
         ordering = ['-created_at']
@@ -62,10 +72,7 @@ class InviteCode(models.Model):
         code = cls.normalise(typed)
         if not code:
             return False
-        now = timezone.now()
-        updated = (
-            cls.objects.filter(code=code, used_by__isnull=True)
-            .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
-            .update(used_by=user, used_at=now)
+        updated = cls.objects.available().filter(code=code).update(
+            used_by=user, used_at=timezone.now(),
         )
         return updated == 1

@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
+from access.models import InviteCode
 from main.throttle import _key
 
 URL = '/login-or-register'
@@ -73,9 +74,10 @@ class LoginThrottleTests(TestCase):
 
     def test_signing_up_is_not_throttled(self):
         self.fail(3)
+        invite = InviteCode.objects.create()
         response = self.client.post(URL, {
             'signup': '', 'username': 'newbie', 'email': 'newbie@example.com',
-            'password': PASSWORD, 'password2': PASSWORD,
+            'password': PASSWORD, 'password2': PASSWORD, 'invite_code': invite.code,
         })
         self.assertRedirects(response, '/settings/', fetch_redirect_response=False)
 

@@ -46,6 +46,12 @@ class InviteCodeTests(TestCase):
         future = InviteCode.objects.create(expires_at=timezone.now() + timedelta(days=1))
         self.assertTrue(future.is_available)
 
+    def test_available_lists_only_unused_and_unexpired_codes(self):
+        open_code = InviteCode.objects.create()
+        InviteCode.objects.create(used_by=self.user, used_at=timezone.now())
+        InviteCode.objects.create(expires_at=timezone.now() - timedelta(minutes=1))
+        self.assertEqual(list(InviteCode.objects.available()), [open_code])
+
     def test_redeem_marks_the_code_as_used_by_the_user(self):
         invite = InviteCode.objects.create()
         self.assertTrue(InviteCode.redeem(invite.code, self.user))

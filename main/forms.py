@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.db import transaction
+
+from access.models import InviteCode
 
 from .models import Post, Profile
 
@@ -44,11 +47,26 @@ class ProfileForm(forms.ModelForm):
         self.fields['profileimg'].required = False
 
 
+INVITE_ERROR = 'That invite code is not valid, has expired or has already been used.'
+
+
+class InviteUnavailable(Exception):
+    """The invite code was taken by someone else between validation and saving."""
+
+
 class SignUpForm(forms.Form):
+    invite_code = forms.CharField(max_length=40)
     username = forms.CharField(max_length=150, validators=[UnicodeUsernameValidator()])
     email = forms.EmailField(max_length=254)
     password = forms.CharField(strip=False)
     password2 = forms.CharField(strip=False)
+
+    def clean_invite_code(self):
+        # One message for unknown, used and expired codes, so a guess reveals nothing.
+        code = InviteCode.normalise(self.cleaned_data['invite_code'])
+        if not code or not InviteCode.objects.available().filter(code=code).exists():
+            raise forms.ValidationError(INVITE_ERROR)
+        return code
 
     def clean_username(self):
         username = self.cleaned_data['username']
@@ -77,8 +95,21 @@ class SignUpForm(forms.Form):
         return cleaned
 
     def save(self):
-        return User.objects.create_user(
-            username=self.cleaned_data['username'],
-            email=self.cleaned_data['email'],
-            password=self.cleaned_data['password'],
-        )
+        """Create the user and use up the invite in one transaction.
+
+        Returns None, with an error on the invite field, if someone else used the
+        code after the form was validated; no account is created then.
+        """
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=self.cleaned_data['username'],
+                    email=self.cleaned_data['email'],
+                    password=self.cleaned_data['password'],
+                )
+                if not InviteCode.redeem(self.cleaned_data['invite_code'], user):
+                    raise InviteUnavailable
+        except InviteUnavailable:
+            self.add_error('invite_code', INVITE_ERROR)
+            return None
+        return user
