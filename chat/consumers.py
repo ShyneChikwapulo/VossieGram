@@ -62,6 +62,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return
 
         response = json.dumps({
+            'id': saved['id'],
+            'sent_at': saved['sent_at'],
             'message': message,
             'sent_by': user.id,
             'thread_id': saved['thread_id'],
@@ -93,8 +95,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if recipient is None:
             return None
 
-        ChatMessage.objects.create(thread=thread, user=user, message=text)
+        message = ChatMessage.objects.create(thread=thread, user=user, message=text)
         return {
+            'id': message.id,
+            'sent_at': message.timestamp.isoformat(),
             'thread_id': thread.id,
             'recipient_id': recipient.id,
             'sender_img': avatar_url(user),

@@ -1,0 +1,13 @@
+{
+  "name": "vossiegram",
+  "private": true,
+  "description": "Build tooling for the VossieGram stylesheet",
+  "scripts": {
+    "build:css": "tailwindcss -i static/src/app.css -o static/dist/app.css --minify",
+    "watch:css": "tailwindcss -i static/src/app.css -o static/dist/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

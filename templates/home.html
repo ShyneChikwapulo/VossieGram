@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Home | VossieGram{% endblock %}
+{% block header_title %}Your daily dose of campus{% endblock %}
+
+{% block content %}
+<div class="mb-7 flex items-end justify-between gap-4">
+    <div>
+        <div class="mb-1.5 flex items-center gap-2 text-xs font-medium text-slate-600">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>YOUR CAMPUS. YOUR COMMUNITY.
+        </div>
+        <h1 class="text-[28px] font-bold tracking-[-1px] md:text-[32px]">Good to see you, {{ user.username }}<span class="text-blue-600">.</span></h1>
+        <p class="mt-1.5 text-sm text-slate-600">A place to connect, learn, and make campus life your own.</p>
+    </div>
+    <span class="hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 md:block">{% now 'D, j M' %}</span>
+</div>
+
+<div class="grid min-w-0 gap-7 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <section aria-label="Feed" class="min-w-0 space-y-5">
+        <div class="relative overflow-hidden rounded-2xl bg-hero px-6 py-6 md:px-7">
+            <div class="relative z-10 max-w-[75%]">
+                <span class="text-xs font-bold tracking-widest text-blue-800">A LITTLE MORE THAN A SOCIAL FEED</span>
+                <h2 class="mt-2 text-[25px] font-bold leading-tight tracking-tight text-hero-ink">Big ideas start with<br>a little connection.</h2>
+                <p class="mt-2 text-sm text-slate-600">Share your world. Find your people. Grow together.</p>
+                <a href="{% url 'library' %}" class="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">Discover something new {% icon 'arrow' size=4 %}</a>
+            </div>
+            <div class="absolute -right-12 -top-14 h-64 w-64 rounded-full border-[35px] border-blue-200/60" aria-hidden="true"></div>
+            <div class="absolute right-7 top-14 flex h-24 w-24 rotate-[-12deg] items-center justify-center rounded-3xl border border-white bg-white/65 text-blue-700 shadow-xl shadow-blue-900/10 backdrop-blur-lg" aria-hidden="true">{% icon 'cap' size=12 %}</div>
+        </div>
+
+        <div class="card p-4">
+            <div class="flex items-center gap-3">
+                {% include 'components/avatar.html' with image=user_profile.profileimg name=user.username %}
+                <button type="button" data-open-dialog="composer" class="min-h-11 flex-1 rounded-xl bg-slate-50 px-4 text-left text-sm text-slate-600 transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">What’s happening in your world, {{ user.username }}?</button>
+            </div>
+            <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2">
+                <button type="button" data-open-dialog="composer" class="flex min-h-11 items-center gap-2 text-xs font-medium text-slate-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'image' size=4 css_class='text-brand' %}Photo</button>
+                <button type="button" data-open-dialog="composer" class="btn text-blue-700">Post</button>
+            </div>
+        </div>
+
+        <nav aria-label="Feed" class="flex gap-6 border-b border-slate-200">
+            <a href="{% url 'index' %}" {% if active_feed == 'for_you' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'for_you' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">For you</a>
+            <a href="{% url 'index' %}?feed=following" {% if active_feed == 'following' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'following' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">Following</a>
+        </nav>
+
+        {% for post in posts %}
+        <article id="post-{{ post.id }}" class="card overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'profile' pk=post.user.username %}" aria-label="{{ post.user.username }}’s profile" class="rounded-full focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                        {% include 'components/avatar.html' with image=post.profile_image name=post.user.username %}
+                    </a>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-bold"><a href="{% url 'profile' pk=post.user.username %}" class="hover:underline">{{ post.user.username }}</a></h3>
+                        <p class="mt-1 text-xs text-slate-600"><time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|time_ago }}</time></p>
+                    </div>
+                </div>
+                {% if post.caption %}<p class="mt-4 text-sm leading-6 text-slate-700">{{ post.caption|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% if post.image %}
+                <div class="mx-2 overflow-hidden rounded-xl">
+                    <img src="{{ post.image.url }}" alt="Photo shared by {{ post.user.username }}" loading="lazy" class="h-64 w-full object-cover xl:h-72">
+                </div>
+            {% endif %}
+            <div class="flex items-center gap-5 px-5 py-2">
+                <form action="{% url 'like-post' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="post_id" value="{{ post.id }}">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
+                    <button type="submit" aria-pressed="{% if post.liked %}true{% else %}false{% endif %}" aria-label="{% if post.liked %}Unlike{% else %}Like{% endif %} this post" class="flex min-h-11 items-center gap-2 text-sm focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if post.liked %}text-blue-700{% else %}text-slate-600{% endif %}">
+                        {% if post.liked %}{% icon 'heart' css_class='fill-blue-100' %}{% else %}{% icon 'heart' %}{% endif %}
+                        <span>{{ post.num_of_likes }}</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+        {% empty %}
+        <div class="card p-10 text-center">
+            {% icon 'spark' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+            <h3 class="font-semibold">Nothing here yet</h3>
+            <p class="mt-2 text-sm text-slate-600">{% if active_feed == 'following' %}Follow people to see their posts here, or share your own.{% else %}Be the first to share something.{% endif %}</p>
+            <button type="button" data-open-dialog="composer" class="btn mt-4 bg-brand text-white hover:bg-blue-800">Create post</button>
+        </div>
+        {% endfor %}
+    </section>
+
+    <aside aria-label="Suggestions" class="min-w-0 space-y-5">
+        {% if suggestions_username_profile_list %}
+        <section class="card p-5" aria-labelledby="suggestions-title">
+            <h3 id="suggestions-title" class="mb-5 font-bold tracking-tight">People you may know</h3>
+            <ul class="space-y-5">
+                {% for person in suggestions_username_profile_list %}
+                <li class="flex items-center gap-2.5">
+                    <a href="{% url 'profile' pk=person.user.username %}" aria-label="{{ person.user.username }}’s profile" class="rounded-full focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                        {% include 'components/avatar.html' with image=person.profileimg name=person.user.username %}
+                    </a>
+                    <div class="min-w-0 flex-1">
+                        <a href="{% url 'profile' pk=person.user.username %}" class="block truncate text-sm font-semibold hover:underline">{{ person.user.username }}</a>
+                        <p class="mt-1 truncate text-xs text-slate-600">{{ person.location|default:person.bio|default:'New to VossieGram' }}</p>
+                    </div>
+                    <form action="{% url 'follow' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="user" value="{{ person.user.username }}">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" aria-label="Follow {{ person.user.username }}" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'plus' size=4 %}</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        <footer class="px-2 text-xs leading-6 text-slate-600">
+            <p>Made for Vossies. Built for connection.</p>
+            <p>© {% now 'Y' %} VossieGram</p>
+        </footer>
+    </aside>
+</div>
+{% endblock %}

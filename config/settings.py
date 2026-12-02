@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -52,7 +53,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'chat',
     'main',
-    
+    'library',
 ]
 
 ASGI_APPLICATION = 'config.asgi.application'
@@ -81,6 +82,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'main.context_processors.navigation',
             ],
         },
     },
@@ -152,9 +154,27 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-NEWS_API_KEY = os.environ.get('NEWS_API_KEY', '')
 
 LOGIN_URL = 'login_or_register'
+# Failed sign-in attempts allowed per username and per address within the window (seconds).
+LOGIN_ATTEMPT_LIMIT = int(os.environ.get('LOGIN_ATTEMPT_LIMIT', '5'))
+LOGIN_IP_LIMIT = int(os.environ.get('LOGIN_IP_LIMIT', '20'))
+LOGIN_ATTEMPT_WINDOW = int(os.environ.get('LOGIN_ATTEMPT_WINDOW', '900'))
+
+# Book sources (see library/providers). Open Library asks API clients to identify
+# themselves, so set a contact address for the User-Agent header.
+BOOKS_CONTACT_EMAIL = os.environ.get('BOOKS_CONTACT_EMAIL', '')
+BOOKS_HTTP_TIMEOUT = float(os.environ.get('BOOKS_HTTP_TIMEOUT', '8'))
+# A search waits at most this long for all sources; a slow or failing source is
+# then skipped for the cooldown (seconds) so later searches do not wait on it.
+BOOKS_SEARCH_DEADLINE = float(os.environ.get('BOOKS_SEARCH_DEADLINE', '6'))
+# Once one source has answered, the others get only this many more seconds.
+BOOKS_SEARCH_GRACE = float(os.environ.get('BOOKS_SEARCH_GRACE', '2'))
+BOOKS_SOURCE_COOLDOWN = int(os.environ.get('BOOKS_SOURCE_COOLDOWN', '60'))
+# Requests per user per window (seconds) to the books API. Each search can call
+# several third-party services, so this protects them from our users.
+BOOKS_API_RATE_LIMIT = int(os.environ.get('BOOKS_API_RATE_LIMIT', '60'))
+BOOKS_API_RATE_WINDOW = int(os.environ.get('BOOKS_API_RATE_WINDOW', '60'))
 
 CHANNEL_LAYERS = {
     'default': {
@@ -164,3 +184,7 @@ CHANNEL_LAYERS = {
         # }
     }
 }
+# The default password hasher is deliberately slow, and the tests create hundreds
+# of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

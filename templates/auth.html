@@ -1,0 +1,100 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if mode == 'signup' %}Sign up{% else %}Log in{% endif %} | VossieGram</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+</head>
+<body class="min-h-screen bg-canvas font-sans text-ink">
+<main class="grid min-h-screen lg:grid-cols-2">
+    <section class="relative hidden overflow-hidden bg-navy p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[48px] border-white/5" aria-hidden="true"></div>
+        <a href="{% url 'login_or_register' %}" class="relative flex items-center gap-2.5 text-xl font-bold tracking-tight">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-navy">{% icon 'cap' size=6 %}</span>
+            vossie<span class="-ml-2 font-normal text-blue-200">Gram</span><span class="-ml-2 text-blue-300">.</span>
+        </a>
+        <div class="relative">
+            <h1 class="text-4xl font-bold leading-tight tracking-tight">Your campus,<br>connected.</h1>
+            <p class="mt-4 max-w-md text-blue-100">Share moments, follow your classmates, chat in real time and find free textbooks, all in one place.</p>
+            <ul class="mt-8 space-y-4 text-sm">
+                <li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">{% icon 'image' size=4 %}</span>Share photos with the people you follow</li>
+                <li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">{% icon 'chat' size=4 %}</span>Message anyone, instantly</li>
+                <li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">{% icon 'book' size=4 %}</span>Browse free textbooks and books</li>
+            </ul>
+        </div>
+        <p class="relative text-xs text-blue-200">© {% now 'Y' %} VossieGram · <a href="https://github.com/ShyneChikwapulo/VossieGram" class="underline hover:text-white" rel="noopener noreferrer">View the source on GitHub</a></p>
+    </section>
+
+    <section class="flex items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-md">
+            <a href="{% url 'login_or_register' %}" class="mb-8 flex items-center gap-2.5 text-xl font-bold tracking-tight lg:hidden">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-white">{% icon 'cap' size=6 %}</span>
+                vossie<span class="-ml-2 font-normal text-blue-700">Gram</span>
+            </a>
+
+            <nav aria-label="Account" class="flex gap-6 border-b border-slate-200">
+                <a href="?mode=signin{% if next %}&amp;next={{ next|urlencode }}{% endif %}" {% if mode == 'signin' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if mode == 'signin' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">Log in</a>
+                <a href="?mode=signup{% if next %}&amp;next={{ next|urlencode }}{% endif %}" {% if mode == 'signup' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if mode == 'signup' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">Sign up</a>
+            </nav>
+
+            {% if mode == 'signup' %}
+            <h2 class="mt-8 text-2xl font-bold tracking-tight">Create your account</h2>
+            <p class="mt-1.5 text-sm text-slate-600">It only takes a minute.</p>
+
+            <form method="post" action="{% url 'login_or_register' %}?mode=signup" class="mt-6 space-y-5">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <div>
+                    <label for="id_username" class="block text-sm font-medium">Username</label>
+                    <input id="id_username" type="text" name="username" value="{{ signup_form.username.value|default_if_none:'' }}" autocomplete="username" autocapitalize="none" required maxlength="150" {% if signup_form.username.errors %}aria-invalid="true"{% endif %} class="input mt-2">
+                    {% for error in signup_form.username.errors %}<p role="alert" class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label for="id_email" class="block text-sm font-medium">Email</label>
+                    <input id="id_email" type="email" name="email" value="{{ signup_form.email.value|default_if_none:'' }}" autocomplete="email" required {% if signup_form.email.errors %}aria-invalid="true"{% endif %} class="input mt-2">
+                    {% for error in signup_form.email.errors %}<p role="alert" class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label for="id_password" class="block text-sm font-medium">Password</label>
+                    <input id="id_password" type="password" name="password" autocomplete="new-password" required {% if signup_form.password.errors %}aria-invalid="true"{% endif %} class="input mt-2">
+                    {% for error in signup_form.password.errors %}<p role="alert" class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label for="id_password2" class="block text-sm font-medium">Confirm password</label>
+                    <input id="id_password2" type="password" name="password2" autocomplete="new-password" required {% if signup_form.password2.errors %}aria-invalid="true"{% endif %} class="input mt-2">
+                    {% for error in signup_form.password2.errors %}<p role="alert" class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+                <button type="submit" name="signup" class="btn w-full bg-brand text-white hover:bg-blue-800">Create account</button>
+            </form>
+            {% else %}
+            <h2 class="mt-8 text-2xl font-bold tracking-tight">Welcome back</h2>
+            <p class="mt-1.5 text-sm text-slate-600">Log in to see what is happening on campus.</p>
+
+            <form method="post" action="{% url 'login_or_register' %}" class="mt-6 space-y-5">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                {% if retry_minutes %}<p role="alert" class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">Too many failed attempts. Please try again in {{ retry_minutes }} minute{{ retry_minutes|pluralize }}.</p>{% endif %}
+                {% for error in signin_form.non_field_errors %}<p role="alert" class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ error }}</p>{% endfor %}
+
+                <div>
+                    <label for="id_username" class="block text-sm font-medium">Username</label>
+                    <input id="id_username" type="text" name="username" value="{{ signin_form.username.value|default_if_none:'' }}" autocomplete="username" autocapitalize="none" required autofocus class="input mt-2">
+                </div>
+                <div>
+                    <label for="id_password" class="block text-sm font-medium">Password</label>
+                    <input id="id_password" type="password" name="password" autocomplete="current-password" required class="input mt-2">
+                </div>
+                <button type="submit" name="signin" class="btn w-full bg-brand text-white hover:bg-blue-800">Log in</button>
+            </form>
+            {% endif %}
+        </div>
+    </section>
+</main>
+</body>
+</html>

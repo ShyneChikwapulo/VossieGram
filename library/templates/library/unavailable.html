@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Library | VossieGram{% endblock %}
+{% block header_title %}Library{% endblock %}
+
+{% block content %}
+<div class="card mx-auto max-w-xl p-10 text-center">
+    {% icon 'book' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+    <h1 class="font-semibold">{{ source }} could not be reached</h1>
+    <p class="mt-2 text-sm text-slate-600">This book comes from a service that is not responding right now. Please try again in a minute.</p>
+    <a href="{% url 'library' %}" class="btn mt-4 inline-flex items-center bg-brand text-white hover:bg-blue-800">Back to the library</a>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{
+  "count": 12,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 21154,
+      "title": "Philosophy and Fun of Algebra",
+      "authors": [
+        {
+          "name": "Boole, Mary Everest",
+          "birth_year": 1832,
+          "death_year": 1916
+        }
+      ],
+      "summaries": [],
+      "editors": [],
+      "translators": [],
+      "subjects": [
+        "Algebra"
+      ],
+      "bookshelves": [],
+      "languages": [
+        "en"
+      ],
+      "copyright": false,
+      "media_type": "Sound",
+      "formats": {
+        "text/plain; charset=us-ascii": "https://www.gutenberg.org/files/21154/21154-readme.txt",
+        "text/html": "https://www.gutenberg.org/files/21154/21154-index.html",
+        "audio/ogg": "https://www.gutenberg.org/files/21154/ogg/21154-01.ogg",
+        "audio/mp4": "https://www.gutenberg.org/files/21154/m4b/21154-01.m4b",
+        "audio/mpeg": "https://www.gutenberg.org/files/21154/mp3/21154-01.mp3",
+        "application/rdf+xml": "https://www.gutenberg.org/ebooks/21154.rdf",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/21154/pg21154.cover.medium.jpg",
+        "application/octet-stream": "https://www.gutenberg.org/files/21154/21154-m4b.zip"
+      },
+      "download_count": 2137
+    },
+    {
+      "id": 38536,
+      "title": "A Review of Algebra",
+      "authors": [
+        {
+          "name": "Rivenburg, Romeyn Henry",
+          "birth_year": null,
+          "death_year": null
+        }
+      ],
+      "summaries": [
+        "\"A Review of Algebra\" by Romeyn Henry Rivenburg is a mathematical publication written in the early 20th century. This work serves as a comprehensive guide for high school students revisiting algebra concepts to prepare for college entrance examinations. It presents a structured outline of essential algebraic principles and includes numerous examples and exercises for practice.  The opening portion of the book provides a preface that emphasizes the importance of reviewing algebraic concepts that students may have forgotten by their senior year. Rivenburg outlines the purpose of the book, which ..."
+      ],
+      "editors": [],
+      "translators": [],
+      "subjects": [
+        "Algebra -- Problems, exercises, etc."
+      ],
+      "bookshelves": [
+        "Category: Mathematics",
+        "Category: Teaching & Education",
+        "Mathematics"
+      ],
+      "languages": [
+        "en"
+      ],
+      "copyright": false,
+      "media_type": "Text",
+      "formats": {
+        "text/plain; charset=utf-8": "https://www.gutenberg.org/ebooks/38536.txt.utf-8",
+        "text/plain; charset=us-ascii": "https://www.gutenberg.org/files/38536/38536-8.txt",
+        "text/html": "https://www.gutenberg.org/ebooks/38536.html.images",
+        "application/epub+zip": "https://www.gutenberg.org/ebooks/38536.epub3.images",
+        "application/x-mobipocket-ebook": "https://www.gutenberg.org/ebooks/38536.kf8.images",
+        "application/rdf+xml": "https://www.gutenberg.org/ebooks/38536.rdf",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/38536/pg38536.cover.medium.jpg",
+        "application/octet-stream": "https://www.gutenberg.org/files/38536/38536-8.zip"
+      },
+      "download_count": 755
+    },
+    {
+      "id": 13309,
+      "title": "A First Book in Algebra",
+      "authors": [
+        {
+          "name": "Boyden, Wallace C. (Wallace Clarke)",
+          "birth_year": 1858,
+          "death_year": 1937
+        }
+      ],
+      "summaries": [],
+      "editors": [],
+      "translators": [],
+      "subjects": [
+        "Algebra"
+      ],
+      "bookshelves": [
+        "Mathematics"
+      ],
+      "languages": [
+        "en"
+      ],
+      "copyright": false,
+      "media_type": "Text",
+      "formats": {
+        "application/pdf": "https://www.gutenberg.org/files/13309/13309-pdf.pdf",
+        "application/postscript": "https://www.gutenberg.org/files/13309/13309-t/fig1.eps",
+        "application/rdf+xml": "https://www.gutenberg.org/ebooks/13309.rdf",
+        "application/prs.tex": "https://www.gutenberg.org/files/13309/13309-t/13309-t.tex",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/13309/pg13309.cover.medium.jpg",
+        "application/octet-stream": "https://www.gutenberg.org/files/13309/13309-t/13309-t.zip"
+      },
+      "download_count": 745
+    },
+    {
+      "id": 25156,
+      "title": "An introduction to nonassociative algebras",
+      "authors": [
+        {
+          "name": "Schafer, Richard D. (Richard Donald)",
+          "birth_year": 1918,
+          "death_year": 2014
+        }
+      ],
+      "summaries": [],
+      "editors": [],
+      "translators": [],
+      "subjects": [
+        "Nonassociative algebras"
+      ],
+      "bookshelves": [
+        "Mathematics"
+      ],
+      "languages": [
+        "en"
+      ],
+      "copyright": false,
+      "media_type": "Text",
+      "formats": {
+        "application/pdf": "https://www.gutenberg.org/files/25156/25156-pdf.pdf",
+        "application/octet-stream": "https://www.gutenberg.org/files/25156/25156-page-images/f0001.png",
+        "application/rdf+xml": "https://www.gutenberg.org/ebooks/25156.rdf",
+        "application/prs.tex": "https://www.gutenberg.org/files/25156/25156-t/25156-t.tex",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/25156/pg25156.cover.medium.jpg"
+      },
+      "download_count": 706
+    },
+    {
+      "id": 20313,
+      "title": "Ueber Riemann's Theorie der Algebraischen Functionen",
+      "authors": [
+        {
+          "name": "Klein, Felix",
+          "birth_year": 1849,
+          "death_year": 1925
+        }
+      ],
+      "summaries": [
+        "\"Ueber Riemann's Theorie der Algebraischen Functionen\" by Felix Klein is a scientific publication written in the late 19th century. This work delves into the study of algebraic functions through the lens of Riemann's theories, exploring the connections between complex variables and physical interpretations such as stationary flows. It serves as a foundational text for understanding complex analysis and its applications in mathematics and physics.  The opening of the text introduces the reader to the fundamental concepts that will be explored throughout the work. It begins with a discussion of ..."
+      ],
+      "editors": [],
+      "translators": [],
+      "subjects": [
+        "Algebraic functions"
+      ],
+      "bookshelves": [
+        "Category: Mathematics",
+        "DE Sachbuch",
+        "Mathematics"
+      ],
+      "languages": [
+        "de"
+      ],
+      "copyright": false,
+      "media_type": "Text",
+      "formats": {
+        "text/plain; charset=utf-8": "https://www.gutenberg.org/ebooks/20313.txt.utf-8",
+        "text/plain; charset=us-ascii": "https://www.gutenberg.org/files/20313/20313-0.txt",
+        "text/html": "https://www.gutenberg.org/ebooks/20313.html.images",
+        "application/epub+zip": "https://www.gutenberg.org/ebooks/20313.epub3.images",
+        "application/pdf": "https://www.gutenberg.org/files/20313/20313-pdf.pdf",
+        "application/x-mobipocket-ebook": "https://www.gutenberg.org/ebooks/20313.kf8.images",
+        "application/octet-stream": "https://www.gutenberg.org/files/20313/20313-page-images.zip",
+        "application/rdf+xml": "https://www.gutenberg.org/ebooks/20313.rdf",
+        "application/prs.tei": "https://www.gutenberg.org/files/20313/20313-tei/20313-tei.tei",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/20313/pg20313.cover.medium.jpg"
+      },
+      "download_count": 600
+    }
+  ]
+}

@@ -1,35 +1,66 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import F, OuterRef, Q, Subquery
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from chat.models import Thread
-from main.models import Profile
+from chat.models import ChatMessage, Thread
 
 User = get_user_model()
+
+MESSAGE_LIMIT = 100
 
 
 @login_required
 def messages_page(request):
-    threads = Thread.objects.by_user(user=request.user).prefetch_related('chatmessage_thread')
-    user_profile = Profile.objects.get(user=request.user)
+    latest = ChatMessage.objects.filter(thread=OuterRef('pk')).order_by('-timestamp', '-id')
+    threads = (
+        Thread.objects.by_user(user=request.user)
+        .annotate(
+            last_activity=Subquery(latest.values('timestamp')[:1]),
+            last_text=Subquery(latest.values('message')[:1]),
+            last_sender_id=Subquery(latest.values('user_id')[:1]),
+        )
+        .order_by(F('last_activity').desc(nulls_last=True), '-timestamp')
+    )
 
-    thread = threads[0] if threads else None
-    second_person_profile = None
-    if thread:
-        if request.user == thread.first_person:
-            other_person = thread.second_person
+    conversations = []
+    for thread in threads:
+        if thread.first_person_id == request.user.id:
+            other = thread.second_person
         else:
-            other_person = thread.first_person
-        second_person_profile = Profile.objects.get(user=other_person)
+            other = thread.first_person
+        if other is None:
+            continue
+        conversations.append({
+            'thread': thread,
+            'other': other,
+            'profile': getattr(other, 'profile', None),
+            'url': f"{reverse('messages')}?thread={thread.id}",
+            'last_activity': thread.last_activity,
+            'last_text': thread.last_text,
+            'sent_by_me': thread.last_sender_id == request.user.id,
+        })
 
-    context = {
-        'Threads': threads,
-        'user_profile': user_profile,
-        'second_person_profile': second_person_profile,
-    }
-    return render(request, 'messages.html', context)
+    requested = request.GET.get('thread', '')
+    active = next((c for c in conversations if str(c['thread'].id) == requested), None)
+    thread_requested = active is not None
+    if active is None and conversations:
+        active = conversations[0]
+
+    chat_messages = []
+    if active:
+        newest = ChatMessage.objects.filter(thread=active['thread']).order_by('-timestamp', '-id')[:MESSAGE_LIMIT]
+        chat_messages = list(reversed(list(newest)))
+
+    # "chat_messages", not "messages": that name belongs to the flash message framework.
+    return render(request, 'messages.html', {
+        'conversations': conversations,
+        'active': active,
+        'thread_requested': thread_requested,
+        'chat_messages': chat_messages,
+    })
 
 
 @login_required
@@ -43,11 +74,11 @@ def create_thread_api(request):
     if other_id == request.user.id or not User.objects.filter(pk=other_id).exists():
         return redirect('messages')
 
-    already_exists = Thread.objects.filter(
+    thread = Thread.objects.filter(
         Q(first_person=request.user, second_person_id=other_id)
         | Q(first_person_id=other_id, second_person=request.user)
-    ).exists()
-    if not already_exists:
-        Thread.objects.create(first_person=request.user, second_person_id=other_id)
+    ).first()
+    if thread is None:
+        thread = Thread.objects.create(first_person=request.user, second_person_id=other_id)
 
-    return redirect('messages')
+    return redirect(f"{reverse('messages')}?thread={thread.id}")

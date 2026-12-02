@@ -1,56 +1,163 @@
 # VossieGram
 
-Welcome to my comprehensive social media platform, crafted with the powerful Django framework – a robust Python Web Framework. my platform offers a  user experience with real-time chatting capabilities, facilitated by Django and Channels utilizing websockets for instant communication.
-Within our platform, users have the freedom to engage in a myriad of activities. They can effortlessly follow and unfollow other users, share their thoughts through posts, express appreciation by liking content, and explore diverse profiles. Our intuitive search feature allows users to easily discover others within the community.
+A campus social network built with Django and Django Channels. Share photos, follow classmates, chat in real time, and browse free textbooks and books from several open sources.
 
+## Features
 
+- **Feed** with *For you* and *Following* views, photo posts with captions, likes and people suggestions.
+- **Profiles** you can follow, message and edit. Profile and post photos are validated as real images of at most 5 MB.
+- **Real-time messaging** between two people over websockets. Conversations are ordered by latest activity, and each message is checked against the conversation's participants on the server.
+- **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
+- **Accounts** with validated sign-up (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in.
+- **Demo data** with a single command so a fresh clone is not empty.
 
-## Installation Guide
+## Tech stack
 
-Follow these steps to set up the project on your local machine:
+Python 3.10+ and Django 5.0, Django Channels with Daphne for websockets, SQLite by default, Tailwind CSS 4 (built with its CLI), and a little vanilla JavaScript. There is no frontend framework: pages are server-rendered Django templates.
 
-note: to use the News-API you need to create an account "https://newsapi.org", then get your free api key. Copy `.env.example` to `.env` and set `NEWS_API_KEY` there:
+## Getting started
+
+You need Python 3.10 or newer and Node.js 20 or newer (Node is only used to build the stylesheet).
+
 ```bash
+git clone https://github.com/ShyneChikwapulo/VossieGram.git
+cd VossieGram
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm install
+npm run build:css
 cp .env.example .env
 ```
-Set `DJANGO_SECRET_KEY` in `.env` too. You can generate one with:
-```bash
-python3 -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
-```
-(run this after Step 4, once Django is installed)
 
-Step 1: Navigate to the Project Folder
-Open your terminal and change the directory to the project folder:
+Generate a secret key and put it in `.env` as `DJANGO_SECRET_KEY`:
+
 ```bash
-cd /path/to/your/project
+python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
 ```
 
-Step 2: Create a Virtual Environment
-Create a virtual environment named .venv. This isolates your project's dependencies from the system-wide Python installation:
+Then create the database, load the demo data and start the server:
+
 ```bash
-python3 -m venv .venv
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
 ```
 
-Step 3: Activate the Virtual Environment
-Activate the virtual environment to start using it:
-```bash
-source .venv/bin/activate
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes and one conversation. `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+
+While working on styles, run `npm run watch:css` in a second terminal.
+
+## Configuration
+
+Settings are read from environment variables, or from `.env` in the project root. Only the first one is required.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | none (required) | Django's secret key. |
+| `DJANGO_DEBUG` | `False` | Set to `True` for development. |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts; also used to validate websocket origins. |
+| `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
+| `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
+| `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
+| `BOOKS_SEARCH_GRACE` | `2` | Once one source has answered, how many more seconds the others get. |
+| `BOOKS_SOURCE_COOLDOWN` | `60` | Seconds a source that failed or timed out is skipped. |
+| `BOOKS_API_RATE_LIMIT` / `BOOKS_API_RATE_WINDOW` | `60` / `60` | Requests per user per window (seconds) to the books API. |
+| `LOGIN_ATTEMPT_LIMIT` / `LOGIN_IP_LIMIT` / `LOGIN_ATTEMPT_WINDOW` | `5` / `20` / `900` | Failed sign-ins allowed per username and per address within the window (seconds). |
+
+## The library and its API
+
+The library does not call third-party services from the browser. A server-side service queries the sources, normalises their different responses into one `Book` shape, and the pages and the API are both built on it.
+
+| Source | What it provides | Notes |
+| --- | --- | --- |
+| [OpenStax](https://openstax.org) | Free, openly licensed college textbooks | The whole catalogue is fetched once and cached for a day. |
+| [Open Library](https://openlibrary.org) | General books, with a textbook subject filter | Free to read only when the source marks a scan as public; borrowable books are labelled as such. |
+| [Internet Archive](https://archive.org) | Open textbooks and openly licensed or public-domain books | Only the open-textbook and Gutenberg collections or items with a Creative Commons or public-domain licence are offered. Restricted (lending-only) items are always excluded. |
+| [Project Gutenberg](https://www.gutenberg.org) via [Gutendex](https://gutendex.com) | Public-domain books with EPUB, HTML, PDF and text downloads | A volunteer-run service that is sometimes slow or unavailable. |
+
+How a search behaves:
+
+- Sources are queried in parallel. Once one has answered, the others get a short grace period, so a slow source costs a couple of seconds at most.
+- A source that fails or is too slow is named on the page ("results may be incomplete") and skipped for a minute, so later searches do not wait for it.
+- Results are interleaved across sources, the same book from two sources is shown once (keeping the copy you can read), and complete results are cached for an hour. Results that are missing a source are never cached.
+
+### API
+
+Both endpoints need a signed-in session (a JSON `401` otherwise) and are rate limited per user.
+
+```text
+GET /api/books/search?q=algebra&kind=textbooks&page=1
 ```
 
-Step 4: Install Requirements
-Install the project dependencies listed in the requirements.txt file:
-```bash
-pip install -r requirements.txt
+`kind` is `all` (default), `textbooks` or `free`; `page` is 1 to 50; `q` is at most 200 characters.
+
+```json
+{
+  "query": "algebra",
+  "kind": "textbooks",
+  "page": 1,
+  "total": 1140,
+  "has_more": true,
+  "unavailable": ["Project Gutenberg"],
+  "results": [
+    {
+      "id": "openstax:algebra-1",
+      "provider": "openstax",
+      "external_id": "algebra-1",
+      "title": "Algebra 1",
+      "authors": ["OpenStax"],
+      "is_textbook": true,
+      "is_free": true,
+      "access": "open",
+      "cover_url": "https://assets.openstax.org/...",
+      "read_url": "https://openstax.org/books/...",
+      "downloads": [{"label": "PDF", "url": "https://assets.openstax.org/..."}]
+    }
+  ]
+}
 ```
 
-Step 5: Run the Server
-Apply the database migrations, optionally load demo data, then run the development server:
-```bash
-python3 manage.py migrate
-python3 manage.py seed_demo
-python3 manage.py runserver
+```text
+GET /api/books/<source>/<id>        e.g. /api/books/openstax/algebra-1
 ```
-`seed_demo` creates four demo users (`ada`, `kofi`, `thandi`, `miguel`, all with the password `vossiegram-demo`) with posts, follows, likes and a conversation. It only runs when `DJANGO_DEBUG=True`.
 
+Returns `{"book": {...}}` with the full record (description, licence, ISBNs, subjects). Errors are `{"error": "...", "message": "..."}` with status `400` (bad parameter), `401`, `404` (unknown book), `429` (`Retry-After` is set) or `502` (the source could not be reached).
 
+Book information, covers and files belong to their owners and sources. Each book page names its source and shows the licence where the source provides one.
 
+## Project layout
+
+```text
+config/     Django settings, URLs, ASGI application
+main/       accounts, profiles, feed, posts, likes, follows, search, settings; seed_demo command
+chat/       conversations, messages page, websocket consumer
+library/    book sources (providers/), the search service, API and pages; books_smoke command
+templates/  shared layout (base.html), components, home, profile, search, settings, sign-in
+static/     favicon, small scripts, and src/app.css (the stylesheet source; the build goes to static/dist)
+scripts/    capture_book_fixtures.py records real API responses for the tests
+```
+
+## Development
+
+```bash
+python manage.py test          # the full suite; it takes about ten seconds
+python manage.py books_smoke   # one real search and detail call per book source (needs network)
+```
+
+- The tests never touch the network. The book-source adapters are tested against trimmed real responses recorded in `library/tests/fixtures` (re-record them with `scripts/capture_book_fixtures.py`).
+- A fast password hasher is used only when running `manage.py test`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org), and every behaviour change ships with a test.
+
+## Security notes
+
+- CSRF protection on every form; state-changing actions (like, follow, log out) accept `POST` only.
+- Uploads are validated as images and capped at 5 MB.
+- Third-party text is always escaped, and third-party URLs are only rendered when they are absolute `http(s)` URLs.
+- Sign-in failures are throttled per username and per address; usernames and emails are unique ignoring case.
+- Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
+- Secrets live in the environment, not in the repository.
+
+## Roadmap
+
+Planned, not built yet: containers and PostgreSQL, a deployment, comments and saved posts, password reset by email, and a study assistant that answers questions using the library's book data.

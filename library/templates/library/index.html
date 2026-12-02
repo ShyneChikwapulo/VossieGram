@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load ui library_ui %}
+
+{% block title %}Library | VossieGram{% endblock %}
+{% block header_title %}Library{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-6">
+    <section class="rounded-2xl bg-navy p-8 text-white">
+        <span class="text-xs font-semibold tracking-[.15em] text-blue-200">VOSSIE LIBRARY</span>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Your next discovery awaits.</h1>
+        <p class="mt-2 max-w-xl text-sm text-blue-100">Free textbooks and books from OpenStax, the Internet Archive, Open Library and Project Gutenberg.</p>
+        <form action="{% url 'library' %}" method="get" role="search" class="mt-5 flex max-w-xl gap-2">
+            <input type="hidden" name="kind" value="{{ kind }}">
+            <label for="library-q" class="sr-only">Search books</label>
+            <input id="library-q" type="search" name="q" value="{{ query }}" placeholder="Search by title or subject..." class="min-h-12 min-w-0 flex-1 rounded-xl bg-white px-4 text-sm text-ink focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:outline-none">
+            <button type="submit" class="btn bg-brand text-white hover:bg-blue-500">Search</button>
+        </form>
+    </section>
+
+    <nav aria-label="Library sections" class="flex gap-6 border-b border-slate-200">
+        {% for tab in tabs %}
+        <a href="{{ tab.url }}" {% if tab.active %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if tab.active %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">{{ tab.label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if unavailable %}
+    <div role="status" class="card border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        Some sources did not respond, so results may be incomplete: {{ unavailable|join:", " }}.
+    </div>
+    {% endif %}
+
+    {% if books %}
+    <ul class="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-5">
+        {% for book in books %}
+        <li class="card flex flex-col overflow-hidden">
+            <a href="{% url 'library_book' provider=book.provider external_id=book.external_id %}" class="group flex flex-1 flex-col focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                <div class="aspect-[3/4] bg-slate-100">
+                    {% with cover=book.cover_url|safe_url %}
+                        {% if cover %}
+                            <img src="{{ cover }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover">
+                        {% else %}
+                            <div class="flex h-full items-center justify-center text-blue-800">{% icon 'book' size=12 %}</div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="flex flex-1 flex-col p-4">
+                    <div class="mb-2 flex flex-wrap gap-1.5 text-xs font-semibold">
+                        {% if book.access == 'open' %}<span class="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800">Free</span>{% elif book.access == 'borrow' %}<span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">Borrow</span>{% endif %}
+                        {% if book.is_textbook %}<span class="rounded-md bg-blue-50 px-2 py-0.5 text-blue-800">Textbook</span>{% endif %}
+                    </div>
+                    <h2 class="line-clamp-2 text-sm font-bold group-hover:underline">{{ book.title }}</h2>
+                    {% if book.authors %}<p class="mt-1 line-clamp-1 text-xs text-slate-600">{{ book.authors|join:", " }}</p>{% endif %}
+                    <p class="mt-auto pt-3 text-xs text-slate-600">{{ book.provider|source_label }}</p>
+                </div>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="card p-10 text-center">
+        {% icon 'book' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+        {% if query %}
+            <h2 class="font-semibold">No books found</h2>
+            <p class="mt-2 text-sm text-slate-600">Check the spelling, try a shorter search, or look in another section.</p>
+        {% else %}
+            <h2 class="font-semibold">Nothing to show right now</h2>
+            <p class="mt-2 text-sm text-slate-600">The book sources are not responding, so please try again in a minute.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if prev_url or next_url %}
+    <nav aria-label="Pagination" class="flex items-center justify-between">
+        {% if prev_url %}<a href="{{ prev_url }}" rel="prev" class="btn flex items-center border border-slate-200">Previous</a>{% else %}<span></span>{% endif %}
+        {% if next_url %}<a href="{{ next_url }}" rel="next" class="btn flex items-center border border-slate-200 text-blue-700">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    <p class="text-xs leading-6 text-slate-600">Book information from OpenStax, the Internet Archive, Open Library and Project Gutenberg. Books and files belong to their owners, so check each licence before sharing.</p>
+</div>
+{% endblock %}

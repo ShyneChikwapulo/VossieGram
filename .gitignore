@@ -7,7 +7,6 @@ myenv/
 
 # Environment and secrets
 .env
-/main/config.py
 
 # Django
 staticfiles/
@@ -24,3 +23,7 @@ db.sqlite3
 *.sqlite3
 media/*
 !media/blank-profile-picture.png
+
+# Frontend build
+node_modules/
+static/dist/

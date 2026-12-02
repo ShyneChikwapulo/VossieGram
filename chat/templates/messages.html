@@ -1,239 +1,94 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages | VossieGram</title>
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/messages.css' %}">
-    
-    <!-- Hidden field for user ID -->
-    <input type="hidden" id="logged-in-user" value="{{ user.id }}">
-</head>
+{% extends 'base.html' %}
+{% load static ui %}
 
-<body>
-    {% if user.is_authenticated %}
-    <!-- Navigation Bar -->
-    <nav class="app-navbar">
-        <div class="nav-container">
-            <a href="/" class="logo-link">
-                <img src="{% static 'assets/images/icon.png' %}" alt="Connect Logo" class="nav-logo">
+{% block title %}Messages | VossieGram{% endblock %}
+{% block header_title %}Messages{% endblock %}
+
+{% block content %}
+<div data-chat data-user-id="{{ user.id }}" data-active-thread="{{ active.thread.id }}" data-socket-path="{% url 'messages' %}" class="card mx-auto flex h-[calc(100vh-11rem)] min-h-[28rem] max-w-6xl overflow-hidden">
+
+    <aside aria-label="Conversations" class="w-full flex-col border-r border-slate-100 lg:flex lg:w-80 lg:shrink-0 {% if thread_requested %}hidden{% else %}flex{% endif %}">
+        <div class="border-b border-slate-100 p-5"><h1 class="text-lg font-bold tracking-tight">Messages</h1></div>
+        {% if conversations %}
+        <ul data-conversation-list class="flex-1 overflow-y-auto">
+            {% for c in conversations %}
+            <li data-conversation data-thread-id="{{ c.thread.id }}">
+                <a href="{{ c.url }}" {% if c.thread.id == active.thread.id %}aria-current="page"{% endif %} class="flex items-center gap-3 px-5 py-4 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none focus-visible:ring-inset {% if c.thread.id == active.thread.id %}bg-blue-50{% endif %}">
+                    {% include 'components/avatar.html' with image=c.profile.profileimg name=c.other.username %}
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span data-conversation-name class="truncate text-sm font-semibold">{{ c.other.username }}</span>
+                            {% if c.last_activity %}<time data-local-time data-conversation-time datetime="{{ c.last_activity|date:'c' }}" class="shrink-0 text-xs text-slate-600">{{ c.last_activity|time:'H:i' }}</time>{% endif %}
+                        </div>
+                        <p data-conversation-preview class="mt-0.5 truncate text-xs text-slate-600">{% if c.last_text %}{% if c.sent_by_me %}You: {% endif %}{{ c.last_text }}{% else %}No messages yet{% endif %}</p>
+                    </div>
+                    <span data-unread hidden aria-label="Unread messages" class="h-2.5 w-2.5 shrink-0 rounded-full bg-brand"></span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="p-8 text-center text-sm text-slate-600">
+            {% icon 'chat' size=8 css_class='mx-auto mb-3 text-blue-700' %}
+            <p class="font-semibold text-ink">No conversations yet</p>
+            <p class="mt-1">Open someone’s profile and press Message to start one.</p>
+        </div>
+        {% endif %}
+    </aside>
+
+    <section aria-label="Conversation" class="min-w-0 flex-1 flex-col lg:flex {% if thread_requested %}flex{% else %}hidden{% endif %}">
+        {% if active %}
+        <header class="flex items-center gap-3 border-b border-slate-100 p-4">
+            <a href="{% url 'messages' %}" aria-label="Back to conversations" class="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none lg:hidden">{% icon 'arrow' css_class='rotate-180' %}</a>
+            <a href="{% url 'profile' pk=active.other.username %}" class="flex items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                {% include 'components/avatar.html' with image=active.profile.profileimg name=active.other.username %}
+                <span class="font-semibold">{{ active.other.username }}</span>
             </a>
-            
-            <div class="user-menu">
-                <img src="{{user_profile.profileimg.url}}" class="user-avatar dropdown-toggle" id="userDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" alt="User Avatar">
-                <div class="dropdown-menu" aria-labelledby="userDropdown">
-                    <a class="dropdown-item" href="/profile/{{user}}">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a class="dropdown-item" href="/settings">
-                        <i class="fas fa-cog"></i> Account Settings
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{% url 'logout' %}">
-                        <i class="fas fa-sign-out-alt"></i> Log Out
-                    </a>
+        </header>
+
+        <div data-messages role="log" aria-live="polite" aria-label="Messages with {{ active.other.username }}" class="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 p-5">
+            {% for m in chat_messages %}
+            <div data-message-id="{{ m.id }}" class="flex items-end gap-2 {% if m.user_id == user.id %}flex-row-reverse{% endif %}">
+                {% if m.user_id == user.id %}
+                    {% include 'components/avatar.html' with image=user.profile.profileimg name=user.username %}
+                {% else %}
+                    {% include 'components/avatar.html' with image=active.profile.profileimg name=active.other.username %}
+                {% endif %}
+                <div class="max-w-[75%] rounded-2xl px-4 py-2.5 text-sm {% if m.user_id == user.id %}rounded-br-sm bg-brand text-white{% else %}rounded-bl-sm bg-white shadow-sm{% endif %}">
+                    <p class="whitespace-pre-wrap break-words">{{ m.message }}</p>
+                    <time data-local-time datetime="{{ m.timestamp|date:'c' }}" class="mt-1 block text-right text-xs {% if m.user_id == user.id %}text-blue-100{% else %}text-slate-600{% endif %}">{{ m.timestamp|time:'H:i' }}</time>
                 </div>
             </div>
-        </div>
-    </nav>
-    {% endif %}
-
-    <!-- Main Chat Container -->
-    <div class="chat-container">
-        <!-- Conversations List -->
-        <div class="conversations-sidebar">
-            <div class="sidebar-header">
-                <h3>Messages</h3>
-                <div class="search-container">
-                    <input type="text" placeholder="Search conversations..." class="search-input">
-                    <button class="search-button">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="conversations-list">
-                {% for thread in Threads %}
-                <div class="conversation-item {% if forloop.first %}active{% endif %}" 
-                     chat-id="chat_{{ thread.id }}" 
-                     data-thread-id="{{ thread.id }}"
-                     data-other-user="{% if thread.first_person == user %}{{ thread.second_person.id }}{% else %}{{ thread.first_person.id }}{% endif %}">
-                    <div class="conversation-avatar">
-                        {% if thread.first_person == user %}
-                            <img src="{{ thread.second_person.profile.profileimg.url }}" class="user-avatar">
-                        {% else %}
-                            <img src="{{ thread.first_person.profile.profileimg.url }}" class="user-avatar">
-                        {% endif %}
-                        <span class="online-status"></span>
-                    </div>
-                    <div class="conversation-details">
-                        <div class="conversation-header">
-                            <span class="conversation-name">
-                                {% if thread.first_person == user %}
-                                    {{ thread.second_person.username }}
-                                {% else %}
-                                    {{ thread.first_person.username }}
-                                {% endif %}
-                            </span>
-                            <span class="conversation-time">
-                                {% with last_message=thread.chatmessage_thread.last %}
-                                    {{ last_message.timestamp|time:"H:i" }}
-                                {% endwith %}
-                            </span>
-                        </div>
-                        <div class="conversation-preview">
-                            {% with last_message=thread.chatmessage_thread.last %}
-                                {{ last_message.message|truncatechars:30 }}
-                            {% endwith %}
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Chat Area -->
-        <div class="chat-area">
-            {% for thread in Threads %}
-            <div class="chat-window {% if forloop.first %}active{% else %}hidden{% endif %}" 
-                 chat-id="chat_{{ thread.id }}"
-                 data-thread-id="{{ thread.id }}"
-                 data-other-user="{% if thread.first_person == user %}{{ thread.second_person.id }}{% else %}{{ thread.first_person.id }}{% endif %}">
-                <div class="chat-header">
-                    <div class="header-user">
-                        <div class="user-avatar">
-                            {% if thread.first_person == user %}
-                                <img src="{{ thread.second_person.profile.profileimg.url }}" class="avatar-img">
-                            {% else %}
-                                <img src="{{ thread.first_person.profile.profileimg.url }}" class="avatar-img">
-                            {% endif %}
-                            <span class="online-status"></span>
-                        </div>
-                        <div class="user-info">
-                            <span class="username">
-                                {% if thread.first_person == user %}
-                                    {{ thread.second_person.username }}
-                                {% else %}
-                                    {{ thread.first_person.username }}
-                                {% endif %}
-                            </span>
-                            <span class="status">Online</span>
-                        </div>
-                    </div>
-                    <div class="header-actions">
-                        <button class="action-button video-call">
-                            <i class="fas fa-video"></i>
-                        </button>
-                        <button class="action-button voice-call">
-                            <i class="fas fa-phone"></i>
-                        </button>
-                        <div class="more-actions">
-                            <button class="action-button more-options">
-                                <i class="fas fa-ellipsis-v"></i>
-                            </button>
-                            <div class="actions-menu">
-                                <ul>
-                                    <li><i class="fas fa-user-circle"></i> View Profile</li>
-                                    <li><i class="fas fa-users"></i> Add to Close Friends</li>
-                                    <li><i class="fas fa-ban"></i> Block User</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="messages-container">
-                    {% for chat in thread.chatmessage_thread.all %}
-                        {% if chat.user == user %}
-                        <div class="message sent">
-                            <div class="message-avatar">
-                                <img src="{{ user_profile.profileimg.url }}" class="avatar-img">
-                            </div>                            
-                            <div class="message-content">
-                                <p>{{ chat.message }}</p>
-                                <span class="message-time">{{ chat.timestamp|time:"H:i" }}</span>
-                            </div>
-                        </div>
-                        {% else %}
-                        <div class="message received">
-                            <div class="message-avatar">
-                                {% if thread.first_person == user %}
-                                    <img src="{{ thread.second_person.profile.profileimg.url }}" class="avatar-img">
-                                {% else %}
-                                    <img src="{{ thread.first_person.profile.profileimg.url }}" class="avatar-img">
-                                {% endif %}
-                            </div>
-                            <div class="message-content">
-                                <p>{{ chat.message }}</p>
-                                <span class="message-time">{{ chat.timestamp|time:"H:i" }}</span>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-
-                <div class="message-input-container">
-                    <form class="message-form" data-thread-id="{{ thread.id }}">
-                        <button type="button" class="attachment-button">
-                            <i class="fas fa-paperclip"></i>
-                        </button>
-                        <input type="text" class="message-input" placeholder="Type your message...">
-                        <button type="submit" class="send-button">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
+            {% empty %}
+            <p data-empty class="text-center text-sm text-slate-600">No messages yet. Say hello!</p>
             {% endfor %}
         </div>
-    </div>
 
-    <!-- Scripts -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="{% static 'js/messages.js' %}"></script>
-    
-    <script>
-        $(document).ready(function(){
-            // Toggle dropdown menu
-            $('.dropdown-toggle').on('click', function(e){
-                e.stopPropagation();
-                $(this).next('.dropdown-menu').toggleClass('show');
-            });
-            
-            // Close dropdown when clicking outside
-            $(document).on('click', function(){
-                $('.dropdown-menu').removeClass('show');
-            });
-            
-            // Conversation item click handler
-            $('.conversation-item').on('click', function(){
-                $('.conversation-item').removeClass('active');
-                $(this).addClass('active');
-                
-                const chatId = $(this).attr('chat-id');
-                $('.chat-window').removeClass('active').addClass('hidden');
-                $(`.chat-window[chat-id="${chatId}"]`).removeClass('hidden').addClass('active');
-                
-                // Scroll to bottom of messages
-                const messagesContainer = $(`.chat-window[chat-id="${chatId}"] .messages-container`);
-                messagesContainer.scrollTop(messagesContainer[0].scrollHeight);
-            });
-            
-            // Initialize - scroll to bottom of active chat
-            const activeChat = $('.chat-window.active');
-            if (activeChat.length) {
-                activeChat.find('.messages-container').scrollTop(activeChat.find('.messages-container')[0].scrollHeight);
-            }
-        });
-    </script>
-</body>
-</html>
+        <p data-connection-status role="status" hidden class="px-5 pb-2 text-xs text-amber-800"></p>
+        <form data-message-form class="flex gap-2 border-t border-slate-100 p-4">
+            <label for="message-input" class="sr-only">Message</label>
+            <input id="message-input" type="text" autocomplete="off" maxlength="2000" placeholder="Write a message..." class="input min-w-0 flex-1 bg-slate-50">
+            <button type="submit" aria-label="Send message" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'send' %}</button>
+        </form>
+
+        <template id="message-template">
+            <div data-message-id="" class="flex items-end gap-2">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-semibold text-blue-900"><img data-avatar-img alt="" class="h-full w-full object-cover"></span>
+                <div data-bubble class="max-w-[75%] rounded-2xl px-4 py-2.5 text-sm">
+                    <p data-text class="whitespace-pre-wrap break-words"></p>
+                    <time data-time class="mt-1 block text-right text-xs"></time>
+                </div>
+            </div>
+        </template>
+        {% else %}
+        <div class="m-auto p-8 text-center text-sm text-slate-600">
+            {% icon 'chat' size=8 css_class='mx-auto mb-3 text-blue-700' %}
+            <p class="font-semibold text-ink">Pick a conversation</p>
+            <p class="mt-1">Your messages will show up here.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/messages.js' %}" defer></script>{% endblock %}
