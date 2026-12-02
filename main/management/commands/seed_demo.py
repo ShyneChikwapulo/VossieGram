@@ -8,12 +8,15 @@ from django.db import transaction
 from django.db.models import Q
 from PIL import Image, ImageDraw
 
+from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
 
 User = get_user_model()
 
 DEMO_PASSWORD = 'vossiegram-demo'
+DEMO_INVITE_NOTE = 'Demo invite'
+DEMO_INVITE_COUNT = 2
 
 DEMO_USERS = [
     {
@@ -78,7 +81,10 @@ def gradient_image(start, end, size=800):
 
 
 class Command(BaseCommand):
-    help = 'Create synthetic demo users, posts, follows, likes and a conversation (development only).'
+    help = (
+        'Create synthetic demo users, posts, follows, likes, a conversation and open invite codes '
+        '(development only).'
+    )
 
     def add_arguments(self, parser):
         parser.add_argument('--reset', action='store_true', help='Delete the demo users and recreate them.')
@@ -94,6 +100,7 @@ class Command(BaseCommand):
         if existing.exists():
             if not options['reset']:
                 self.stdout.write('Demo data already present; use --reset to recreate it.')
+                self.seed_invites(reset=False)
                 return
             Thread.objects.filter(Q(first_person__in=existing) | Q(second_person__in=existing)).delete()
             existing.delete()
@@ -117,6 +124,18 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f'Seeded {len(users)} demo users (password: {DEMO_PASSWORD}).'
         ))
+        self.seed_invites(reset=options['reset'])
+
+    def seed_invites(self, reset):
+        """Keep a couple of open demo invite codes, so a fresh database can be signed up to."""
+        demo = InviteCode.objects.filter(note=DEMO_INVITE_NOTE)
+        if reset:
+            demo.delete()
+        for _ in range(DEMO_INVITE_COUNT - demo.available().count()):
+            InviteCode.objects.create(note=DEMO_INVITE_NOTE)
+        self.stdout.write('Open invite codes for sign-up:')
+        for invite in demo.available():
+            self.stdout.write(f'  {invite.display_code}')
 
     def create_user(self, spec):
         user = User.objects.create_user(username=spec['username'], password=DEMO_PASSWORD)
