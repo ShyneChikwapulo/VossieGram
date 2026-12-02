@@ -7,7 +7,6 @@ myenv/
 
 # Environment and secrets
 .env
-/main/config.py
 
 # Django
 staticfiles/
