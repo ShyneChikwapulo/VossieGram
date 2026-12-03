@@ -73,7 +73,8 @@ class FetchNewsTests(CommandTestCase):
     def test_a_failing_source_is_reported_but_the_run_still_succeeds(self):
         failing = fake_source('lobsters', error=ProviderError('request failed (Timeout)'))
         self.use_sources(self.devto, failing)
-        out, err = self.run_command('fetch_news')
+        with self.assertLogs('news.service', level='WARNING'):
+            out, err = self.run_command('fetch_news')
         self.assertIn('FAIL  lobsters: request failed (Timeout)', err)
         self.assertIn('Done: 1 of 2 sources succeeded.', out)
         self.assertEqual(Article.objects.count(), 2)
@@ -81,8 +82,9 @@ class FetchNewsTests(CommandTestCase):
     def test_every_source_failing_is_an_error_so_a_scheduler_notices(self):
         error = ProviderError('request failed (Timeout)')
         self.use_sources(fake_source('devto', error=error), fake_source('lobsters', error=error))
-        with self.assertRaisesMessage(CommandError, 'every source failed'):
-            self.run_command('fetch_news')
+        with self.assertLogs('news.service', level='WARNING'):
+            with self.assertRaisesMessage(CommandError, 'every source failed'):
+                self.run_command('fetch_news')
 
     def test_with_no_sources_enabled_it_says_so_and_does_nothing(self):
         with override_settings(NEWS_SOURCES=[]):
