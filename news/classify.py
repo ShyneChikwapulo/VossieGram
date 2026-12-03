@@ -11,12 +11,12 @@ from .topics import TOPICS
 TAGS_BY_TOPIC = {
     'web': (
         'web', 'webdev', 'javascript', 'js', 'typescript', 'css', 'html', 'react', 'vue',
-        'angular', 'svelte', 'nextjs', 'nodejs', 'node', 'frontend', 'browsers', 'webassembly', 'wasm',
+        'angular', 'svelte', 'nextjs', 'nodejs', 'node', 'frontend', 'browsers', 'webassembly', 'wasm', 'laravel',
     ),
     'python': ('python', 'django', 'flask', 'fastapi', 'pandas', 'numpy', 'pytest'),
     'devops': (
         'devops', 'docker', 'kubernetes', 'k8s', 'cicd', 'aws', 'azure', 'gcp', 'cloud', 'terraform',
-        'ansible', 'sre', 'containers', 'observability', 'monitoring', 'serverless', 'sysadmin',
+        'ansible', 'sre', 'containers', 'observability', 'monitoring', 'serverless', 'sysadmin', 'nix', 'nixos',
     ),
     'databases': (
         'databases', 'database', 'sql', 'postgres', 'postgresql', 'mysql', 'sqlite', 'mongodb',
@@ -37,13 +37,15 @@ TAGS_BY_TOPIC = {
 }
 
 # Whole words or phrases in a title (lower-case) for each topic.
+# Deliberately absent: a bare 'model' or 'mistral' (the AI company, but also a crash simulator) would
+# catch unrelated titles, and programming-language or networking tags are not one of these topics.
 TITLE_WORDS_BY_TOPIC = {
     'web': (
         'javascript', 'typescript', 'css', 'html', 'react', 'vue', 'angular', 'svelte', 'next.js',
-        'node.js', 'frontend', 'front-end', 'web app', 'webassembly', 'wasm',
+        'node.js', 'frontend', 'front-end', 'web app', 'webassembly', 'wasm', 'laravel',
     ),
     'python': ('python', 'django', 'flask', 'fastapi', 'pandas', 'numpy', 'pytest'),
-    'devops': ('docker', 'kubernetes', 'k8s', 'devops', 'ci/cd', 'terraform', 'ansible', 'sre'),
+    'devops': ('docker', 'kubernetes', 'k8s', 'devops', 'ci/cd', 'terraform', 'ansible', 'sre', 'nixos'),
     'databases': (
         'postgres', 'postgresql', 'mysql', 'sqlite', 'mongodb', 'redis', 'sql', 'nosql',
         'database', 'databases',
@@ -51,10 +53,12 @@ TITLE_WORDS_BY_TOPIC = {
     'security': (
         'security', 'vulnerability', 'vulnerabilities', 'cve', 'malware', 'ransomware', 'exploit',
         'encryption', 'zero-day', 'phishing', 'infosec', 'cybersecurity', 'breach',
+        'cryptography', 'post-quantum', 'firewall',
     ),
     'ai': (
         'ai', 'llm', 'llms', 'gpt', 'chatgpt', 'openai', 'copilot', 'machine learning',
         'deep learning', 'neural network', 'neural networks', 'generative ai',
+        'open-weight', 'open weight', 'deepseek', 'mixture-of-experts',
     ),
     'career': ('career', 'careers', 'interview', 'interviews', 'resume', 'hiring', 'salary', 'layoffs'),
 }
