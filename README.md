@@ -9,6 +9,7 @@ A campus social network built with Django and Django Channels. Share photos, fol
 - **Real-time messaging** between two people over websockets. Conversations are ordered by latest activity, and each message is checked against the conversation's participants on the server.
 - **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
 - **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
+- **Points and levels**: posting a photo and receiving likes earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -44,7 +45,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
@@ -84,6 +85,27 @@ How it behaves:
 - Unknown, used and expired codes all get the same error, so a wrong guess reveals nothing.
 - Wrong codes are counted per client address (10 per 15 minutes by default, see the settings table). Past the limit, sign-up answers `429` with a `Retry-After` header until the window ends, even for a valid code. Other sign-up mistakes and signing in are not affected.
 - Accounts that already exist are unaffected. After pulling this feature, run `python manage.py migrate`.
+
+## Points, levels and the leaderboard
+
+Activity earns XP, and a user's level and leaderboard position are derived from it. Nothing about levels is stored, so the curve can be tuned later.
+
+| Action | XP | Daily cap |
+| --- | --- | --- |
+| Share a photo | 10 | 5 posts |
+| Receive a like from someone else | 2 | 20 likes |
+
+How it behaves:
+
+- XP lives in an append-only ledger (`points.XPAward`). Awards are made only by server code after the action has succeeded, and the amount comes from the rules table in `points/rules.py`, so a client can never ask for XP or choose an amount.
+- Every award can carry a key (`post:<id>`, `like:<post>:<liker>`), and a user is awarded once per key. Unliking and liking again, or a repeated request, earns nothing extra, and liking your own post earns nothing. XP is never taken back when a like is removed.
+- Caps count per user and reason over a UTC calendar day. Under simultaneous requests a cap can be overshot by one; the once-per-key guarantee is exact.
+- Level *n* starts at 100 × (*n* − 1)² XP: level 2 at 100, level 3 at 400, level 4 at 900, level 5 at 1,600.
+- Deleting an account deletes its awards.
+
+The leaderboard at `/leaderboard/` shows the top 25 for *This week* (from Monday 00:00 UTC) or *All time*. The XP shown is for the period, but a level always comes from all-time XP. Equal totals go to whoever reached them first, and inactive accounts are left out. Profiles show a level and progress bar, and the sidebar shows your own level and XP.
+
+To add a way to earn XP, add a constant and a `Rule` in `points/rules.py`, then call `award(user, reason, key=...)` once the action has succeeded. After pulling this feature, run `python manage.py migrate`.
 
 ## The library and its API
 
@@ -151,6 +173,7 @@ Book information, covers and files belong to their owners and sources. Each book
 ```text
 config/     Django settings, URLs, ASGI application
 access/     invite codes: model, admin, sign-up throttle; create_invites command
+points/     XP ledger and rules, levels, leaderboard page
 main/       accounts, profiles, feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
@@ -162,7 +185,7 @@ scripts/    capture_book_fixtures.py records real API responses for the tests
 ## Development
 
 ```bash
-python manage.py test          # the full suite; it takes about ten seconds
+python manage.py test          # the full suite; it takes under half a minute
 python manage.py books_smoke   # one real search and detail call per book source (needs network)
 ```
 
@@ -177,9 +200,10 @@ python manage.py books_smoke   # one real search and detail call per book source
 - Third-party text is always escaped, and third-party URLs are only rendered when they are absolute `http(s)` URLs.
 - Sign-in failures are throttled per username and per address; usernames and emails are unique ignoring case.
 - Sign-up needs a single-use invite code, redeemed atomically with account creation; wrong codes are throttled per address and never say whether a code exists.
+- XP is only awarded by server code, from a fixed rules table, once per action and capped per day; the ledger cannot be edited, so a client cannot give itself XP.
 - Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
 - Secrets live in the environment, not in the repository.
 
 ## Roadmap
 
-Planned, not built yet: containers and PostgreSQL, a deployment, comments and saved posts, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: a software-engineering news feed (votes, comments, saved articles), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
