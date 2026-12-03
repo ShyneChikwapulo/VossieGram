@@ -1,4 +1,5 @@
 import io
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -6,17 +7,23 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
+from points import rules as xp_rules
+from points.services import award as award_xp
 
 User = get_user_model()
 
 DEMO_PASSWORD = 'vossiegram-demo'
 DEMO_INVITE_NOTE = 'Demo invite'
 DEMO_INVITE_COUNT = 2
+# Days of earlier activity per demo user (one award a day, starting 8 days back), so
+# the all-time leaderboard shows a spread of levels while this week's stays even.
+DEMO_HISTORY = {'ada': 12, 'kofi': 25, 'thandi': 45, 'miguel': 5}
 
 DEMO_USERS = [
     {
@@ -82,7 +89,7 @@ def gradient_image(start, end, size=800):
 
 class Command(BaseCommand):
     help = (
-        'Create synthetic demo users, posts, follows, likes, a conversation and open invite codes '
+        'Create synthetic demo users, posts, follows, likes, XP, a conversation and open invite codes '
         '(development only).'
     )
 
@@ -117,6 +124,8 @@ class Command(BaseCommand):
                 LikePost.objects.create(post=post, user=ordered[(position + offset) % len(ordered)])
             Post.objects.filter(pk=post.pk).update(num_of_likes=2)
 
+        self.seed_xp(users)
+
         thread = Thread.objects.create(first_person=users['ada'], second_person=users['kofi'])
         for sender, text in CONVERSATION:
             ChatMessage.objects.create(thread=thread, user=users[sender], message=text)
@@ -136,6 +145,25 @@ class Command(BaseCommand):
         self.stdout.write('Open invite codes for sign-up:')
         for invite in demo.available():
             self.stdout.write(f'  {invite.display_code}')
+
+    def seed_xp(self, users):
+        """Award XP through the real service, with the same keys the views use.
+
+        On top of that, each user gets earlier activity (see DEMO_HISTORY) so the demo
+        leaderboard has levels worth looking at.
+        """
+        for post in Post.objects.filter(user__in=users.values()).select_related('user'):
+            award_xp(post.user, xp_rules.POST_CREATED, key=f'post:{post.pk}')
+            for like in LikePost.objects.filter(post=post).exclude(user=post.user):
+                award_xp(post.user, xp_rules.LIKE_RECEIVED, key=f'like:{post.pk}:{like.user_id}')
+
+        now = timezone.now()
+        for username, days in DEMO_HISTORY.items():
+            for index in range(days):
+                award_xp(
+                    users[username], xp_rules.POST_CREATED,
+                    key=f'seed-history:{username}:{index}', when=now - timedelta(days=8 + index),
+                )
 
     def create_user(self, spec):
         user = User.objects.create_user(username=spec['username'], password=DEMO_PASSWORD)
