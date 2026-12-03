@@ -1,0 +1,14 @@
+{% comment %}
+Usage: {% include 'points/progress.html' with progress=progress %}
+`progress` is a points.levels.Progress.
+{% endcomment %}
+<div>
+    <div class="flex items-baseline justify-between text-sm">
+        <b>Level {{ progress.level }}</b>
+        <span class="text-slate-600">{{ progress.xp }} XP</span>
+    </div>
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Progress to level {{ progress.level|add:1 }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
+        <div class="h-full rounded-full bg-brand" style="width: {{ progress.percent }}%"></div>
+    </div>
+    <p class="mt-1.5 text-xs text-slate-600">{{ progress.to_next }} XP to level {{ progress.level|add:1 }}</p>
+</div>

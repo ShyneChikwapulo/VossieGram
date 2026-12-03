@@ -29,6 +29,7 @@ ICON_PATHS = {
     'close': 'M6 6l12 12M18 6 6 18',
     'download': 'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',
     'logout': 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+    'trophy': 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
 }
 
 DEFAULT_ICON = 'spark'

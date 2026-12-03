@@ -43,6 +43,7 @@ class IconTagTests(SimpleTestCase):
             settings.BASE_DIR / 'templates',
             settings.BASE_DIR / 'chat' / 'templates',
             settings.BASE_DIR / 'library' / 'templates',
+            settings.BASE_DIR / 'points' / 'templates',
         ):
             for path in folder.rglob('*.html'):
                 used |= set(re.findall(r"{%\s*icon\s+['\"]([\w-]+)['\"]", path.read_text()))

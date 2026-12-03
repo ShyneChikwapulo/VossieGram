@@ -33,7 +33,7 @@
         <div class="flex items-center gap-3">
             <a href="{% url 'profile' pk=user.username %}" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none">
                 {% include 'components/avatar.html' with image=user.profile.profileimg name=user.username %}
-                <span class="min-w-0 flex-1 text-sm"><b class="block truncate">{{ user.username }}</b><span class="text-xs text-blue-200">View your profile</span></span>
+                <span class="min-w-0 flex-1 text-sm"><b class="block truncate">{{ user.username }}</b><span class="text-xs text-blue-200">Level {{ nav_xp.level }} · {{ nav_xp.xp }} XP</span></span>
             </a>
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
