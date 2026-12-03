@@ -186,6 +186,12 @@ BOOKS_API_RATE_WINDOW = int(os.environ.get('BOOKS_API_RATE_WINDOW', '60'))
 # the sources can tell who is calling; it falls back to BOOKS_CONTACT_EMAIL.
 NEWS_CONTACT_EMAIL = os.environ.get('NEWS_CONTACT_EMAIL', '').strip() or BOOKS_CONTACT_EMAIL
 NEWS_HTTP_TIMEOUT = float(os.environ.get('NEWS_HTTP_TIMEOUT', '8'))
+# Which sources `fetch_news` uses, comma-separated; an empty value turns them all off.
+NEWS_SOURCES = [
+    name.strip()
+    for name in os.environ.get('NEWS_SOURCES', 'devto,freecodecamp,lobsters,hackernews').split(',')
+    if name.strip()
+]
 
 CHANNEL_LAYERS = {
     'default': {
