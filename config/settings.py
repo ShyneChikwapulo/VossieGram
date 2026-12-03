@@ -182,6 +182,11 @@ BOOKS_SOURCE_COOLDOWN = int(os.environ.get('BOOKS_SOURCE_COOLDOWN', '60'))
 BOOKS_API_RATE_LIMIT = int(os.environ.get('BOOKS_API_RATE_LIMIT', '60'))
 BOOKS_API_RATE_WINDOW = int(os.environ.get('BOOKS_API_RATE_WINDOW', '60'))
 
+# News sources (see news/providers). The contact address goes in the User-Agent header so
+# the sources can tell who is calling; it falls back to BOOKS_CONTACT_EMAIL.
+NEWS_CONTACT_EMAIL = os.environ.get('NEWS_CONTACT_EMAIL', '').strip() or BOOKS_CONTACT_EMAIL
+NEWS_HTTP_TIMEOUT = float(os.environ.get('NEWS_HTTP_TIMEOUT', '8'))
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels.layers.InMemoryChannelLayer',
