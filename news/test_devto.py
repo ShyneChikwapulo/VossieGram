@@ -28,6 +28,7 @@ class DevToParseTests(SimpleTestCase):
     def test_it_identifies_itself(self):
         self.assertEqual(self.provider.name, 'devto')
         self.assertEqual(sources.label(self.provider.name), 'DEV')
+        self.assertFalse(self.provider.requires_topic)
 
     def test_a_real_article_is_mapped(self):
         item = self.parse(0)

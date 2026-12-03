@@ -19,6 +19,7 @@ class DevToProvider:
     """Popular articles from DEV (dev.to), through its public Forem API. No key is needed."""
 
     name = 'devto'
+    requires_topic = False  # DEV is a developer site, so articles are kept even without a topic
 
     def fetch(self):
         data = get_json(ARTICLES_URL, {'per_page': PER_PAGE, 'top': TOP_DAYS}, accept=API_ACCEPT)

@@ -3,7 +3,7 @@
 Usage:
     python scripts/capture_news_fixtures.py [group ...]
 
-Groups: devto. With no group, all are recorded. The contact address for the User-Agent is
+Groups: devto, hackernews. With no group, all are recorded. The contact address for the User-Agent is
 read from NEWS_CONTACT_EMAIL (or BOOKS_CONTACT_EMAIL) in the untracked .env file, so it never
 has to be typed into a command. Only API responses are written to disk, never request URLs,
 and other people's social handles and avatars are stripped.
@@ -11,6 +11,7 @@ and other people's social handles and avatars are stripped.
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +29,7 @@ ONLY = set(sys.argv[1:])
 
 MAX_ITEMS = 5
 MAX_TEXT = 600
+HN = 'https://hacker-news.firebaseio.com/v0'
 
 
 def wanted(group):
@@ -55,6 +57,14 @@ def fetch(url, accept='application/json'):
         return json.load(response)
 
 
+def write(name, data, limit):
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f'{name}.json'
+    path.write_text(json.dumps(trim(data, limit), indent=2, ensure_ascii=False) + '\n')
+    keys = list(data)[:8] if isinstance(data, dict) else type(data).__name__
+    print(f'ok      {name}: {path.stat().st_size} bytes, top-level: {keys}')
+
+
 def record(name, url, limit=MAX_ITEMS, transform=None, accept='application/json'):
     try:
         data = fetch(url, accept)
@@ -63,11 +73,7 @@ def record(name, url, limit=MAX_ITEMS, transform=None, accept='application/json'
         return None
     if transform:
         data = transform(data)
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f'{name}.json'
-    path.write_text(json.dumps(trim(data, limit), indent=2, ensure_ascii=False) + '\n')
-    keys = list(data)[:8] if isinstance(data, dict) else type(data).__name__
-    print(f'ok      {name}: {path.stat().st_size} bytes, top-level: {keys}')
+    write(name, data, limit)
     return data
 
 
@@ -92,3 +98,23 @@ if wanted('devto'):
         transform=devto_articles,
         accept='application/vnd.forem.api-v1+json',
     )
+
+
+def capture_hackernews():
+    """The top-story ranking, plus real item records: top stories, one Ask HN and one job post."""
+    try:
+        top = fetch(f'{HN}/topstories.json')
+        write('hackernews_topstories', top, limit=10)
+        ids = top[:8] + fetch(f'{HN}/askstories.json')[:1] + fetch(f'{HN}/jobstories.json')[:1]
+        items = []
+        for item_id in ids:
+            items.append(fetch(f'{HN}/item/{item_id}.json'))
+            time.sleep(0.3)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        print(f'FAILED  hackernews: {error}')
+        return
+    write('hackernews_items', [item for item in items if item], limit=20)
+
+
+if wanted('hackernews'):
+    capture_hackernews()
