@@ -3,7 +3,7 @@
 Usage:
     python scripts/capture_news_fixtures.py [group ...]
 
-Groups: devto, hackernews, lobsters. With no group, all are recorded. The contact address for the User-Agent is
+Groups: devto, hackernews, lobsters, freecodecamp. With no group, all are recorded. The contact address for the User-Agent is
 read from NEWS_CONTACT_EMAIL (or BOOKS_CONTACT_EMAIL) in the untracked .env file, so it never
 has to be typed into a command. Only API responses are written to disk, never request URLs,
 and other people's social handles and avatars are stripped.
@@ -15,8 +15,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from defusedxml import ElementTree as DefusedET
+from defusedxml.common import DefusedXmlException
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -133,3 +136,56 @@ def lobsters_stories(data):
 
 if wanted('lobsters'):
     record('lobsters_hottest', 'https://lobste.rs/hottest.json', limit=8, transform=lobsters_stories)
+
+
+FCC_RSS = 'https://www.freecodecamp.org/news/rss/'
+RSS_NAMESPACES = {
+    'dc': 'http://purl.org/dc/elements/1.1/',
+    'content': 'http://purl.org/rss/1.0/modules/content/',
+    'atom': 'http://www.w3.org/2005/Atom',
+    'media': 'http://search.yahoo.com/mrss/',
+}
+for _prefix, _uri in RSS_NAMESPACES.items():
+    ET.register_namespace(_prefix, _uri)
+
+
+def fetch_text(url, accept):
+    request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': accept})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read().decode('utf-8')
+
+
+def trim_feed(xml_text, limit=6):
+    """Keep the channel details and a few items, without article bodies.
+
+    The full text of each article is in <content:encoded>; it belongs to its authors and is not needed.
+    """
+    root = DefusedET.fromstring(xml_text)
+    channel = root.find('channel')
+    for item in channel.findall('item')[limit:]:
+        channel.remove(item)
+    for item in channel.findall('item'):
+        for body in item.findall('{' + RSS_NAMESPACES['content'] + '}encoded'):
+            item.remove(body)
+        description = item.find('description')
+        if description is not None and description.text and len(description.text) > MAX_TEXT:
+            description.text = description.text[:MAX_TEXT] + '...'
+    return ET.tostring(root, encoding='unicode')
+
+
+def capture_freecodecamp():
+    try:
+        text = fetch_text(FCC_RSS, 'application/rss+xml, application/xml;q=0.9, */*;q=0.8')
+        trimmed = trim_feed(text)
+    except (urllib.error.URLError, TimeoutError, ET.ParseError, DefusedXmlException,
+            UnicodeDecodeError, AttributeError) as error:
+        print(f'FAILED  freecodecamp: {error}')
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / 'freecodecamp_rss.xml'
+    path.write_text(trimmed + '\n')
+    print(f'ok      freecodecamp_rss: {path.stat().st_size} bytes')
+
+
+if wanted('freecodecamp'):
+    capture_freecodecamp()

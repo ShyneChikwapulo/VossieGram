@@ -4,7 +4,7 @@ import requests
 from django.test import SimpleTestCase, override_settings
 
 from news.providers.base import ProviderError
-from news.providers.http import get_json, user_agent
+from news.providers.http import get_content, get_json, user_agent
 
 
 def fake_response(payload=None, status_error=None, json_error=None):
@@ -67,5 +67,72 @@ class GetJsonTests(SimpleTestCase):
         with self.patched_get(side_effect=requests.ConnectionError(f'could not reach {url}')):
             with self.assertRaises(ProviderError) as caught:
                 get_json(url)
+        self.assertNotIn('secret', str(caught.exception))
+        self.assertNotIn('hunter2', str(caught.exception))
+
+
+def streaming_response(chunks=(), status_error=None):
+    response = mock.MagicMock()
+    response.__enter__.return_value = response
+    response.iter_content.return_value = list(chunks)
+    response.raise_for_status.side_effect = status_error
+    return response
+
+
+@override_settings(NEWS_CONTACT_EMAIL='', NEWS_HTTP_TIMEOUT=3.5)
+class GetContentTests(SimpleTestCase):
+    def patched_get(self, **kwargs):
+        return mock.patch('news.providers.http.requests.get', **kwargs)
+
+    def test_it_returns_the_body_as_bytes(self):
+        with self.patched_get(return_value=streaming_response([b'<rss', b'/>'])) as get:
+            body = get_content('https://example.com/feed', accept='application/rss+xml')
+        self.assertEqual(body, b'<rss/>')
+        _, kwargs = get.call_args
+        self.assertEqual(kwargs['timeout'], 3.5)
+        self.assertTrue(kwargs['stream'])
+        self.assertEqual(kwargs['headers']['Accept'], 'application/rss+xml')
+        self.assertEqual(kwargs['headers']['User-Agent'], 'VossieGram')
+
+    def test_a_body_exactly_at_the_limit_is_accepted(self):
+        with self.patched_get(return_value=streaming_response([b'12345', b'12345'])):
+            self.assertEqual(get_content('https://example.com/feed', max_bytes=10), b'1234512345')
+
+    def test_a_body_over_the_limit_is_refused(self):
+        with self.patched_get(return_value=streaming_response([b'12345678', b'12345678'])):
+            with self.assertRaises(ProviderError):
+                get_content('https://example.com/feed', max_bytes=10)
+
+    def test_it_stops_reading_once_the_limit_is_passed(self):
+        consumed = []
+
+        def chunks():
+            for chunk in [b'12345678'] * 5:
+                consumed.append(chunk)
+                yield chunk
+
+        response = streaming_response()
+        response.iter_content.return_value = chunks()
+        with self.patched_get(return_value=response):
+            with self.assertRaises(ProviderError):
+                get_content('https://example.com/feed', max_bytes=10)
+        self.assertEqual(len(consumed), 2)
+
+    def test_network_and_status_problems_become_provider_errors(self):
+        failures = (
+            {'side_effect': requests.ConnectionError()},
+            {'return_value': streaming_response(status_error=requests.HTTPError('503 Service Unavailable'))},
+        )
+        for kwargs in failures:
+            with self.subTest(kwargs=list(kwargs)):
+                with self.patched_get(**kwargs):
+                    with self.assertRaises(ProviderError):
+                        get_content('https://example.com/feed')
+
+    def test_the_error_message_never_contains_the_url(self):
+        url = 'https://secret.example/feed?key=hunter2'
+        with self.patched_get(side_effect=requests.ConnectionError(f'could not reach {url}')):
+            with self.assertRaises(ProviderError) as caught:
+                get_content(url)
         self.assertNotIn('secret', str(caught.exception))
         self.assertNotIn('hunter2', str(caught.exception))

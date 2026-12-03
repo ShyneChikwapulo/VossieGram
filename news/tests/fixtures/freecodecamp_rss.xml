@@ -1,0 +1,226 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+    <channel>
+        
+        <title>
+             freeCodeCamp Programming Tutorials: Python, JavaScript, Git &amp; More 
+        </title>
+        <description>
+             Browse thousands of programming tutorials written by experts. Learn Web Development, Data Science, DevOps, Security, and get developer career advice. 
+        </description>
+        <link>https://www.freecodecamp.org/news/</link>
+        <image>
+            <url>https://cdn.freecodecamp.org/universal/favicons/favicon.png</url>
+            <title>
+                 freeCodeCamp Programming Tutorials: Python, JavaScript, Git &amp; More 
+            </title>
+            <link>https://www.freecodecamp.org/news/</link>
+        </image>
+        <generator>Eleventy</generator>
+        <lastBuildDate>Thu, 03 Dec 2026 09:32:46 +0000</lastBuildDate>
+        <atom:link href="https://www.freecodecamp.org/news/rss.xml" rel="self" type="application/rss+xml" />
+        <ttl>60</ttl>
+        
+            <item>
+                <title>
+                     The Math Behind Using LoRA to Fine-Tune LLMs 
+                </title>
+                <description>
+                     If you've been following the world of Large Language Models (LLMs), one term you have likely come across is fine-tuning. But what actually happens under the hood? What does it do to the LLM? In this a 
+                </description>
+                <link>https://www.freecodecamp.org/news/the-math-behind-using-lora-to-fine-tune-llms/</link>
+                <guid isPermaLink="false">6b105e86d822001f7d611b1a</guid>
+                
+                    <category>
+                         llm 
+                    </category>
+                
+                    <category>
+                         finetuning 
+                    </category>
+                
+                    <category>
+                         lora-math 
+                    </category>
+                
+                    <category>
+                         MathJax 
+                    </category>
+                
+                <dc:creator>
+                     Dev J. Shah 
+                </dc:creator>
+                <pubDate>Wed, 02 Dec 2026 18:08:06 +0000</pubDate>
+                <media:content url="https://cdn.hashnode.com/uploads/covers/5e1e335a7a1d3fcc59028c64/6eb87488-ad56-4063-a57d-c5c19e4d9dcf.png" medium="image" />
+                </item>
+        
+            <item>
+                <title>
+                     How to Use SQLAlchemy ORM to Work with Databases in Python 
+                </title>
+                <description>
+                     Python applications often store their data in relational databases. When you write the SQL yourself, you also have to turn rows into objects, link related records, and protect queries against SQL inje 
+                </description>
+                <link>https://www.freecodecamp.org/news/how-to-use-sqlalchemy-orm-to-work-with-databases-in-python/</link>
+                <guid isPermaLink="false">6b1049f4ae28eaa526daa1aa</guid>
+                
+                    <category>
+                         Python 
+                    </category>
+                
+                    <category>
+                         orm 
+                    </category>
+                
+                    <category>
+                         Databases 
+                    </category>
+                
+                <dc:creator>
+                     Bala Priya C 
+                </dc:creator>
+                <pubDate>Wed, 02 Dec 2026 16:40:20 +0000</pubDate>
+                <media:content url="https://cdn.hashnode.com/uploads/covers/5e1e335a7a1d3fcc59028c64/280fa6d1-8f81-4073-9ce0-4748bc308a83.png" medium="image" />
+                </item>
+        
+            <item>
+                <title>
+                     How Social Engineering Attacks work and How to Defend Against Them 
+                </title>
+                <description>
+                     Developers spend a lot of time making sure their code is secure. They check dependencies, fix vulnerabilities, review pull requests, and try to catch anything that could put their applications at risk 
+                </description>
+                <link>https://www.freecodecamp.org/news/social-engineering-attacks-developers/</link>
+                <guid isPermaLink="false">6b0efd53f95e25e6b6366733</guid>
+                
+                    <category>
+                         social engineering 
+                    </category>
+                
+                    <category>
+                         cybersecurity 
+                    </category>
+                
+                    <category>
+                         developer security 
+                    </category>
+                
+                    <category>
+                         #PhishingAttacks  
+                    </category>
+                
+                    <category>
+                         Online Scams 
+                    </category>
+                
+                    <category>
+                         OnlineScamsPrevention 
+                    </category>
+                
+                <dc:creator>
+                     Reetain Raina 
+                </dc:creator>
+                <pubDate>Tue, 01 Dec 2026 17:01:07 +0000</pubDate>
+                <media:content url="https://cdn.hashnode.com/uploads/covers/5e1e335a7a1d3fcc59028c64/7f7ae38b-b209-4d2f-8e21-dedd40aaaba4.png" medium="image" />
+                </item>
+        
+            <item>
+                <title>
+                     How to Standardize Healthcare Data Using OMOP CDM and PySpark 
+                </title>
+                <description>
+                     Healthcare data comes from various systems like electronic health records (EHRs), laboratory systems, pharmacies, medical imaging systems, and billing applications. And each system may use different d 
+                </description>
+                <link>https://www.freecodecamp.org/news/how-to-standardize-healthcare-data-using-omop-cdm-and-pyspark/</link>
+                <guid isPermaLink="false">6b0ef9214de318dc98dd0ba7</guid>
+                
+                    <category>
+                         healthcaredata 
+                    </category>
+                
+                    <category>
+                         omop 
+                    </category>
+                
+                    <category>
+                         PySpark 
+                    </category>
+                
+                    <category>
+                         dataengineering 
+                    </category>
+                
+                    <category>
+                         HealthcareAI 
+                    </category>
+                
+                    <category>
+                         Data standardization 
+                    </category>
+                
+                <dc:creator>
+                     Lakshmi Mahabaleshwara 
+                </dc:creator>
+                <pubDate>Tue, 01 Dec 2026 16:43:13 +0000</pubDate>
+                <media:content url="https://cdn.hashnode.com/uploads/covers/5e1e335a7a1d3fcc59028c64/91984fb5-8e94-42ee-99ec-d90ab9bd974c.png" medium="image" />
+                </item>
+        
+            <item>
+                <title>
+                     Learn Cybersecurity for Back End Developers 
+                </title>
+                <description>
+                     STRIDE is a checklist for spotting what could go wrong in an application at design time, and the OWASP Top 10 is a shared list of the web vulnerabilities that developers most often release into live a 
+                </description>
+                <link>https://www.freecodecamp.org/news/learn-cybersecurity-for-back-end-developers/</link>
+                <guid isPermaLink="false">6b0eec38d8ddb3a3496c77d9</guid>
+                
+                    <category>
+                         cybersecurity 
+                    </category>
+                
+                    <category>
+                         youtube 
+                    </category>
+                
+                <dc:creator>
+                     Beau Carnes 
+                </dc:creator>
+                <pubDate>Tue, 01 Dec 2026 15:48:08 +0000</pubDate>
+                <media:content url="https://i.ytimg.com/vi/aFfeYlz90vw/maxresdefault.jpg" medium="image" />
+                </item>
+        
+            <item>
+                <title>
+                     How to Build a Secure Password Generator with Python 
+                </title>
+                <description>
+                     A while ago I decided to build a password generator just to practice some Python. I fired up the editor, put together a script with the random module, and it worked great: if you give it a length, it  
+                </description>
+                <link>https://www.freecodecamp.org/news/how-to-build-a-secure-password-generator-with-python/</link>
+                <guid isPermaLink="false">6b0e018d2cb66b3df319a012</guid>
+                
+                    <category>
+                         Python 
+                    </category>
+                
+                    <category>
+                         Beginner Developers 
+                    </category>
+                
+                    <category>
+                         Security 
+                    </category>
+                
+                    <category>
+                         Tutorial 
+                    </category>
+                
+                <dc:creator>
+                     Sameer Qaiser 
+                </dc:creator>
+                <pubDate>Mon, 30 Nov 2026 23:06:53 +0000</pubDate>
+                <media:content url="https://cdn.hashnode.com/uploads/covers/5e1e335a7a1d3fcc59028c64/7a9cfcd2-adac-49c4-a097-ec862953ab5b.png" medium="image" />
+                </item>
+        
+            </channel>
+</rss>
