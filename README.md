@@ -10,6 +10,7 @@ A campus social network built with Django and Django Channels. Share photos, fol
 - **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
 - **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
 - **Points and levels**: posting a photo and receiving likes earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
+- **Developer news ingestion**: one command pulls software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News into the database, filed under seven topics, always linking back to the original. The Home feed that shows them comes next. See *Developer news* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -66,6 +67,9 @@ Settings are read from environment variables, or from `.env` in the project root
 | `BOOKS_API_RATE_LIMIT` / `BOOKS_API_RATE_WINDOW` | `60` / `60` | Requests per user per window (seconds) to the books API. |
 | `LOGIN_ATTEMPT_LIMIT` / `LOGIN_IP_LIMIT` / `LOGIN_ATTEMPT_WINDOW` | `5` / `20` / `900` | Failed sign-ins allowed per username and per address within the window (seconds). |
 | `INVITE_ATTEMPT_LIMIT` / `INVITE_ATTEMPT_WINDOW` | `10` / `900` | Wrong invite codes allowed per client address within the window (seconds). |
+| `NEWS_CONTACT_EMAIL` | falls back to `BOOKS_CONTACT_EMAIL` | Contact address sent in the `User-Agent` header to the news sources. |
+| `NEWS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a news source is abandoned. |
+| `NEWS_SOURCES` | `devto,freecodecamp,lobsters,hackernews` | Comma-separated news sources that `fetch_news` uses; empty turns them all off. |
 
 ## Invite-only sign-up
 
@@ -106,6 +110,29 @@ How it behaves:
 The leaderboard at `/leaderboard/` shows the top 25 for *This week* (from Monday 00:00 UTC) or *All time*. The XP shown is for the period, but a level always comes from all-time XP. Equal totals go to whoever reached them first, and inactive accounts are left out. Profiles show a level and progress bar, and the sidebar shows your own level and XP.
 
 To add a way to earn XP, add a constant and a `Rule` in `points/rules.py`, then call `award(user, reason, key=...)` once the action has succeeded. After pulling this feature, run `python manage.py migrate`.
+
+## Developer news
+
+A server-side ingest pulls software-engineering articles from four public sources into the database. Each article is stored as metadata only (title, a short summary, image URL, author, date and a link) and always links back to its source; article text is never copied.
+
+| Source | How | Notes |
+| --- | --- | --- |
+| [DEV](https://dev.to) | Public Forem API: the most popular articles of the past week | No key. Weekly "watercooler" and "retro" threads are skipped. A cross-post keeps its dev.to page and remembers its original address. |
+| [freeCodeCamp](https://www.freecodecamp.org/news/) | RSS feed | The feed also carries article bodies; they are ignored. |
+| [Lobsters](https://lobste.rs) | Public JSON for the hottest stories | Release announcements and text-only posts are skipped. The submitter is shown as the author only when Lobsters says they wrote the piece. |
+| [Hacker News](https://news.ycombinator.com) | Official Firebase API: the top 30 stories | Ask HN and job posts are skipped. Stories have no tags or summaries, so only those whose title matches a topic are kept. |
+
+Run it with `python manage.py fetch_news` (add `--source devto` to limit it; the option can be repeated). It is meant to be run on a schedule. Each source reports `fetched`, `created`, `updated`, `duplicates` and `skipped`, which always add up. One failing source is reported and the others carry on; the command exits with an error only if every source failed. `python manage.py news_smoke` fetches once from every source without storing anything, to check the live sources.
+
+How it behaves:
+
+- The same link from two sources is one article, kept by the higher-priority source (DEV, freeCodeCamp, Lobsters, Hacker News, in that order). Links are compared after removing tracking parameters, fragments, `www.` and trailing slashes.
+- Re-running updates titles, summaries, images and topics, but never un-hides an article or changes which article a link belongs to. Articles can be hidden in the admin.
+- Articles are filed under seven topics (web, python, devops, databases, security, ai, career) from the source's tags and whole words in the title. Matching favours precision: an article that fits no topic stays under *All* rather than getting a wrong one. The word lists are in `news/classify.py`, and each addition is backed by a real title in the tests.
+- Sources are fetched in parallel with a timeout and a response size limit, and `NEWS_SOURCES` switches any of them off.
+- Titles, summaries and images belong to their authors and sources. Before a public launch, check each source's terms for displaying its data.
+
+After pulling this feature, run `python manage.py migrate`. The home page does not show these articles yet; that is the next piece.
 
 ## The library and its API
 
@@ -174,12 +201,13 @@ Book information, covers and files belong to their owners and sources. Each book
 config/     Django settings, URLs, ASGI application
 access/     invite codes: model, admin, sign-up throttle; create_invites command
 points/     XP ledger and rules, levels, leaderboard page
+news/       developer news: article model, source adapters (providers/), topic rules, ingest service; fetch_news and news_smoke commands
 main/       accounts, profiles, feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
 templates/  shared layout (base.html), components, home, profile, search, settings, sign-in
 static/     favicon, small scripts, and src/app.css (the stylesheet source; the build goes to static/dist)
-scripts/    capture_book_fixtures.py records real API responses for the tests
+scripts/    capture_book_fixtures.py and capture_news_fixtures.py record real API responses for the tests
 ```
 
 ## Development
@@ -187,9 +215,11 @@ scripts/    capture_book_fixtures.py records real API responses for the tests
 ```bash
 python manage.py test          # the full suite; it takes under half a minute
 python manage.py books_smoke   # one real search and detail call per book source (needs network)
+python manage.py news_smoke    # one real fetch per news source, storing nothing (needs network)
+python manage.py fetch_news    # fetch and store the latest articles (needs network)
 ```
 
-- The tests never touch the network. The book-source adapters are tested against trimmed real responses recorded in `library/tests/fixtures` (re-record them with `scripts/capture_book_fixtures.py`).
+- The tests never touch the network. The book-source adapters are tested against trimmed real responses recorded in `library/tests/fixtures` (re-record them with `scripts/capture_book_fixtures.py`). The news adapters work the same way, with fixtures in `news/tests/fixtures` recorded by `scripts/capture_news_fixtures.py`.
 - A fast password hasher is used only when running `manage.py test`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), and every behaviour change ships with a test.
 
@@ -202,8 +232,9 @@ python manage.py books_smoke   # one real search and detail call per book source
 - Sign-up needs a single-use invite code, redeemed atomically with account creation; wrong codes are throttled per address and never say whether a code exists.
 - XP is only awarded by server code, from a fixed rules table, once per action and capped per day; the ledger cannot be edited, so a client cannot give itself XP.
 - Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
+- News sources are fetched with a timeout and a response size limit, RSS is parsed with defusedxml (entity-expansion and external-entity attacks are refused), source errors never include request URLs, and only http(s) links and images are stored.
 - Secrets live in the environment, not in the repository.
 
 ## Roadmap
 
-Planned, not built yet: a software-engineering news feed (votes, comments, saved articles), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: the news feed page itself (a ranked Home with votes, comments and saved articles), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
