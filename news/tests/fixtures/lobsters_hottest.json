@@ -1,0 +1,150 @@
+[
+  {
+    "short_id": "ysw16u",
+    "created_at": "2026-12-02T10:29:47.376-06:00",
+    "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security",
+    "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+    "score": 135,
+    "flags": 1,
+    "comment_count": 73,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "boramalper",
+    "user_is_author": false,
+    "tags": [
+      "cryptography",
+      "security"
+    ],
+    "short_id_url": "https://lobste.rs/s/ysw16u",
+    "comments_url": "https://lobste.rs/s/ysw16u/nsa_advises_immediate_transition_post"
+  },
+  {
+    "short_id": "mvjmqo",
+    "created_at": "2026-12-02T16:25:01.657-06:00",
+    "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
+    "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
+    "score": 52,
+    "flags": 0,
+    "comment_count": 5,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "giffengrabber",
+    "user_is_author": false,
+    "tags": [
+      "cryptography",
+      "security"
+    ],
+    "short_id_url": "https://lobste.rs/s/mvjmqo",
+    "comments_url": "https://lobste.rs/s/mvjmqo/post_quantum_wireguard_wireguard_v2"
+  },
+  {
+    "short_id": "pyhph5",
+    "created_at": "2026-12-02T01:16:08.667-06:00",
+    "title": "Take care redacting WebP images",
+    "url": "https://octet-stream.net/b/scb/2026-11-29-take-care-redacting-webp-images.html",
+    "score": 110,
+    "flags": 0,
+    "comment_count": 14,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "thombles",
+    "user_is_author": true,
+    "tags": [
+      "graphics",
+      "privacy"
+    ],
+    "short_id_url": "https://lobste.rs/s/pyhph5",
+    "comments_url": "https://lobste.rs/s/pyhph5/take_care_redacting_webp_images"
+  },
+  {
+    "short_id": "cytisv",
+    "created_at": "2026-12-02T21:49:09.841-06:00",
+    "title": "Solving the 1 Billion Concurrent Connections (C1B) Problem On My Laptop",
+    "url": "https://kyle.cascade.family/posts/solving-the-1-billion-concurrent-connections-c1b-problem-on-my-laptop/",
+    "score": 23,
+    "flags": 0,
+    "comment_count": 1,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "coxley",
+    "user_is_author": false,
+    "tags": [
+      "networking"
+    ],
+    "short_id_url": "https://lobste.rs/s/cytisv",
+    "comments_url": "https://lobste.rs/s/cytisv/solving_1_billion_concurrent"
+  },
+  {
+    "short_id": "7d5wao",
+    "created_at": "2026-12-02T16:38:34.633-06:00",
+    "title": "NixOS specialisations",
+    "url": "https://nobe4.fr/posts/nixos-specialisations/",
+    "score": 15,
+    "flags": 0,
+    "comment_count": 4,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "nobe4",
+    "user_is_author": true,
+    "tags": [
+      "nix"
+    ],
+    "short_id_url": "https://lobste.rs/s/7d5wao",
+    "comments_url": "https://lobste.rs/s/7d5wao/nixos_specialisations"
+  },
+  {
+    "short_id": "qn9kvg",
+    "created_at": "2026-12-02T07:26:41.031-06:00",
+    "title": "Continuwuity v26.11.0",
+    "url": "https://forgejo.ellis.link/continuwuation/continuwuity/releases/tag/v26.11.0",
+    "score": 43,
+    "flags": 0,
+    "comment_count": 5,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "JadedBlueEyes",
+    "user_is_author": true,
+    "tags": [
+      "distributed",
+      "release"
+    ],
+    "short_id_url": "https://lobste.rs/s/qn9kvg",
+    "comments_url": "https://lobste.rs/s/qn9kvg/continuwuity_v26_11_0"
+  },
+  {
+    "short_id": "seegdh",
+    "created_at": "2026-12-02T20:49:30.782-06:00",
+    "title": "HTML esoterica - en-GB vs en_GB",
+    "url": "https://www.htmhell.dev/adventcalendar/2026/1/",
+    "score": 13,
+    "flags": 0,
+    "comment_count": 1,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "seb",
+    "user_is_author": false,
+    "tags": [
+      "web"
+    ],
+    "short_id_url": "https://lobste.rs/s/seegdh",
+    "comments_url": "https://lobste.rs/s/seegdh/html_esoterica_en_gb_vs_en_gb"
+  },
+  {
+    "short_id": "ltlc5f",
+    "created_at": "2026-12-02T19:33:01.648-06:00",
+    "title": "A Collision for 38-Step SHA-256",
+    "url": "https://eprint.iacr.org/2026/2913",
+    "score": 9,
+    "flags": 0,
+    "comment_count": 2,
+    "description": "",
+    "description_plain": "",
+    "submitter_user": "orib",
+    "user_is_author": false,
+    "tags": [
+      "cryptography"
+    ],
+    "short_id_url": "https://lobste.rs/s/ltlc5f",
+    "comments_url": "https://lobste.rs/s/ltlc5f/collision_for_38_step_sha_256"
+  }
+]

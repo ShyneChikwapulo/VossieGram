@@ -3,7 +3,7 @@
 Usage:
     python scripts/capture_news_fixtures.py [group ...]
 
-Groups: devto, hackernews. With no group, all are recorded. The contact address for the User-Agent is
+Groups: devto, hackernews, lobsters. With no group, all are recorded. The contact address for the User-Agent is
 read from NEWS_CONTACT_EMAIL (or BOOKS_CONTACT_EMAIL) in the untracked .env file, so it never
 has to be typed into a command. Only API responses are written to disk, never request URLs,
 and other people's social handles and avatars are stripped.
@@ -118,3 +118,18 @@ def capture_hackernews():
 
 if wanted('hackernews'):
     capture_hackernews()
+
+
+def lobsters_stories(data):
+    """Keep what a link preview needs. Submitter profiles (avatars, bios) are not republished."""
+    kept = []
+    for story in data:
+        story = dict(story)
+        submitter = story.get('submitter_user')
+        story['submitter_user'] = submitter.get('username') if isinstance(submitter, dict) else submitter
+        kept.append(story)
+    return kept
+
+
+if wanted('lobsters'):
+    record('lobsters_hottest', 'https://lobste.rs/hottest.json', limit=8, transform=lobsters_stories)
