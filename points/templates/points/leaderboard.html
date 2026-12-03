@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Leaderboard | VossieGram{% endblock %}
+{% block header_title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-5">
+    <section class="card p-6" aria-labelledby="your-level">
+        <h2 id="your-level" class="sr-only">Your level</h2>
+        {% include 'points/progress.html' with progress=progress %}
+    </section>
+
+    <section class="card overflow-hidden" aria-labelledby="board-heading">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+            <h1 id="board-heading" class="flex items-center gap-2 text-lg font-bold tracking-tight">{% icon 'trophy' size=6 css_class='text-blue-700' %}Leaderboard</h1>
+            <nav aria-label="Leaderboard period" class="flex gap-1">
+                {% for tab in tabs %}
+                    <a href="{{ tab.url }}" {% if tab.active %}aria-current="page"{% endif %} class="btn flex items-center {% if tab.active %}bg-blue-50 text-blue-700{% else %}text-slate-600{% endif %}">{{ tab.label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+
+        {% if rows %}
+        <ol class="divide-y divide-slate-100">
+            {% for row in rows %}
+            <li {% if row.is_you %}aria-current="true"{% endif %} class="flex items-center gap-4 px-4 py-3 {% if row.is_you %}bg-blue-50/60{% endif %}">
+                <span class="w-8 text-center text-sm font-bold text-slate-500">{{ row.rank }}</span>
+                {% include 'components/avatar.html' with image=row.user.profile.profileimg name=row.user.username %}
+                <a href="{% url 'profile' pk=row.user.username %}" class="min-w-0 flex-1 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">
+                    <b class="block truncate text-sm">{{ row.user.username }}{% if row.is_you %} <span class="ml-1 rounded-md bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-800">You</span>{% endif %}</b>
+                    <span class="text-xs text-slate-600">Level {{ row.level }}</span>
+                </a>
+                <span class="text-sm font-semibold">{{ row.xp }} <span class="font-normal text-slate-600">XP</span></span>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="p-10 text-center text-sm text-slate-600">Nobody has earned XP yet{% if period == 'week' %} this week{% endif %}. Share a photo to get on the board.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -3,6 +3,7 @@
 @source '../../templates';
 @source '../../chat/templates';
 @source '../../library/templates';
+@source '../../points/templates';
 @source '../../main/templatetags';
 
 @theme {

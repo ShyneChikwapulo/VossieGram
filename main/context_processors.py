@@ -4,6 +4,7 @@ from django.urls import reverse
 PRIMARY_ITEMS = (
     ('Home', 'index', {'index'}, 'home'),
     ('Library', 'library', {'library', 'library_book'}, 'book'),
+    ('Leaderboard', 'leaderboard', {'leaderboard'}, 'trophy'),
     ('Messages', 'messages', {'messages'}, 'chat'),
 )
 

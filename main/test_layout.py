@@ -27,7 +27,7 @@ class BaseLayoutTests(TestCase):
 
     def test_sidebar_links_to_the_main_sections(self):
         html = self.render()
-        for url in ('/', '/library/', '/chat/messages/', '/profile/alice', '/settings/'):
+        for url in ('/', '/library/', '/leaderboard/', '/chat/messages/', '/profile/alice', '/settings/'):
             with self.subTest(url=url):
                 self.assertIn(f'href="{url}"', html)
 

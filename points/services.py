@@ -92,3 +92,16 @@ def leaderboard(limit=DEFAULT_LEADERBOARD_SIZE, since=None):
         LeaderboardEntry(rank=rank, user=users[row['user_id']], xp=row['xp'])
         for rank, row in enumerate(rows, start=1)
     ]
+
+
+def totals(user_ids):
+    """All-time XP for each of the given users, as {user_id: xp}. Users with no XP are omitted."""
+    user_ids = list(user_ids)
+    if not user_ids:
+        return {}
+    rows = (
+        XPAward.objects.filter(user_id__in=user_ids)
+        .values_list('user_id')
+        .annotate(total=Sum('amount'))
+    )
+    return dict(rows)
