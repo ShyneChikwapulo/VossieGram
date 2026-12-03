@@ -40,6 +40,10 @@
                 <li><b>{{ user_followers }}</b> followers</li>
                 <li><b>{{ user_following }}</b> following</li>
             </ul>
+
+            <div class="mt-5 max-w-sm">
+                {% include 'points/progress.html' with progress=xp_progress %}
+            </div>
         </div>
     </section>
 

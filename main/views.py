@@ -11,8 +11,9 @@ from django.contrib.auth.models import User, auth
 from django.contrib import messages 
 from django.contrib.auth.forms import AuthenticationForm
 from access import throttle as invite_throttle
+from points import levels as xp_levels
 from points import rules as xp_rules
-from points.services import award as award_xp
+from points.services import award as award_xp, total_xp
 from . import throttle
 from .forms import PostForm, ProfileForm, SignUpForm
 from .models import Profile, Post, LikePost, FollowersCount
@@ -159,6 +160,7 @@ def profile(request, pk):
         'user_followers': FollowersCount.objects.filter(user=user_object).count(),
         'user_following': FollowersCount.objects.filter(follower=user_object).count(),
         'other_user_id': user_profile.user.id,
+        'xp_progress': xp_levels.progress(total_xp(user_object)),
     }
     return render(request, 'profile.html', context)
 

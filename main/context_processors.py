@@ -1,5 +1,8 @@
 from django.urls import reverse
 
+from points import levels
+from points.services import total_xp
+
 # (label, url name to link to, url names that mark the item active, icon)
 PRIMARY_ITEMS = (
     ('Home', 'index', {'index'}, 'home'),
@@ -42,4 +45,8 @@ def navigation(request):
             'active': current == 'settings',
         },
     ]
-    return {'nav_primary': primary, 'nav_personal': personal}
+    return {
+        'nav_primary': primary,
+        'nav_personal': personal,
+        'nav_xp': levels.progress(total_xp(user)),
+    }
