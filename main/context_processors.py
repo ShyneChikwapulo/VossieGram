@@ -6,6 +6,7 @@ from points.services import total_xp
 # (label, url name to link to, url names that mark the item active, icon)
 PRIMARY_ITEMS = (
     ('Home', 'index', {'index'}, 'home'),
+    ('Campus', 'campus', {'campus'}, 'cap'),
     ('Library', 'library', {'library', 'library_book'}, 'book'),
     ('Leaderboard', 'leaderboard', {'leaderboard'}, 'trophy'),
     ('Messages', 'messages', {'messages'}, 'chat'),

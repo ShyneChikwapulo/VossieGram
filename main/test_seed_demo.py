@@ -63,6 +63,6 @@ class SeedDemoCommandTests(TestCase):
     def test_demo_users_can_log_in_and_see_a_populated_feed(self):
         self.run_command()
         self.assertTrue(self.client.login(username='ada', password=DEMO_PASSWORD))
-        response = self.client.get('/')
+        response = self.client.get('/campus/')
         self.assertEqual(response.status_code, 200)
         self.assertGreater(len(response.context['posts']), 0)

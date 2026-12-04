@@ -153,7 +153,7 @@ class LikePostViewTests(TestCase):
 class LoginRedirectTests(TestCase):
     def test_anonymous_users_are_sent_to_the_login_page(self):
         login_url = reverse('login_or_register')
-        urls = ['/', reverse('settings'), reverse('search'), reverse('library'), '/library/openstax/algebra-1']
+        urls = ['/', reverse('campus'), reverse('settings'), reverse('search'), reverse('library'), '/library/openstax/algebra-1']
         for url in urls:
             with self.subTest(url=url):
                 response = self.client.get(url)
@@ -179,7 +179,7 @@ class UploadViewTests(TestCase):
 
     def test_valid_image_creates_a_post_owned_by_the_logged_in_user(self):
         response = self.client.post(self.url, {'image_upload': image_file(), 'caption': 'hello'})
-        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        self.assertRedirects(response, '/campus/', fetch_redirect_response=False)
         post = Post.objects.get()
         self.assertEqual(post.user, self.alice)
         self.assertEqual(post.caption, 'hello')
@@ -201,7 +201,7 @@ class UploadViewTests(TestCase):
 
     def test_get_does_not_create_anything(self):
         response = self.client.get(self.url)
-        self.assertRedirects(response, '/', fetch_redirect_response=False)
+        self.assertRedirects(response, '/campus/', fetch_redirect_response=False)
         self.assertEqual(Post.objects.count(), 0)
 
     def test_oversized_image_is_rejected(self):
@@ -230,7 +230,7 @@ class IndexViewTests(TestCase):
 
     def count_queries(self):
         with CaptureQueriesContext(connection) as context:
-            response = self.client.get('/')
+            response = self.client.get('/campus/')
         self.assertEqual(response.status_code, 200)
         return len(context)
 
@@ -240,20 +240,20 @@ class IndexViewTests(TestCase):
         Post.objects.create(
             user=stranger, image='post_images/test.jpg', caption='not followed'
         )
-        response = self.client.get('/', {'feed': 'following'})
+        response = self.client.get('/campus/', {'feed': 'following'})
         captions = [post.caption for post in response.context['posts']]
         self.assertEqual(captions, ['post 2', 'post 1', 'post 0'])
 
     def test_posts_carry_their_authors_profile_image(self):
         self.add_posts(1)
-        response = self.client.get('/')
+        response = self.client.get('/campus/')
         post = response.context['posts'][0]
         self.assertEqual(post.profile_image, self.authors[0].profile.profileimg)
 
     def test_suggestions_exclude_self_and_followed_users_and_are_capped(self):
         for i in range(6):
             make_user(f'stranger{i}')
-        response = self.client.get('/')
+        response = self.client.get('/campus/')
         suggested = [p.user.username for p in response.context['suggestions_username_profile_list']]
         self.assertEqual(len(suggested), 4)
         self.assertTrue(all(name.startswith('stranger') for name in suggested))
@@ -270,7 +270,7 @@ class IndexViewTests(TestCase):
     def test_user_following_nobody_sees_an_empty_following_feed(self):
         FollowersCount.objects.all().delete()
         self.add_posts(2)
-        response = self.client.get('/', {'feed': 'following'})
+        response = self.client.get('/campus/', {'feed': 'following'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['posts'], [])
 
@@ -354,7 +354,7 @@ class FeedRenderingTests(TestCase):
         FollowersCount.objects.create(follower=alice, user=bob)
         Post.objects.create(user=bob, image='post_images/test.jpg', caption='hello feed')
         self.client.force_login(alice)
-        response = self.client.get('/')
+        response = self.client.get('/campus/')
         self.assertContains(response, '/profile/bob')
         self.assertContains(response, 'hello feed')
 
@@ -400,7 +400,7 @@ class FeedTabsTests(TestCase):
         return Post.objects.create(user=user, image='post_images/test.jpg', caption=caption)
 
     def captions(self, **params):
-        response = self.client.get('/', params)
+        response = self.client.get('/campus/', params)
         return sorted(post.caption for post in response.context['posts'])
 
     def test_for_you_is_the_default_and_shows_everyone(self):
@@ -413,8 +413,8 @@ class FeedTabsTests(TestCase):
         self.assertEqual(len(self.captions(feed='bogus')), 3)
 
     def test_context_reports_the_active_feed(self):
-        self.assertEqual(self.client.get('/').context['active_feed'], 'for_you')
-        response = self.client.get('/', {'feed': 'following'})
+        self.assertEqual(self.client.get('/campus/').context['active_feed'], 'for_you')
+        response = self.client.get('/campus/', {'feed': 'following'})
         self.assertEqual(response.context['active_feed'], 'following')
 
 
@@ -425,7 +425,7 @@ class FeedOrderingTests(TestCase):
         self.client.force_login(self.alice)
 
     def posts(self):
-        return self.client.get('/').context['posts']
+        return self.client.get('/campus/').context['posts']
 
     def test_newest_post_comes_first(self):
         now = timezone.now()
@@ -473,11 +473,11 @@ class HomePageTests(TestCase):
         return Post.objects.create(user=self.bob, image='post_images/test.jpg', caption=caption)
 
     def get(self, **params):
-        return self.client.get('/', params)
+        return self.client.get('/campus/', params)
 
     def test_uses_the_base_layout(self):
         response = self.get()
-        self.assertTemplateUsed(response, 'home.html')
+        self.assertTemplateUsed(response, 'campus.html')
         self.assertTemplateUsed(response, 'base.html')
 
     def test_greets_the_user_by_name(self):
@@ -509,8 +509,8 @@ class HomePageTests(TestCase):
         self.assertContains(response, f'name="post_id" value="{post.id}"')
 
     def test_the_active_feed_tab_is_marked(self):
-        for_you = r'href="/"\s+aria-current="page"[^>]*>\s*For you'
-        following = r'href="/\?feed=following"\s+aria-current="page"[^>]*>\s*Following'
+        for_you = r'href="/campus/"\s+aria-current="page"[^>]*>\s*For you'
+        following = r'href="/campus/\?feed=following"\s+aria-current="page"[^>]*>\s*Following'
 
         html = self.get().content.decode()
         self.assertRegex(html, for_you)
@@ -631,9 +631,9 @@ class NextRedirectTests(TestCase):
 
     def test_liking_returns_to_a_safe_next_url(self):
         response = self.client.post(
-            reverse('like-post'), {'post_id': self.post.id, 'next': '/?feed=following'}
+            reverse('like-post'), {'post_id': self.post.id, 'next': '/campus/?feed=following'}
         )
-        self.assertRedirects(response, '/?feed=following', fetch_redirect_response=False)
+        self.assertRedirects(response, '/campus/?feed=following', fetch_redirect_response=False)
 
     def test_liking_ignores_external_next_urls(self):
         for target in ('https://evil.example/', '//evil.example/', 'javascript:alert(1)'):
@@ -641,11 +641,11 @@ class NextRedirectTests(TestCase):
                 response = self.client.post(
                     reverse('like-post'), {'post_id': self.post.id, 'next': target}
                 )
-                self.assertRedirects(response, '/', fetch_redirect_response=False)
+                self.assertRedirects(response, '/campus/', fetch_redirect_response=False)
 
     def test_following_returns_to_a_safe_next_url(self):
-        response = self.client.post(reverse('follow'), {'user': 'bob', 'next': '/?feed=following'})
-        self.assertRedirects(response, '/?feed=following', fetch_redirect_response=False)
+        response = self.client.post(reverse('follow'), {'user': 'bob', 'next': '/campus/?feed=following'})
+        self.assertRedirects(response, '/campus/?feed=following', fetch_redirect_response=False)
 
     def test_following_ignores_external_next_urls(self):
         response = self.client.post(reverse('follow'), {'user': 'bob', 'next': 'https://evil.example/'})
@@ -656,9 +656,9 @@ class NextRedirectTests(TestCase):
     def test_home_forms_carry_the_current_page_as_next(self):
         make_user('carol')
         FollowersCount.objects.create(follower=self.alice, user=self.bob)
-        response = self.client.get('/', {'feed': 'following'})
-        self.assertContains(response, f'name="next" value="/?feed=following#post-{self.post.id}"')
-        self.assertContains(response, 'name="next" value="/?feed=following"')
+        response = self.client.get('/campus/', {'feed': 'following'})
+        self.assertContains(response, f'name="next" value="/campus/?feed=following#post-{self.post.id}"')
+        self.assertContains(response, 'name="next" value="/campus/?feed=following"')
 
 
 class SettingsPageTests(TestCase):

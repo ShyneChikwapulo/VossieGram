@@ -42,7 +42,7 @@ class XPDisplayTests(TestCase):
     def test_the_sidebar_shows_your_own_level_and_xp(self):
         self.earn(self.alice, 10)
         self.earn(self.bob, 40)
-        response = self.client.get('/')
+        response = self.client.get('/settings/')
         nav_xp = response.context['nav_xp']
         self.assertEqual((nav_xp.level, nav_xp.xp), (2, 100))
         self.assertContains(response, 'Level 2')

@@ -37,6 +37,9 @@ class NavigationTests(TestCase):
     def test_library_stays_active_in_the_book_viewer(self):
         self.assertEqual(self.active(self.nav('/library/openstax/algebra-1')['nav_primary']), ['Library'])
 
+    def test_campus_is_active_on_the_campus_feed(self):
+        self.assertEqual(self.active(self.nav('/campus/')['nav_primary']), ['Campus'])
+
     def test_leaderboard_is_active_on_the_leaderboard_page(self):
         self.assertEqual(self.active(self.nav('/leaderboard/')['nav_primary']), ['Leaderboard'])
 

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load ui %}
 
-{% block title %}Home | VossieGram{% endblock %}
+{% block title %}Campus | VossieGram{% endblock %}
 {% block header_title %}Your daily dose of campus{% endblock %}
 
 {% block content %}
@@ -41,8 +41,8 @@
         </div>
 
         <nav aria-label="Feed" class="flex gap-6 border-b border-slate-200">
-            <a href="{% url 'index' %}" {% if active_feed == 'for_you' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'for_you' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">For you</a>
-            <a href="{% url 'index' %}?feed=following" {% if active_feed == 'following' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'following' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">Following</a>
+            <a href="{% url 'campus' %}" {% if active_feed == 'for_you' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'for_you' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">For you</a>
+            <a href="{% url 'campus' %}?feed=following" {% if active_feed == 'following' %}aria-current="page"{% endif %} class="flex min-h-12 items-center border-b-2 px-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 {% if active_feed == 'following' %}border-blue-600 text-blue-700{% else %}border-transparent text-slate-600{% endif %}">Following</a>
         </nav>
 
         {% for post in posts %}
