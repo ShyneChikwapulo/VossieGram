@@ -85,12 +85,6 @@ def campus(request):
 
 
 @login_required
-def index(request):
-    # The Home news feed replaces this redirect; until then Home leads to the photo feed.
-    return redirect('campus')
-
-
-@login_required
 def upload(request):
     if request.method != 'POST':
         return redirect('campus')

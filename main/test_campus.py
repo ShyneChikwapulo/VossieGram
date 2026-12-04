@@ -27,8 +27,5 @@ class CampusPageTests(TestCase):
     def test_the_sidebar_marks_campus_as_current(self):
         self.assertRegex(self.client.get('/campus/').content.decode(), r'href="/campus/"\s+aria-current="page"')
 
-    def test_the_old_home_address_points_at_campus_until_the_news_feed_replaces_it(self):
-        self.assertRedirects(self.client.get('/'), '/campus/', fetch_redirect_response=False)
-
     def test_asking_to_follow_without_posting_returns_to_campus(self):
         self.assertRedirects(self.client.get(reverse('follow')), '/campus/', fetch_redirect_response=False)

@@ -4,6 +4,7 @@
 @source '../../chat/templates';
 @source '../../library/templates';
 @source '../../points/templates';
+@source '../../news/templates';
 @source '../../main/templatetags';
 
 @theme {

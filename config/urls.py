@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/books/', include('library.urls')),
     path('library/', include('library.page_urls')),
     path('leaderboard/', include('points.urls')),
+    path('', include('news.urls')),
     path('', include('main.urls')),
     
 
