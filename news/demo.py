@@ -1,0 +1,79 @@
+"""Synthetic articles for development and demos, so Home is populated without any network.
+
+They are invented (nothing is copied from a real source), they link to example.com, which is
+reserved for this kind of use, and they go through the same ingest as real articles.
+"""
+from datetime import timedelta
+
+from django.utils import timezone
+
+from .items import Item
+
+DEMO_SOURCE = 'demo'
+
+# (id, title, tags, summary, author, hours before "now"). Newest first.
+DEMO_ARTICLES = (
+    ('py-venv', 'A gentle introduction to Python virtual environments', ('python',),
+     'Why every project deserves its own environment, and how to set one up in two minutes.', 'Alex Example', 2),
+    ('css-grid', 'CSS Grid, one layout at a time', ('css', 'web'), '', '', 5),
+    ('docker-multistage', 'Multi-stage Docker builds without the mystery', ('docker', 'devops'),
+     'Smaller images, faster deploys, fewer surprises.', '', 9),
+    ('sql-joins', 'SQL joins explained with a school timetable', ('sql', 'databases'), '', 'Sam Example', 14),
+    ('sec-passwords', 'Why password managers beat clever passwords', ('security',),
+     'A practical look at how credentials leak and what actually helps.', '', 20),
+    ('ai-prompting', 'Prompting an LLM like you would brief a colleague', ('llm', 'ai'), '', 'Jo Example', 27),
+    ('career-cv', 'Writing a first developer CV when you have no experience', ('career', 'resume'),
+     'Projects, open source and honest descriptions beat a long skills list.', '', 33),
+    ('py-pytest', 'Testing Python code with pytest, step by step', ('python', 'pytest'),
+     'Fixtures, parametrisation and the habits that keep tests readable.', 'Kim Example', 40),
+    ('web-js-async', 'Understanding async and await in JavaScript', ('javascript', 'web'), '', '', 47),
+    ('devops-ci', 'A first CI pipeline for a small web app', ('devops', 'cicd'),
+     'Run the tests on every push and catch problems before your teammates do.', '', 55),
+    ('db-index', 'How a database index actually speeds up a query', ('database', 'postgres'), '', '', 62),
+    ('sec-xss', 'Cross-site scripting: how it works and how to stop it', ('security', 'web'),
+     'Escaping output by default is the single most useful habit.', 'Alex Example', 70),
+    ('ai-embeddings', 'Embeddings in plain language', ('ai', 'machinelearning'),
+     'What it means for text to become numbers, and why that is useful.', '', 78),
+    ('career-interview', 'Preparing for your first technical interview', ('career', 'interview'),
+     '', 'Sam Example', 86),
+    ('py-dataclasses', 'Python dataclasses: less boilerplate, clearer code', ('python',), '', '', 94),
+    ('web-a11y', 'Accessibility basics every front-end developer should know', ('web', 'frontend'),
+     'Semantic HTML, keyboard support and sensible contrast cover most of the ground.', 'Jo Example', 102),
+    ('devops-k8s', 'Kubernetes for the curious: pods, services and deployments', ('kubernetes', 'devops'),
+     '', '', 110),
+    ('db-migrations', 'Safe database migrations on a live system', ('databases', 'sql'),
+     'Expand, copy, contract: the pattern that avoids downtime.', '', 118),
+    ('sec-2fa', 'Two-factor authentication without the confusion', ('security',), '', 'Kim Example', 126),
+    ('ai-eval', 'How to tell whether an AI answer is any good', ('ai',),
+     'Simple checks that catch most mistakes before they reach users.', '', 134),
+    ('career-oss', 'Your first open source contribution', ('career', 'opensource'), '', '', 142),
+    ('web-fetch', 'Fetching data in the browser the modern way', ('web', 'javascript'),
+     'A short tour of fetch, JSON and error handling.', '', 150),
+    ('py-typing', 'Type hints in Python without the fear', ('python',), '', 'Alex Example', 158),
+    ('devops-logs', 'Reading logs like a detective', ('devops', 'observability'), '', '', 166),
+)
+DEMO_COUNT = len(DEMO_ARTICLES)
+
+
+class DemoProvider:
+    name = DEMO_SOURCE
+    requires_topic = False
+
+    def __init__(self, now=None):
+        self.now = now
+
+    def fetch(self):
+        now = self.now or timezone.now()
+        return [
+            Item(
+                source=self.name,
+                external_id=slug,
+                title=title,
+                url=f'https://example.com/demo/{slug}',
+                published_at=now - timedelta(hours=hours),
+                summary=summary,
+                author=author,
+                tags=tags,
+            )
+            for slug, title, tags, summary, author, hours in DEMO_ARTICLES
+        ]

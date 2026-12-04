@@ -13,6 +13,9 @@ from PIL import Image, ImageDraw
 from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
+from news import service as news_service
+from news.demo import DEMO_SOURCE, DemoProvider
+from news.models import Article
 from points import rules as xp_rules
 from points.services import award as award_xp
 
@@ -89,7 +92,7 @@ def gradient_image(start, end, size=800):
 
 class Command(BaseCommand):
     help = (
-        'Create synthetic demo users, posts, follows, likes, XP, a conversation and open invite codes '
+        'Create synthetic demo users, posts, follows, likes, XP, news articles, a conversation and open invite codes '
         '(development only).'
     )
 
@@ -108,6 +111,7 @@ class Command(BaseCommand):
             if not options['reset']:
                 self.stdout.write('Demo data already present; use --reset to recreate it.')
                 self.seed_invites(reset=False)
+                self.seed_news(reset=False)
                 return
             Thread.objects.filter(Q(first_person__in=existing) | Q(second_person__in=existing)).delete()
             existing.delete()
@@ -134,6 +138,7 @@ class Command(BaseCommand):
             f'Seeded {len(users)} demo users (password: {DEMO_PASSWORD}).'
         ))
         self.seed_invites(reset=options['reset'])
+        self.seed_news(reset=options['reset'])
 
     def seed_invites(self, reset):
         """Keep a couple of open demo invite codes, so a fresh database can be signed up to."""
@@ -145,6 +150,18 @@ class Command(BaseCommand):
         self.stdout.write('Open invite codes for sign-up:')
         for invite in demo.available():
             self.stdout.write(f'  {invite.display_code}')
+
+    def seed_news(self, reset):
+        """Synthetic news articles (source 'demo', linking to example.com), so Home is populated offline.
+
+        They go through the real ingest. A re-run adds nothing and keeps their dates, and --reset
+        recreates only these; articles from the real sources are never touched.
+        """
+        demo = Article.objects.filter(source=DEMO_SOURCE)
+        if reset:
+            demo.delete()
+        news_service.ingest([DemoProvider()])
+        self.stdout.write(f'Demo news articles: {demo.count()}')
 
     def seed_xp(self, users):
         """Award XP through the real service, with the same keys the views use.
