@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
@@ -65,6 +66,7 @@ def home(request):
         'tabs': tabs,
         'topic': topic,
         'topic_label': labels.get(topic),
+        'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
         'prev_url': page_url(topic, page.number - 1) if page.has_previous() else None,
         'next_url': page_url(topic, page.number + 1) if page.has_next() else None,
     })

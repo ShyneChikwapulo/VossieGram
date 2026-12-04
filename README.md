@@ -70,6 +70,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `NEWS_CONTACT_EMAIL` | falls back to `BOOKS_CONTACT_EMAIL` | Contact address sent in the `User-Agent` header to the news sources. |
 | `NEWS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a news source is abandoned. |
 | `NEWS_SOURCES` | `devto,freecodecamp,lobsters,hackernews` | Comma-separated news sources that `fetch_news` uses; empty turns them all off. |
+| `NEWS_PLACEHOLDER_COVERS` | follows `DJANGO_DEBUG` | `True` shows a coloured stand-in cover on news cards that have no image (handy in development and demos); a production site shows none unless you turn it on. |
 
 ## Invite-only sign-up
 

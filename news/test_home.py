@@ -2,7 +2,7 @@ import itertools
 from datetime import timedelta
 
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -248,6 +248,7 @@ class EmptyAndCostTests(HomeTestCase):
         self.assertEqual(self.count_queries(), few)
 
 
+@override_settings(NEWS_PLACEHOLDER_COVERS=True)
 class CardLayoutTests(HomeTestCase):
     def test_a_card_without_an_image_gets_a_placeholder_cover(self):
         make_article(source='hackernews', image_url='')
@@ -289,3 +290,25 @@ class TopicCountTests(HomeTestCase):
     def test_the_counts_are_shown_on_the_page(self):
         make_article(topics=['python'])
         self.assertContains(self.get(), 'data-topic-count')
+
+
+@override_settings(NEWS_PLACEHOLDER_COVERS=False)
+class WithoutPlaceholderCoversTests(HomeTestCase):
+    """What a finished production site shows: no stand-in covers for articles without an image."""
+
+    def test_a_card_with_no_image_has_no_cover_at_all(self):
+        make_article(title='No picture', source='hackernews', image_url='')
+        response = self.get()
+        self.assertContains(response, 'No picture')
+        self.assertNotContains(response, 'data-article-placeholder')
+        self.assertNotContains(response, 'data-article-image')
+
+    def test_cards_with_images_are_unaffected(self):
+        make_article(image_url='https://example.com/i.png')
+        self.assertContains(self.get(), 'data-article-image', count=1)
+
+    def test_the_setting_decides(self):
+        make_article(image_url='')
+        with override_settings(NEWS_PLACEHOLDER_COVERS=True):
+            self.assertContains(self.get(), 'data-article-placeholder', count=1)
+        self.assertNotContains(self.get(), 'data-article-placeholder')
