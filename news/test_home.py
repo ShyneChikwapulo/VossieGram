@@ -246,3 +246,46 @@ class EmptyAndCostTests(HomeTestCase):
         for _ in range(15):
             make_article(topics=['python', 'ai'])
         self.assertEqual(self.count_queries(), few)
+
+
+class CardLayoutTests(HomeTestCase):
+    def test_a_card_without_an_image_gets_a_placeholder_cover(self):
+        make_article(source='hackernews', image_url='')
+        response = self.get()
+        self.assertContains(response, 'data-article-placeholder', count=1)
+        self.assertNotContains(response, 'data-article-image')
+
+    def test_a_card_with_an_image_has_no_placeholder(self):
+        make_article(image_url='https://example.com/i.png')
+        response = self.get()
+        self.assertContains(response, 'data-article-image', count=1)
+        self.assertNotContains(response, 'data-article-placeholder')
+
+    def test_every_card_has_a_source_badge_with_the_sources_initial(self):
+        make_article(source='hackernews')
+        make_article(source='lobsters')
+        html = self.get().content.decode()
+        self.assertEqual(html.count('data-source-badge'), 2)
+        self.assertRegex(html, r'data-source-badge[^>]*>\s*H\s*<')
+        self.assertRegex(html, r'data-source-badge[^>]*>\s*L\s*<')
+
+    def test_the_article_is_linked_once_per_card(self):
+        make_article(url='https://example.com/only-once')
+        self.assertContains(self.get(), 'href="https://example.com/only-once"', count=1)
+
+
+class TopicCountTests(HomeTestCase):
+    def test_each_topic_shows_how_many_visible_articles_it_has(self):
+        make_article(topics=['python'])
+        make_article(topics=['python', 'web'])
+        make_article(topics=['web'], hidden=True)
+        make_article()
+        counts = {tab['label']: tab['count'] for tab in self.get().context['tabs']}
+        self.assertEqual(counts['All'], 3)
+        self.assertEqual(counts['Python'], 2)
+        self.assertEqual(counts['Web'], 1)
+        self.assertEqual(counts['Career'], 0)
+
+    def test_the_counts_are_shown_on_the_page(self):
+        make_article(topics=['python'])
+        self.assertContains(self.get(), 'data-topic-count')

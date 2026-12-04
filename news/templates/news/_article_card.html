@@ -1,29 +1,35 @@
-{% load ui library_ui %}
+{% load ui library_ui news_ui %}
 {% with link=article.url|safe_url image=article.image_url|safe_url %}
-<article class="card p-5">
-    <div class="flex gap-4">
-        <div class="min-w-0 flex-1">
-            <p class="text-xs text-slate-600">
-                <span class="font-semibold">{{ article.source_label }}</span>
-                · <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|time_ago }}</time>{% if article.author %}
-                · {{ article.author }}{% endif %}
-            </p>
-            <h2 class="mt-2 text-base font-bold leading-snug">
-                {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer" class="rounded hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}
-            </h2>
-            {% if article.summary %}<p class="mt-2 text-sm leading-6 text-slate-700">{{ article.summary }}</p>{% endif %}
-            {% with topics=article.topics.all %}
-            {% if topics %}
-            <ul class="mt-3 flex flex-wrap gap-2" aria-label="Topics">
-                {% for topic in topics %}
-                <li><a href="{% url 'index' %}?topic={{ topic.slug }}" class="flex min-h-8 items-center rounded-full bg-blue-50 px-3 text-xs font-medium text-blue-800 hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ topic.label }}</a></li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            {% endwith %}
-        </div>
+<article class="card group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+    <div class="flex items-center gap-2.5 px-4 pt-4">
+        <span data-source-badge class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ article.source|source_badge }}">{{ article.source|source_initial }}</span>
+        <p class="min-w-0 text-xs text-slate-600">
+            <b class="block truncate text-slate-900">{{ article.source_label }}</b>
+            <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|time_ago }}</time>{% if article.author %} · {{ article.author }}{% endif %}
+        </p>
+    </div>
+
+    <div class="flex flex-1 flex-col px-4 pt-3">
+        <h2 class="line-clamp-3 text-base font-bold leading-snug">
+            {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer" class="rounded after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}
+        </h2>
+        {% if article.summary %}<p class="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{{ article.summary }}</p>{% endif %}
+        {% with topics=article.topics.all %}
+        {% if topics %}
+        <ul class="relative z-10 mt-3 flex flex-wrap gap-1.5" aria-label="Topics">
+            {% for topic in topics %}
+            <li><a href="{% url 'index' %}?topic={{ topic.slug }}" class="flex min-h-8 items-center rounded-full bg-blue-50 px-3 text-xs font-medium text-blue-800 hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ topic.label }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="p-4">
         {% if image %}
-        <img data-article-image src="{{ image }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="hidden h-24 w-32 shrink-0 rounded-xl bg-slate-100 object-cover sm:block">
+        <img data-article-image src="{{ image }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="aspect-video w-full rounded-xl bg-slate-100 object-cover">
+        {% else %}
+        <div data-article-placeholder aria-hidden="true" class="flex aspect-video w-full items-center justify-center rounded-xl text-5xl font-bold text-white/80 {{ article.source|source_cover }}">{{ article.source|source_initial }}</div>
         {% endif %}
     </div>
 </article>

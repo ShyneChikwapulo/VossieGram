@@ -2,11 +2,12 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from .models import Article
+from .models import Article, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -47,9 +48,16 @@ def home(request):
     paginator = Paginator(articles, PAGE_SIZE)
     page = paginator.page(page_number(request.GET.get('page'), paginator))
 
-    tabs = [{'label': 'All', 'url': page_url(None, 1), 'active': topic is None}]
+    counts = dict(
+        Topic.objects.annotate(n=Count('articles', filter=Q(articles__hidden=False)))
+        .values_list('slug', 'n')
+    )
+    tabs = [{
+        'label': 'All', 'url': page_url(None, 1), 'active': topic is None,
+        'count': Article.objects.visible().count(),
+    }]
     tabs += [
-        {'label': label, 'url': page_url(slug, 1), 'active': slug == topic}
+        {'label': label, 'url': page_url(slug, 1), 'active': slug == topic, 'count': counts.get(slug, 0)}
         for slug, label in TOPICS
     ]
     return render(request, 'news/home.html', {

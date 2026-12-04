@@ -5,6 +5,7 @@
 @source '../../library/templates';
 @source '../../points/templates';
 @source '../../news/templates';
+@source '../../news/templatetags';
 @source '../../main/templatetags';
 
 @theme {
