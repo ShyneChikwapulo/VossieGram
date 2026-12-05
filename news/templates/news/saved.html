@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Saved | VossieGram{% endblock %}
+{% block header_title %}Saved articles{% endblock %}
+
+{% block content %}
+<div class="mb-7">
+    <h1 class="text-[28px] font-bold tracking-[-1px] md:text-[32px]">Saved<span class="text-blue-600">.</span></h1>
+    <p class="mt-1.5 text-sm text-slate-600">Articles you kept to read later.</p>
+</div>
+
+<div class="space-y-5">
+    {% if page %}
+    <div class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+        {% for bookmark in page %}{% with article=bookmark.article %}{% include 'news/_article_card.html' %}{% endwith %}{% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-10 text-center">
+        {% icon 'bookmark' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+        <h2 class="font-semibold">You have not saved anything yet</h2>
+        <p class="mt-2 text-sm text-slate-600">Use the bookmark on an article to keep it here for later.</p>
+        <a href="{% url 'index' %}" class="btn mt-5 inline-flex bg-brand text-white hover:bg-blue-800">Browse the news</a>
+    </div>
+    {% endif %}
+
+    {% include 'news/_pagination.html' %}
+</div>
+{% endblock %}

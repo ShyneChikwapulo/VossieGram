@@ -40,6 +40,12 @@ def navigation(request):
             'active': current == 'profile' and viewed_profile == user.username,
         },
         {
+            'label': 'Saved',
+            'url': reverse('saved'),
+            'icon': 'bookmark',
+            'active': current == 'saved',
+        },
+        {
             'label': 'Settings',
             'url': reverse('settings'),
             'icon': 'settings',

@@ -11,8 +11,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from main.views import redirect_back
 
-from . import votes
-from .models import Article, ArticleVote, Topic
+from . import bookmarks, votes
+from .models import Article, ArticleVote, Bookmark, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -89,3 +89,36 @@ def vote(request, pk):
         return HttpResponseBadRequest('Choose up or down.')
     votes.cast_vote(request.user, article, value)
     return redirect_back(request, 'index')
+
+
+@login_required
+@require_POST
+def save(request, pk):
+    """Save a visible article for later, or unsave it if it is already saved, then go back."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    bookmarks.toggle_bookmark(request.user, article)
+    return redirect_back(request, 'index')
+
+
+def saved_page_url(number):
+    base = reverse('saved')
+    return base if number <= 1 else f'{base}?page={number}'
+
+
+@login_required
+@require_GET
+def saved(request):
+    """The articles the person saved, most recently saved first."""
+    saves = (
+        Bookmark.objects.filter(user=request.user, article__hidden=False)
+        .select_related('article')
+        .prefetch_related('article__topics')
+    )
+    paginator = Paginator(saves, PAGE_SIZE)
+    page = paginator.page(page_number(request.GET.get('page'), paginator))
+    return render(request, 'news/saved.html', {
+        'page': page,
+        'prev_url': saved_page_url(page.number - 1) if page.has_previous() else None,
+        'next_url': saved_page_url(page.number + 1) if page.has_next() else None,
+        'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
+    })

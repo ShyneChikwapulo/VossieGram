@@ -36,13 +36,7 @@
         </div>
         {% endif %}
 
-        {% if page.has_other_pages %}
-        <nav aria-label="Pages" class="flex items-center justify-between pt-2">
-            {% if prev_url %}<a href="{{ prev_url }}" rel="prev" class="btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Newer</a>{% else %}<span></span>{% endif %}
-            <span class="text-sm text-slate-600">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-            {% if next_url %}<a href="{{ next_url }}" rel="next" class="btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Older</a>{% else %}<span></span>{% endif %}
-        </nav>
-        {% endif %}
+        {% include 'news/_pagination.html' %}
     </div>
 
     <aside class="hidden xl:block">
