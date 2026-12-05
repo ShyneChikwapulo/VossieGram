@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from main.views import redirect_back
 
-from . import bookmarks, votes
+from . import bookmarks, engagement, votes
 from .models import Article, ArticleVote, Bookmark, Topic
 from .topics import TOPICS
 
@@ -52,6 +52,8 @@ def home(request):
 
     paginator = Paginator(articles, PAGE_SIZE)
     page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    engagement.attach_engagement(request.user, page.object_list)
 
     counts = dict(
         Topic.objects.annotate(n=Count('articles', filter=Q(articles__hidden=False)))
@@ -116,6 +118,8 @@ def saved(request):
     )
     paginator = Paginator(saves, PAGE_SIZE)
     page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    engagement.attach_engagement(request.user, [bookmark.article for bookmark in page.object_list])
     return render(request, 'news/saved.html', {
         'page': page,
         'prev_url': saved_page_url(page.number - 1) if page.has_previous() else None,
