@@ -5,6 +5,7 @@ LABELS = {
     'hackernews': 'Hacker News',
     'lobsters': 'Lobsters',
     'freecodecamp': 'freeCodeCamp',
+    'demo': 'Demo',
 }
 
 

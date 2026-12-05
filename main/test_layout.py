@@ -27,7 +27,7 @@ class BaseLayoutTests(TestCase):
 
     def test_sidebar_links_to_the_main_sections(self):
         html = self.render()
-        for url in ('/', '/library/', '/leaderboard/', '/chat/messages/', '/profile/alice', '/settings/'):
+        for url in ('/', '/campus/', '/library/', '/leaderboard/', '/chat/messages/', '/profile/alice', '/settings/'):
             with self.subTest(url=url):
                 self.assertIn(f'href="{url}"', html)
 
@@ -74,7 +74,7 @@ class AvatarPartialTests(TestCase):
 class FaviconTests(TestCase):
     def test_signed_in_pages_link_the_favicon(self):
         self.client.force_login(User.objects.create_user('alice', password='pass12345!'))
-        self.assertContains(self.client.get('/'), 'rel="icon" type="image/svg+xml" href="/static/favicon.svg"')
+        self.assertContains(self.client.get('/campus/'), 'rel="icon" type="image/svg+xml" href="/static/favicon.svg"')
 
     def test_the_sign_in_page_links_the_favicon(self):
         self.assertContains(self.client.get('/login-or-register'), 'href="/static/favicon.svg"')

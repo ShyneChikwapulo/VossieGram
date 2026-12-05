@@ -45,7 +45,7 @@ def redirect_back(request, *default_args, **default_kwargs):
 
 
 @login_required
-def index(request):
+def campus(request):
     user_profile = Profile.objects.select_related('user').get(user=request.user)
     active_feed = FEED_FOLLOWING if request.GET.get('feed') == FEED_FOLLOWING else FEED_FOR_YOU
 
@@ -81,12 +81,13 @@ def index(request):
         'active_feed': active_feed,
         'suggestions_username_profile_list': suggestions,
     }
-    return render(request, 'home.html', context)
+    return render(request, 'campus.html', context)
+
 
 @login_required
 def upload(request):
     if request.method != 'POST':
-        return redirect('/')
+        return redirect('campus')
 
     form = PostForm(request.POST, {'image': request.FILES.get('image_upload')})
     if form.is_valid():
@@ -99,7 +100,7 @@ def upload(request):
         for errors in form.errors.values():
             for error in errors:
                 messages.error(request, error)
-    return redirect('/')
+    return redirect('campus')
 
 @login_required
 def search(request):
@@ -136,7 +137,7 @@ def like_post(request):
     if created and post.user_id != request.user.pk:
         award_xp(post.user, xp_rules.LIKE_RECEIVED, key=f'like:{post.pk}:{request.user.pk}')
 
-    return redirect_back(request, '/')
+    return redirect_back(request, 'campus')
 
 @login_required
 def profile(request, pk):
@@ -167,11 +168,11 @@ def profile(request, pk):
 @login_required
 def follow(request):
     if request.method != 'POST':
-        return redirect('/')
+        return redirect('campus')
 
     target = User.objects.filter(username=request.POST.get('user', '')).first()
     if target is None or target == request.user:
-        return redirect('/')
+        return redirect('campus')
 
     deleted, _ = FollowersCount.objects.filter(follower=request.user, user=target).delete()
     if not deleted:

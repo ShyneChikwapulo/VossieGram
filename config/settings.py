@@ -192,6 +192,9 @@ NEWS_SOURCES = [
     for name in os.environ.get('NEWS_SOURCES', 'devto,freecodecamp,lobsters,hackernews').split(',')
     if name.strip()
 ]
+# Gradient stand-ins for articles that have no image. Handy in development and for demos, so they
+# follow DEBUG by default; a finished production site shows none unless this is set to True.
+NEWS_PLACEHOLDER_COVERS = os.environ.get('NEWS_PLACEHOLDER_COVERS', str(DEBUG)) == 'True'
 
 CHANNEL_LAYERS = {
     'default': {

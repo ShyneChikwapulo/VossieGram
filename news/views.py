@@ -1,0 +1,72 @@
+from urllib.parse import urlencode
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Count, Q
+from django.shortcuts import render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
+
+from .models import Article, Topic
+from .topics import TOPICS
+
+PAGE_SIZE = 20
+
+
+def page_url(topic, number):
+    """The Home address for a topic (or None for all) and page, leaving out what is the default."""
+    params = []
+    if topic:
+        params.append(('topic', topic))
+    if number > 1:
+        params.append(('page', number))
+    base = reverse('index')
+    return f'{base}?{urlencode(params)}' if params else base
+
+
+def page_number(raw, paginator):
+    """A page number from the query string, clamped into the range that exists."""
+    try:
+        number = int(raw)
+    except (TypeError, ValueError):
+        return 1
+    return min(max(number, 1), paginator.num_pages)
+
+
+@login_required
+@require_GET
+def home(request):
+    labels = dict(TOPICS)
+    topic = request.GET.get('topic')
+    if topic not in labels:
+        topic = None  # unknown, blank or oddly cased topics show everything
+
+    articles = Article.objects.visible().prefetch_related('topics')
+    if topic:
+        articles = articles.filter(topics__slug=topic)
+
+    paginator = Paginator(articles, PAGE_SIZE)
+    page = paginator.page(page_number(request.GET.get('page'), paginator))
+
+    counts = dict(
+        Topic.objects.annotate(n=Count('articles', filter=Q(articles__hidden=False)))
+        .values_list('slug', 'n')
+    )
+    tabs = [{
+        'label': 'All', 'url': page_url(None, 1), 'active': topic is None,
+        'count': Article.objects.visible().count(),
+    }]
+    tabs += [
+        {'label': label, 'url': page_url(slug, 1), 'active': slug == topic, 'count': counts.get(slug, 0)}
+        for slug, label in TOPICS
+    ]
+    return render(request, 'news/home.html', {
+        'page': page,
+        'tabs': tabs,
+        'topic': topic,
+        'topic_label': labels.get(topic),
+        'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
+        'prev_url': page_url(topic, page.number - 1) if page.has_previous() else None,
+        'next_url': page_url(topic, page.number + 1) if page.has_next() else None,
+    })
