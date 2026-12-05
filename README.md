@@ -4,13 +4,13 @@ A campus social network built with Django and Django Channels. Share photos, fol
 
 ## Features
 
-- **Feed** with *For you* and *Following* views, photo posts with captions, likes and people suggestions.
+- **Campus** (`/campus/`): the photo feed with *For you* and *Following* views, posts with captions, likes and people suggestions.
 - **Profiles** you can follow, message and edit. Profile and post photos are validated as real images of at most 5 MB.
 - **Real-time messaging** between two people over websockets. Conversations are ordered by latest activity, and each message is checked against the conversation's participants on the server.
 - **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
 - **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
 - **Points and levels**: posting a photo and receiving likes earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
-- **Developer news ingestion**: one command pulls software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News into the database, filed under seven topics, always linking back to the original. The Home feed that shows them comes next. See *Developer news* below.
+- **Home news feed**: a responsive grid of software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News, filed under seven topics with a topic filter and pages of 20, always linking back to the original. One command collects them. See *Developer news* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -46,7 +46,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), 24 synthetic news articles (so Home is populated offline), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
@@ -133,7 +133,15 @@ How it behaves:
 - Sources are fetched in parallel with a timeout and a response size limit, and `NEWS_SOURCES` switches any of them off.
 - Titles, summaries and images belong to their authors and sources. Before a public launch, check each source's terms for displaying its data.
 
-After pulling this feature, run `python manage.py migrate`. The home page does not show these articles yet; that is the next piece.
+After pulling the ingestion feature, run `python manage.py migrate`.
+
+### The Home feed
+
+`/` shows the visible articles newest first, in a responsive grid (one, two or three columns) of cards, 20 to a page (`?page=N`; numbers out of range are clamped). Each card names its source and how long ago the article was published, links to the original in a new tab (`rel="noopener noreferrer"`, one link per card), and shows an optional summary, author, topic chips and cover image. Topics are a column on the right on wide screens, with a count for each, and a scrolling row on small ones; `?topic=python` filters, and an unknown topic shows everything. Images load lazily and send no referrer.
+
+An article with no image gets a coloured stand-in cover with its source's initial only when `NEWS_PLACEHOLDER_COVERS` is on. By default that follows `DJANGO_DEBUG`, so a production site shows no stand-ins and such a card simply ends after its topics. `seed_demo` adds 24 synthetic articles (source *Demo*, linking to `example.com`) so a fresh clone has a full Home feed; `--reset` recreates only those and never touches real articles.
+
+Votes, saving and comments are not built yet.
 
 ## The library and its API
 
@@ -202,11 +210,11 @@ Book information, covers and files belong to their owners and sources. Each book
 config/     Django settings, URLs, ASGI application
 access/     invite codes: model, admin, sign-up throttle; create_invites command
 points/     XP ledger and rules, levels, leaderboard page
-news/       developer news: article model, source adapters (providers/), topic rules, ingest service; fetch_news and news_smoke commands
-main/       accounts, profiles, feed, posts, likes, follows, search, settings; seed_demo command
+news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed; fetch_news and news_smoke commands
+main/       accounts, profiles, the Campus photo feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
-templates/  shared layout (base.html), components, home, profile, search, settings, sign-in
+templates/  shared layout (base.html), components, campus, profile, search, settings, sign-in
 static/     favicon, small scripts, and src/app.css (the stylesheet source; the build goes to static/dist)
 scripts/    capture_book_fixtures.py and capture_news_fixtures.py record real API responses for the tests
 ```
@@ -238,4 +246,4 @@ python manage.py fetch_news    # fetch and store the latest articles (needs netw
 
 ## Roadmap
 
-Planned, not built yet: the news feed page itself (a ranked Home with votes, comments and saved articles), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: votes, comments and saved articles on the news feed (and a ranking built on them), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
