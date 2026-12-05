@@ -4,11 +4,15 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.shortcuts import render
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
-from .models import Article, Topic
+from main.views import redirect_back
+
+from . import votes
+from .models import Article, ArticleVote, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -70,3 +74,18 @@ def home(request):
         'prev_url': page_url(topic, page.number - 1) if page.has_previous() else None,
         'next_url': page_url(topic, page.number + 1) if page.has_next() else None,
     })
+
+
+VOTE_VALUES = {'up': ArticleVote.UP, 'down': ArticleVote.DOWN}
+
+
+@login_required
+@require_POST
+def vote(request, pk):
+    """Upvote or downvote a visible article (the same vote again clears it), then go back."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    value = VOTE_VALUES.get(request.POST.get('value'))
+    if value is None:
+        return HttpResponseBadRequest('Choose up or down.')
+    votes.cast_vote(request.user, article, value)
+    return redirect_back(request, 'index')
