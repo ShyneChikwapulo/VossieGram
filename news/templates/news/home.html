@@ -18,6 +18,15 @@
 
 <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
     <div class="min-w-0 space-y-5">
+        <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-slate-600">{% if topic %}{{ topic_label }}{% else %}All topics{% endif %}</p>
+            <nav aria-label="Sort" class="flex rounded-xl border border-slate-200 bg-white p-1">
+                {% for option in sorts %}
+                <a href="{{ option.url }}" {% if option.active %}aria-current="page"{% endif %} class="flex min-h-9 items-center rounded-lg px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if option.active %}bg-blue-50 text-blue-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">{{ option.label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+
         <nav aria-label="Topics" class="flex gap-2 overflow-x-auto pb-1 xl:hidden">
             {% for tab in tabs %}
             <a href="{{ tab.url }}" {% if tab.active %}aria-current="page"{% endif %} class="flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none {% if tab.active %}border-blue-600 bg-blue-50 text-blue-700{% else %}border-slate-200 bg-white text-slate-600 hover:bg-slate-50{% endif %}">{{ tab.label }}</a>

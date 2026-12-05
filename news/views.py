@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, Q, prefetch_related_objects
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -11,18 +11,23 @@ from django.views.decorators.http import require_GET, require_POST
 
 from main.views import redirect_back
 
-from . import bookmarks, engagement, votes
+from . import bookmarks, engagement, ranking, votes
 from .models import Article, ArticleVote, Bookmark, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
+RANK_CANDIDATES = 300  # Hot ranks this many of the newest articles, then pages through the result
+SORTS = (('hot', 'Hot'), ('new', 'New'))
+DEFAULT_SORT = 'hot'
 
 
-def page_url(topic, number):
-    """The Home address for a topic (or None for all) and page, leaving out what is the default."""
+def page_url(topic, number, sort=DEFAULT_SORT):
+    """The Home address for a topic (or None for all), sort and page, leaving out what is the default."""
     params = []
     if topic:
         params.append(('topic', topic))
+    if sort != DEFAULT_SORT:
+        params.append(('sort', sort))
     if number > 1:
         params.append(('page', number))
     base = reverse('index')
@@ -46,13 +51,22 @@ def home(request):
     if topic not in labels:
         topic = None  # unknown, blank or oddly cased topics show everything
 
-    articles = Article.objects.visible().prefetch_related('topics')
+    sort = request.GET.get('sort')
+    if sort not in dict(SORTS):
+        sort = DEFAULT_SORT
+
+    articles = Article.objects.visible()
     if topic:
         articles = articles.filter(topics__slug=topic)
+    if sort == 'hot':
+        # The time-decayed ranking needs each article's votes and age, so it is worked out here
+        # over the newest articles rather than in the database.
+        articles = ranking.rank_articles(articles[:RANK_CANDIDATES])
 
     paginator = Paginator(articles, PAGE_SIZE)
     page = paginator.page(page_number(request.GET.get('page'), paginator))
     page.object_list = list(page.object_list)
+    prefetch_related_objects(page.object_list, 'topics')
     engagement.attach_engagement(request.user, page.object_list)
 
     counts = dict(
@@ -60,11 +74,11 @@ def home(request):
         .values_list('slug', 'n')
     )
     tabs = [{
-        'label': 'All', 'url': page_url(None, 1), 'active': topic is None,
+        'label': 'All', 'url': page_url(None, 1, sort), 'active': topic is None,
         'count': Article.objects.visible().count(),
     }]
     tabs += [
-        {'label': label, 'url': page_url(slug, 1), 'active': slug == topic, 'count': counts.get(slug, 0)}
+        {'label': label, 'url': page_url(slug, 1, sort), 'active': slug == topic, 'count': counts.get(slug, 0)}
         for slug, label in TOPICS
     ]
     return render(request, 'news/home.html', {
@@ -73,8 +87,13 @@ def home(request):
         'topic': topic,
         'topic_label': labels.get(topic),
         'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
-        'prev_url': page_url(topic, page.number - 1) if page.has_previous() else None,
-        'next_url': page_url(topic, page.number + 1) if page.has_next() else None,
+        'sort': sort,
+        'sorts': [
+            {'label': label, 'url': page_url(topic, 1, key), 'active': key == sort}
+            for key, label in SORTS
+        ],
+        'prev_url': page_url(topic, page.number - 1, sort) if page.has_previous() else None,
+        'next_url': page_url(topic, page.number + 1, sort) if page.has_next() else None,
     })
 
 
