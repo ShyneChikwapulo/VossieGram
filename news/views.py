@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from main.views import redirect_back
+from points import rules as xp_rules
+from points.services import award as award_xp
 
 from . import bookmarks, engagement, ranking, votes
 from .models import Article, ArticleVote, Bookmark, Topic
@@ -108,7 +110,11 @@ def vote(request, pk):
     value = VOTE_VALUES.get(request.POST.get('value'))
     if value is None:
         return HttpResponseBadRequest('Choose up or down.')
-    votes.cast_vote(request.user, article, value)
+    result = votes.cast_vote(request.user, article, value)
+    if result:
+        # Clearing a vote earns nothing, and the key lets each article pay out only once per person,
+        # so clearing and voting again, or switching up and down, cannot be used to farm XP.
+        award_xp(request.user, xp_rules.ARTICLE_VOTED, key=f'vote:{article.pk}')
     return redirect_back(request, 'index')
 
 
