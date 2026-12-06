@@ -54,6 +54,24 @@ DEMO_ARTICLES = (
 )
 DEMO_COUNT = len(DEMO_ARTICLES)
 
+# Who voted how on which article, so the Hot tab has something to show: a few older articles climb above
+# newer unvoted ones, and one article is downvoted to the bottom. Keys are article ids from DEMO_ARTICLES.
+DEMO_VOTES = {
+    'docker-multistage': {'up': ['ada', 'kofi', 'thandi', 'miguel']},
+    'sql-joins': {'up': ['ada', 'kofi', 'thandi']},
+    'sec-passwords': {'up': ['kofi', 'thandi', 'miguel']},
+    'ai-prompting': {'up': ['ada', 'miguel'], 'down': ['kofi']},
+    'career-cv': {'up': ['ada', 'kofi', 'thandi', 'miguel']},
+    'py-pytest': {'up': ['thandi']},
+    'css-grid': {'down': ['ada', 'kofi']},
+}
+
+# Articles the demo users have saved, so the Saved page is not empty.
+DEMO_SAVES = {
+    'ada': ['sec-passwords', 'py-pytest', 'ai-eval'],
+    'thandi': ['docker-multistage'],
+}
+
 
 class DemoProvider:
     name = DEMO_SOURCE

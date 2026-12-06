@@ -14,8 +14,9 @@ from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
 from news import service as news_service
-from news.demo import DEMO_SOURCE, DemoProvider
-from news.models import Article
+from news.demo import DEMO_SAVES, DEMO_SOURCE, DEMO_VOTES, DemoProvider
+from news.models import Article, ArticleVote, Bookmark
+from news.votes import cast_vote
 from points import rules as xp_rules
 from points.services import award as award_xp
 
@@ -161,7 +162,32 @@ class Command(BaseCommand):
         if reset:
             demo.delete()
         news_service.ingest([DemoProvider()])
+        self.seed_news_engagement()
         self.stdout.write(f'Demo news articles: {demo.count()}')
+
+    def seed_news_engagement(self):
+        """Demo votes and saves, made through the real vote service so the counters are exactly right.
+
+        Voting is a toggle, so a vote is only cast when that person has not already voted; a re-run
+        adds what is missing and changes nothing else. Demo votes earn no XP, which keeps the demo
+        leaderboard as designed.
+        """
+        users = {user.username: user for user in User.objects.filter(username__in=[spec['username'] for spec in DEMO_USERS])}
+        articles = {article.external_id: article for article in Article.objects.filter(source=DEMO_SOURCE)}
+        for slug, by_direction in DEMO_VOTES.items():
+            article = articles.get(slug)
+            for direction, usernames in by_direction.items():
+                value = ArticleVote.UP if direction == 'up' else ArticleVote.DOWN
+                for username in usernames:
+                    user = users.get(username)
+                    if article is None or user is None:
+                        continue
+                    if not ArticleVote.objects.filter(user=user, article=article).exists():
+                        cast_vote(user, article, value)
+        for username, slugs in DEMO_SAVES.items():
+            for slug in slugs:
+                if username in users and slug in articles:
+                    Bookmark.objects.get_or_create(user=users[username], article=articles[slug])
 
     def seed_xp(self, users):
         """Award XP through the real service, with the same keys the views use.
