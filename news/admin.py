@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Article, Topic
+from .models import Article, ArticleVote, Bookmark, Topic
 
 
 @admin.register(Topic)
@@ -10,10 +10,10 @@ class TopicAdmin(admin.ModelAdmin):
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
-    list_display = ('title', 'source', 'published_at', 'hidden')
+    list_display = ('title', 'source', 'published_at', 'upvotes', 'downvotes', 'hidden')
     list_filter = ('source', 'hidden', 'topics')
     search_fields = ('title', 'url')
-    readonly_fields = ('url_hash', 'fetched_at')
+    readonly_fields = ('url_hash', 'fetched_at', 'upvotes', 'downvotes')
     actions = ('hide_selected', 'show_selected')
 
     @admin.action(description='Hide selected articles from the feed')
@@ -25,3 +25,26 @@ class ArticleAdmin(admin.ModelAdmin):
     def show_selected(self, request, queryset):
         count = queryset.update(hidden=False)
         self.message_user(request, f'Showed {count} article(s).')
+
+
+class ReadOnlyAdmin(admin.ModelAdmin):
+    """Votes and saves are made on the site; editing them by hand would put the counters out of step."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ArticleVote)
+class ArticleVoteAdmin(ReadOnlyAdmin):
+    list_display = ('user', 'article', 'value', 'created_at')
+    list_filter = ('value',)
+    search_fields = ('user__username', 'article__title')
+
+
+@admin.register(Bookmark)
+class BookmarkAdmin(ReadOnlyAdmin):
+    list_display = ('user', 'article', 'created_at')
+    search_fields = ('user__username', 'article__title')

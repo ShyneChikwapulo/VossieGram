@@ -1,9 +1,12 @@
 import hashlib
 
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils import timezone
 
 from . import sources
+
+User = get_user_model()
 
 
 def hash_url(url):
@@ -43,6 +46,9 @@ class Article(models.Model):
     fetched_at = models.DateTimeField(default=timezone.now)
     topics = models.ManyToManyField(Topic, related_name='articles', blank=True)
     hidden = models.BooleanField(default=False)
+    # Kept in step with the ArticleVote rows (see news.votes), so the feed can be ranked without counting.
+    upvotes = models.PositiveIntegerField(default=0)
+    downvotes = models.PositiveIntegerField(default=0)
 
     objects = ArticleQuerySet.as_manager()
 
@@ -59,3 +65,45 @@ class Article(models.Model):
     @property
     def source_label(self):
         return sources.label(self.source)
+
+    @property
+    def score(self):
+        return self.upvotes - self.downvotes
+
+
+class ArticleVote(models.Model):
+    """One person's vote on one article. Changing or clearing a vote changes or deletes this row."""
+
+    UP = 1
+    DOWN = -1
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='article_votes')
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='votes')
+    value = models.SmallIntegerField(choices=[(UP, 'Upvote'), (DOWN, 'Downvote')])
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'article'], name='one_vote_per_user_per_article'),
+            models.CheckConstraint(check=models.Q(value__in=[1, -1]), name='article_vote_is_up_or_down'),
+        ]
+
+    def __str__(self):
+        return f'{self.user.username} {"+" if self.value == self.UP else "-"}1 on {self.article_id}'
+
+
+class Bookmark(models.Model):
+    """An article a person has saved to read later."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='article_bookmarks')
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='bookmarks')
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'article'], name='one_bookmark_per_user_per_article'),
+        ]
+
+    def __str__(self):
+        return f'{self.user.username} saved {self.article_id}'

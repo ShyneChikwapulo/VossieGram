@@ -1,6 +1,6 @@
 {% load ui library_ui news_ui %}
 {% with link=article.url|safe_url image=article.image_url|safe_url %}
-<article class="card group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+<article id="article-{{ article.pk }}" class="card group relative flex scroll-mt-28 flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
     <div class="flex items-center gap-2.5 px-4 pt-4">
         <span data-source-badge class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ article.source|source_badge }}">{{ article.source|source_initial }}</span>
         <p class="min-w-0 text-xs text-slate-600">
@@ -34,5 +34,19 @@
         {% endif %}
     </div>
     {% endif %}
+
+    <footer class="relative z-10 flex items-center justify-between border-t border-slate-100 px-2 py-1.5">
+        <form action="{% url 'article-vote' article.pk %}" method="post" class="flex items-center gap-1">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#article-{{ article.pk }}">
+            <button type="submit" name="value" value="up" aria-pressed="{% if article.my_vote == 1 %}true{% else %}false{% endif %}" aria-label="Upvote" class="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'arrow-up' size=5 %}{% if article.upvotes %}<span data-vote-count>{{ article.upvotes }}</span>{% endif %}</button>
+            <button type="submit" name="value" value="down" aria-pressed="{% if article.my_vote == -1 %}true{% else %}false{% endif %}" aria-label="Downvote" class="flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2 text-slate-600 hover:bg-slate-50 aria-pressed:bg-red-50 aria-pressed:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'arrow-down' size=5 %}</button>
+        </form>
+        <form action="{% url 'article-save' article.pk %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#article-{{ article.pk }}">
+            <button type="submit" data-save-button aria-pressed="{% if article.saved %}true{% else %}false{% endif %}" aria-label="{% if article.saved %}Remove from saved{% else %}Save for later{% endif %}" class="flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2 text-slate-600 hover:bg-slate-50 aria-pressed:bg-blue-50 aria-pressed:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'bookmark' size=5 %}</button>
+        </form>
+    </footer>
 </article>
 {% endwith %}

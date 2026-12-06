@@ -3,22 +3,33 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
-from django.shortcuts import render
+from django.db.models import Count, Q, prefetch_related_objects
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
-from .models import Article, Topic
+from main.views import redirect_back
+from points import rules as xp_rules
+from points.services import award as award_xp
+
+from . import bookmarks, engagement, ranking, votes
+from .models import Article, ArticleVote, Bookmark, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
+RANK_CANDIDATES = 300  # Hot ranks this many of the newest articles, then pages through the result
+SORTS = (('hot', 'Hot'), ('new', 'New'))
+DEFAULT_SORT = 'hot'
 
 
-def page_url(topic, number):
-    """The Home address for a topic (or None for all) and page, leaving out what is the default."""
+def page_url(topic, number, sort=DEFAULT_SORT):
+    """The Home address for a topic (or None for all), sort and page, leaving out what is the default."""
     params = []
     if topic:
         params.append(('topic', topic))
+    if sort != DEFAULT_SORT:
+        params.append(('sort', sort))
     if number > 1:
         params.append(('page', number))
     base = reverse('index')
@@ -42,23 +53,34 @@ def home(request):
     if topic not in labels:
         topic = None  # unknown, blank or oddly cased topics show everything
 
-    articles = Article.objects.visible().prefetch_related('topics')
+    sort = request.GET.get('sort')
+    if sort not in dict(SORTS):
+        sort = DEFAULT_SORT
+
+    articles = Article.objects.visible()
     if topic:
         articles = articles.filter(topics__slug=topic)
+    if sort == 'hot':
+        # The time-decayed ranking needs each article's votes and age, so it is worked out here
+        # over the newest articles rather than in the database.
+        articles = ranking.rank_articles(articles[:RANK_CANDIDATES])
 
     paginator = Paginator(articles, PAGE_SIZE)
     page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    prefetch_related_objects(page.object_list, 'topics')
+    engagement.attach_engagement(request.user, page.object_list)
 
     counts = dict(
         Topic.objects.annotate(n=Count('articles', filter=Q(articles__hidden=False)))
         .values_list('slug', 'n')
     )
     tabs = [{
-        'label': 'All', 'url': page_url(None, 1), 'active': topic is None,
+        'label': 'All', 'url': page_url(None, 1, sort), 'active': topic is None,
         'count': Article.objects.visible().count(),
     }]
     tabs += [
-        {'label': label, 'url': page_url(slug, 1), 'active': slug == topic, 'count': counts.get(slug, 0)}
+        {'label': label, 'url': page_url(slug, 1, sort), 'active': slug == topic, 'count': counts.get(slug, 0)}
         for slug, label in TOPICS
     ]
     return render(request, 'news/home.html', {
@@ -67,6 +89,65 @@ def home(request):
         'topic': topic,
         'topic_label': labels.get(topic),
         'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
-        'prev_url': page_url(topic, page.number - 1) if page.has_previous() else None,
-        'next_url': page_url(topic, page.number + 1) if page.has_next() else None,
+        'sort': sort,
+        'sorts': [
+            {'label': label, 'url': page_url(topic, 1, key), 'active': key == sort}
+            for key, label in SORTS
+        ],
+        'prev_url': page_url(topic, page.number - 1, sort) if page.has_previous() else None,
+        'next_url': page_url(topic, page.number + 1, sort) if page.has_next() else None,
+    })
+
+
+VOTE_VALUES = {'up': ArticleVote.UP, 'down': ArticleVote.DOWN}
+
+
+@login_required
+@require_POST
+def vote(request, pk):
+    """Upvote or downvote a visible article (the same vote again clears it), then go back."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    value = VOTE_VALUES.get(request.POST.get('value'))
+    if value is None:
+        return HttpResponseBadRequest('Choose up or down.')
+    result = votes.cast_vote(request.user, article, value)
+    if result:
+        # Clearing a vote earns nothing, and the key lets each article pay out only once per person,
+        # so clearing and voting again, or switching up and down, cannot be used to farm XP.
+        award_xp(request.user, xp_rules.ARTICLE_VOTED, key=f'vote:{article.pk}')
+    return redirect_back(request, 'index')
+
+
+@login_required
+@require_POST
+def save(request, pk):
+    """Save a visible article for later, or unsave it if it is already saved, then go back."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    bookmarks.toggle_bookmark(request.user, article)
+    return redirect_back(request, 'index')
+
+
+def saved_page_url(number):
+    base = reverse('saved')
+    return base if number <= 1 else f'{base}?page={number}'
+
+
+@login_required
+@require_GET
+def saved(request):
+    """The articles the person saved, most recently saved first."""
+    saves = (
+        Bookmark.objects.filter(user=request.user, article__hidden=False)
+        .select_related('article')
+        .prefetch_related('article__topics')
+    )
+    paginator = Paginator(saves, PAGE_SIZE)
+    page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    engagement.attach_engagement(request.user, [bookmark.article for bookmark in page.object_list])
+    return render(request, 'news/saved.html', {
+        'page': page,
+        'prev_url': saved_page_url(page.number - 1) if page.has_previous() else None,
+        'next_url': saved_page_url(page.number + 1) if page.has_next() else None,
+        'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
     })
