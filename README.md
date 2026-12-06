@@ -9,8 +9,8 @@ A campus social network built with Django and Django Channels. Share photos, fol
 - **Real-time messaging** between two people over websockets. Conversations are ordered by latest activity, and each message is checked against the conversation's participants on the server.
 - **Library** that searches four open book sources at once (see below), with *All books*, *Textbooks* and *Free to read* sections, book pages with licence, read and download links, and a JSON API.
 - **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
-- **Points and levels**: posting a photo and receiving likes earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
-- **Home news feed**: a responsive grid of software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News, filed under seven topics with a topic filter and pages of 20, always linking back to the original. One command collects them. See *Developer news* below.
+- **Points and levels**: posting a photo, receiving likes and voting on articles earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
+- **Home news feed**: a responsive grid of software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News, filed under seven topics with a topic filter, Hot and New ranking, votes, saved articles and pages of 20, always linking back to the original. One command collects them. See *Developer news* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -46,7 +46,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), 24 synthetic news articles (so Home is populated offline), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), 24 synthetic news articles with a few votes and saves (so Home and Hot are populated offline), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
@@ -99,11 +99,13 @@ Activity earns XP, and a user's level and leaderboard position are derived from 
 | --- | --- | --- |
 | Share a photo | 10 | 5 posts |
 | Receive a like from someone else | 2 | 20 likes |
+| Vote on a news article | 1 | 10 votes |
 
 How it behaves:
 
 - XP lives in an append-only ledger (`points.XPAward`). Awards are made only by server code after the action has succeeded, and the amount comes from the rules table in `points/rules.py`, so a client can never ask for XP or choose an amount.
 - Every award can carry a key (`post:<id>`, `like:<post>:<liker>`), and a user is awarded once per key. Unliking and liking again, or a repeated request, earns nothing extra, and liking your own post earns nothing. XP is never taken back when a like is removed.
+- Voting on an article earns once per article (key `vote:<article>`), so clearing a vote and voting again, or switching between up and down, earns nothing extra, and clearing a vote earns nothing.
 - Caps count per user and reason over a UTC calendar day. Under simultaneous requests a cap can be overshot by one; the once-per-key guarantee is exact.
 - Level *n* starts at 100 × (*n* − 1)² XP: level 2 at 100, level 3 at 400, level 4 at 900, level 5 at 1,600.
 - Deleting an account deletes its awards.
@@ -133,15 +135,23 @@ How it behaves:
 - Sources are fetched in parallel with a timeout and a response size limit, and `NEWS_SOURCES` switches any of them off.
 - Titles, summaries and images belong to their authors and sources. Before a public launch, check each source's terms for displaying its data.
 
-After pulling the ingestion feature, run `python manage.py migrate`.
+After pulling the ingestion feature, and again after the votes and saved articles, run `python manage.py migrate`.
 
 ### The Home feed
 
-`/` shows the visible articles newest first, in a responsive grid (one, two or three columns) of cards, 20 to a page (`?page=N`; numbers out of range are clamped). Each card names its source and how long ago the article was published, links to the original in a new tab (`rel="noopener noreferrer"`, one link per card), and shows an optional summary, author, topic chips and cover image. Topics are a column on the right on wide screens, with a count for each, and a scrolling row on small ones; `?topic=python` filters, and an unknown topic shows everything. Images load lazily and send no referrer.
+`/` shows the visible articles, Hot or New (see below), in a responsive grid (one, two or three columns) of cards, 20 to a page (`?page=N`; numbers out of range are clamped). Each card names its source and how long ago the article was published, links to the original in a new tab (`rel="noopener noreferrer"`, one link per card), and shows an optional summary, author, topic chips and cover image. Topics are a column on the right on wide screens, with a count for each, and a scrolling row on small ones; `?topic=python` filters, and an unknown topic shows everything. Images load lazily and send no referrer.
 
 An article with no image gets a coloured stand-in cover with its source's initial only when `NEWS_PLACEHOLDER_COVERS` is on. By default that follows `DJANGO_DEBUG`, so a production site shows no stand-ins and such a card simply ends after its topics. `seed_demo` adds 24 synthetic articles (source *Demo*, linking to `example.com`) so a fresh clone has a full Home feed; `--reset` recreates only those and never touches real articles.
 
-Votes, saving and comments are not built yet.
+### Votes, saved articles and ranking
+
+Each card has an action row: upvote (with its count), downvote and a save toggle. A vote works as a toggle: the first one is recorded, the same again clears it and the opposite switches it, and the database enforces one vote per person per article. The counters kept on each article are updated inside the database, and every way a vote can disappear (clearing it, deleting an account) is uncounted by a single receiver, so they stay exact; a counter can never go below zero. The buttons are plain forms with CSRF protection that return to the same card on the same page, and the endpoints answer `404` for unknown or hidden articles.
+
+*Saved* (`/saved/`, in the personal part of the sidebar) lists what you saved, most recently saved first, with the same card and paging.
+
+Home has two sorts. *Hot* (the default) orders the newest 300 articles of the chosen topic by `(votes + 1) / (age in hours + 2) ^ 1.5`, where votes is upvotes minus downvotes: with no votes it is exactly newest first, votes lift an article, and a net-downvoted article drops below everything unvoted. *New* is strictly newest first. The sort and topic are kept in every link (`?topic=python&sort=new&page=2`), the default sort is left out of addresses, and unknown values fall back to Hot. Voting also earns a little XP (see above), and `seed_demo` casts a few demo votes through the same service, earning no XP, so Hot differs from New on a fresh clone.
+
+Comments are not built yet.
 
 ## The library and its API
 
@@ -210,7 +220,7 @@ Book information, covers and files belong to their owners and sources. Each book
 config/     Django settings, URLs, ASGI application
 access/     invite codes: model, admin, sign-up throttle; create_invites command
 points/     XP ledger and rules, levels, leaderboard page
-news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed; fetch_news and news_smoke commands
+news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed with votes, saved articles and ranking; fetch_news and news_smoke commands
 main/       accounts, profiles, the Campus photo feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
@@ -234,16 +244,17 @@ python manage.py fetch_news    # fetch and store the latest articles (needs netw
 
 ## Security notes
 
-- CSRF protection on every form; state-changing actions (like, follow, log out) accept `POST` only.
+- CSRF protection on every form; state-changing actions (like, follow, vote, save, log out) accept `POST` only.
 - Uploads are validated as images and capped at 5 MB.
 - Third-party text is always escaped, and third-party URLs are only rendered when they are absolute `http(s)` URLs.
 - Sign-in failures are throttled per username and per address; usernames and emails are unique ignoring case.
 - Sign-up needs a single-use invite code, redeemed atomically with account creation; wrong codes are throttled per address and never say whether a code exists.
 - XP is only awarded by server code, from a fixed rules table, once per action and capped per day; the ledger cannot be edited, so a client cannot give itself XP.
+- Votes and saves are `POST`-only with CSRF protection, only visible articles can be voted on or saved, and the address to return to is only followed if it points at this site.
 - Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
 - News sources are fetched with a timeout and a response size limit, RSS is parsed with defusedxml (entity-expansion and external-entity attacks are refused), source errors never include request URLs, and only http(s) links and images are stored.
 - Secrets live in the environment, not in the repository.
 
 ## Roadmap
 
-Planned, not built yet: votes, comments and saved articles on the news feed (and a ranking built on them), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: comments on articles (with moderation tools), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
