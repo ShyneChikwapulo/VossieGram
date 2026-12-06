@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Article, ArticleVote, Bookmark, Topic
+from .models import Article, ArticleVote, Bookmark, Comment, Topic
 
 
 @admin.register(Topic)
@@ -48,3 +48,17 @@ class ArticleVoteAdmin(ReadOnlyAdmin):
 class BookmarkAdmin(ReadOnlyAdmin):
     list_display = ('user', 'article', 'created_at')
     search_fields = ('user__username', 'article__title')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    """Moderators can hide a comment by changing its state; the text itself is not editable here."""
+
+    list_display = ('author', 'article', 'state', 'created_at')
+    list_filter = ('state', 'created_at')
+    search_fields = ('body', 'author__username', 'article__title')
+    fields = ('article', 'author', 'parent', 'body', 'state', 'created_at')
+    readonly_fields = ('article', 'author', 'parent', 'body', 'created_at')
+
+    def has_add_permission(self, request):
+        return False
