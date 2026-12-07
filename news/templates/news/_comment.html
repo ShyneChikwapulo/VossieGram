@@ -1,0 +1,11 @@
+{% load ui %}
+<div class="flex gap-3">
+    {% include 'components/avatar.html' with image=comment.author.profile.profileimg name=comment.author.username %}
+    <div class="min-w-0 flex-1">
+        <p class="text-xs text-slate-600">
+            <a href="{% url 'profile' pk=comment.author.username %}" class="rounded font-semibold text-slate-900 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ comment.author.username }}</a>
+            · <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|time_ago }}</time>
+        </p>
+        <p class="mt-1 text-sm leading-6 break-words text-slate-800">{{ comment.body|linebreaksbr }}</p>
+    </div>
+</div>

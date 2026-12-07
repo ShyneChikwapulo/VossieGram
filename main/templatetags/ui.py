@@ -33,6 +33,7 @@ ICON_PATHS = {
     'bookmark': 'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
     'arrow-up': 'M12 19V5M5 12l7-7 7 7',
     'arrow-down': 'M12 5v14M19 12l-7 7-7-7',
+    'comment': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',
 }
 
 DEFAULT_ICON = 'spark'

@@ -13,7 +13,7 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, engagement, ranking, votes
+from . import bookmarks, engagement, ranking, threads, votes
 from .models import Article, ArticleVote, Bookmark, Topic
 from .topics import TOPICS
 
@@ -149,5 +149,22 @@ def saved(request):
         'page': page,
         'prev_url': saved_page_url(page.number - 1) if page.has_previous() else None,
         'next_url': saved_page_url(page.number + 1) if page.has_next() else None,
+        'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
+    })
+
+
+@login_required
+@require_GET
+def discussion(request, pk):
+    """An article with the comments on it. Only visible articles have a page."""
+    article = get_object_or_404(Article.objects.visible().prefetch_related('topics'), pk=pk)
+    engagement.attach_engagement(request.user, [article])
+    # One query for every comment and its author, however many there are; threads are built in Python.
+    comments = article.comments.select_related('author__profile')
+    thread_list, comment_count = threads.build_threads(comments)
+    return render(request, 'news/article.html', {
+        'article': article,
+        'threads': thread_list,
+        'comment_count': comment_count,
         'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
     })

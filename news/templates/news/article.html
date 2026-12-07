@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}{{ article.title }} | VossieGram{% endblock %}
+{% block header_title %}Discussion{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-6">
+    <a href="{% url 'index' %}" class="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">&larr; Back to the news</a>
+
+    {% include 'news/_article_card.html' with hide_discuss=True %}
+
+    <section id="comments" aria-labelledby="comments-heading" class="scroll-mt-28 space-y-4">
+        <h2 id="comments-heading" class="text-lg font-bold tracking-tight">{{ comment_count }} comment{{ comment_count|pluralize }}</h2>
+
+        {% for thread in threads %}
+        <div id="comment-{{ thread.comment.pk }}" class="card scroll-mt-28 p-4">
+            {% if thread.removed_label %}
+                <p class="text-sm text-slate-500 italic">{{ thread.removed_label }}</p>
+            {% else %}
+                {% include 'news/_comment.html' with comment=thread.comment %}
+            {% endif %}
+            {% if thread.replies %}
+            <ul class="mt-4 space-y-4 border-l-2 border-slate-100 pl-4 sm:ml-6">
+                {% for reply in thread.replies %}
+                <li id="comment-{{ reply.pk }}" class="scroll-mt-28">{% include 'news/_comment.html' with comment=reply %}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="card p-8 text-center">
+            {% icon 'comment' size=8 css_class='mx-auto mb-3 text-blue-700' %}
+            <p class="font-semibold">No comments yet</p>
+            <p class="mt-1 text-sm text-slate-600">Start the conversation once commenting opens.</p>
+        </div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

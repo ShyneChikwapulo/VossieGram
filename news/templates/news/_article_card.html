@@ -42,6 +42,7 @@
             <button type="submit" name="value" value="up" aria-pressed="{% if article.my_vote == 1 %}true{% else %}false{% endif %}" aria-label="Upvote" class="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'arrow-up' size=5 %}{% if article.upvotes %}<span data-vote-count>{{ article.upvotes }}</span>{% endif %}</button>
             <button type="submit" name="value" value="down" aria-pressed="{% if article.my_vote == -1 %}true{% else %}false{% endif %}" aria-label="Downvote" class="flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2 text-slate-600 hover:bg-slate-50 aria-pressed:bg-red-50 aria-pressed:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'arrow-down' size=5 %}</button>
         </form>
+        {% if not hide_discuss %}<a href="{% url 'article' article.pk %}#comments" aria-label="Discuss" class="flex min-h-11 min-w-11 items-center justify-center rounded-xl px-2 text-slate-600 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{% icon 'comment' size=5 %}</a>{% endif %}
         <form action="{% url 'article-save' article.pk %}" method="post">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}#article-{{ article.pk }}">
