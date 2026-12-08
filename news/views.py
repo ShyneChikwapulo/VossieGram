@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, prefetch_related_objects
 from django.http import HttpResponseBadRequest
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -13,8 +13,8 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, engagement, ranking, threads, votes
-from .models import Article, ArticleVote, Bookmark, Topic
+from . import bookmarks, commenting, engagement, ranking, threads, votes
+from .models import Article, ArticleVote, Bookmark, Comment, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -153,18 +153,58 @@ def saved(request):
     })
 
 
-@login_required
-@require_GET
-def discussion(request, pk):
-    """An article with the comments on it. Only visible articles have a page."""
-    article = get_object_or_404(Article.objects.visible().prefetch_related('topics'), pk=pk)
+def render_discussion(request, article, status=200, error=None, draft='', reply_to=None):
+    """The discussion page, optionally with an error and the text the person had written kept in its form."""
+    prefetch_related_objects([article], 'topics')
     engagement.attach_engagement(request.user, [article])
     # One query for every comment and its author, however many there are; threads are built in Python.
     comments = article.comments.select_related('author__profile')
     thread_list, comment_count = threads.build_threads(comments)
+    open_for_replies = {thread.comment.pk for thread in thread_list if not thread.removed_label}
     return render(request, 'news/article.html', {
         'article': article,
         'threads': thread_list,
         'comment_count': comment_count,
         'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
-    })
+        'max_length': Comment.MAX_LENGTH,
+        'error': error,
+        'draft': draft,
+        'reply_to': reply_to,
+        # Which reply form gets the draft back: only one that exists, otherwise it goes in the main form.
+        'draft_for': reply_to if reply_to in open_for_replies else None,
+    }, status=status)
+
+
+@login_required
+@require_GET
+def discussion(request, pk):
+    """An article with the comments on it. Only visible articles have a page."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    return render_discussion(request, article)
+
+
+def _as_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+@login_required
+@require_POST
+def comment(request, pk):
+    """Post a comment or a reply. On a problem the page comes back with the reason and what was written."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    body = request.POST.get('body', '')
+    parent = request.POST.get('parent', '')
+    try:
+        created = commenting.post_comment(request.user, article, body, parent)
+    except commenting.CommentRateLimited as error:
+        response = render_discussion(
+            request, article, status=429, error=str(error), draft=body, reply_to=_as_int(parent),
+        )
+        response['Retry-After'] = str(error.retry_after)
+        return response
+    except commenting.CommentError as error:
+        return render_discussion(request, article, status=400, error=str(error), draft=body, reply_to=_as_int(parent))
+    return redirect(f"{reverse('article', args=[article.pk])}#comment-{created.pk}")
