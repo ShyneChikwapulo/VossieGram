@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, prefetch_related_objects
-from django.http import HttpResponseBadRequest
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -208,3 +208,17 @@ def comment(request, pk):
     except commenting.CommentError as error:
         return render_discussion(request, article, status=400, error=str(error), draft=body, reply_to=_as_int(parent))
     return redirect(f"{reverse('article', args=[article.pk])}#comment-{created.pk}")
+
+
+@login_required
+@require_POST
+def comment_delete(request, pk):
+    """Delete your own comment. Anyone else's looks as if it does not exist."""
+    try:
+        deleted = commenting.delete_comment(request.user, pk)
+    except Comment.DoesNotExist:
+        raise Http404
+    article = Article.objects.visible().filter(pk=deleted.article_id).first()
+    if article is None:
+        return redirect('index')
+    return redirect(f"{reverse('article', args=[article.pk])}#comments")

@@ -7,5 +7,15 @@
             · <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|time_ago }}</time>
         </p>
         <p class="mt-1 text-sm leading-6 break-words text-slate-800">{{ comment.body|linebreaksbr }}</p>
+        {% if comment.author_id == user.pk %}
+        <details class="mt-1">
+            <summary class="flex min-h-11 w-fit cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">Delete</summary>
+            <form action="{% url 'comment-delete' comment.pk %}" method="post" class="mt-1 flex flex-wrap items-center gap-3">
+                {% csrf_token %}
+                <span class="text-xs text-slate-600">Delete this comment?</span>
+                <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800">Yes, delete</button>
+            </form>
+        </details>
+        {% endif %}
     </div>
 </div>

@@ -61,3 +61,17 @@ def post_comment(user, article, body, parent=None):
     comment.save()
     comment_throttle.record(user)
     return comment
+
+
+def delete_comment(user, comment_id):
+    """Delete the person's own comment (softly, so replies keep their place) and return it.
+
+    Raises Comment.DoesNotExist for an unknown comment and for someone else's, so the answer never
+    reveals whether another person's comment exists. A comment a moderator hid stays hidden: deleting
+    it must not undo the moderation.
+    """
+    comment = Comment.objects.get(pk=comment_id, author=user)
+    if comment.state == Comment.VISIBLE:
+        comment.state = Comment.DELETED
+        comment.save(update_fields=['state'])
+    return comment
