@@ -207,6 +207,11 @@ def comment(request, pk):
         return response
     except commenting.CommentError as error:
         return render_discussion(request, article, status=400, error=str(error), draft=body, reply_to=_as_int(parent))
+    # Each comment pays once (keyed by the comment), up to the daily cap. Replying to your own comment
+    # earns nothing, so a thread cannot be padded by talking to yourself, and the award is made after
+    # the comment is saved so an XP problem can never lose it.
+    if created.parent is None or created.parent.author_id != request.user.pk:
+        award_xp(request.user, xp_rules.ARTICLE_COMMENTED, key=f'comment:{created.pk}')
     return redirect(f"{reverse('article', args=[article.pk])}#comment-{created.pk}")
 
 
