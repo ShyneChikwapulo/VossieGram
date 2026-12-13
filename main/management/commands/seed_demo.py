@@ -14,8 +14,8 @@ from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
 from news import service as news_service
-from news.demo import DEMO_SAVES, DEMO_SOURCE, DEMO_VOTES, DemoProvider
-from news.models import Article, ArticleVote, Bookmark
+from news.demo import DEMO_COMMENTS, DEMO_SAVES, DEMO_SOURCE, DEMO_VOTES, DemoProvider
+from news.models import Article, ArticleVote, Bookmark, Comment
 from news.votes import cast_vote
 from points import rules as xp_rules
 from points.services import award as award_xp
@@ -188,6 +188,30 @@ class Command(BaseCommand):
             for slug in slugs:
                 if username in users and slug in articles:
                     Bookmark.objects.get_or_create(user=users[username], article=articles[slug])
+        self.seed_news_comments(users, articles)
+
+    def seed_news_comments(self, users, articles):
+        """Demo conversations on the demo articles, with dates that fit (after the article and the comment replied to).
+
+        They are created directly and validated like any comment, not through the posting service: its
+        limits are about live users, and this way they can be dated. A re-run recognises its own comments by
+        article, author and text and adds only what is missing. They earn no XP.
+        """
+        now = timezone.now()
+        made = {}
+        for key, slug, username, reply_to, body, state, hours_ago in DEMO_COMMENTS:
+            article, author = articles.get(slug), users.get(username)
+            if article is None or author is None:
+                continue
+            comment = Comment.objects.filter(article=article, author=author, body=body).first()
+            if comment is None:
+                comment = Comment(
+                    article=article, author=author, parent=made.get(reply_to), body=body, state=state,
+                    created_at=now - timedelta(hours=hours_ago),
+                )
+                comment.full_clean()
+                comment.save()
+            made[key] = comment
 
     def seed_xp(self, users):
         """Award XP through the real service, with the same keys the views use.

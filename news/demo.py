@@ -72,6 +72,34 @@ DEMO_SAVES = {
     'thandi': ['docker-multistage'],
 }
 
+# Conversations on the demo articles, oldest first, so every kind of thread shows on a fresh clone:
+# a live exchange with replies, a deleted comment that still has a reply (a placeholder), and a comment
+# a moderator hid (no trace). Each is (key, article id, author, key of the comment it replies to or None,
+# text, state, hours ago); a comment is always newer than its article and than the comment it replies to.
+DEMO_COMMENTS = (
+    ('d1', 'docker-multistage', 'kofi', None,
+     'Multi-stage builds took our image from 1.2 GB down to about 180 MB. Worth the hour it takes to set up.',
+     'visible', 8),
+    ('d2', 'docker-multistage', 'ada', 'd1',
+     'Did you keep the build cache between CI runs? Ours only got fast after we added a registry cache.',
+     'visible', 7),
+    ('d3', 'docker-multistage', 'kofi', 'd1',
+     'Yes, a registry cache. The first build is slow and every one after that takes seconds.', 'visible', 6),
+    ('d4', 'docker-multistage', 'thandi', None, 'Posted this by mistake', 'deleted', 5),
+    ('d5', 'docker-multistage', 'miguel', 'd4',
+     'Fair point, though this is a good example for a Python app too.', 'visible', 4),
+    ('d6', 'docker-multistage', 'miguel', None, 'Off-topic promotion that a moderator removed.', 'hidden', 3),
+    ('q1', 'sql-joins', 'ada', None, 'The timetable analogy finally made LEFT JOIN click for me.', 'visible', 12),
+    ('q2', 'sql-joins', 'thandi', 'q1',
+     'Same here. The part about NULLs in the right-hand table was the key bit.', 'visible', 10),
+    ('s1', 'sec-passwords', 'miguel', None,
+     'We switched the whole class to a password manager after reading this.', 'visible', 18),
+    ('c1', 'career-cv', 'thandi', None,
+     'The advice about showing projects over listing skills matches what recruiters told us.', 'visible', 30),
+    ('c2', 'career-cv', 'ada', 'c1',
+     'Put the link to your repo in the first line of the CV, not at the bottom.', 'visible', 28),
+)
+
 
 class DemoProvider:
     name = DEMO_SOURCE
