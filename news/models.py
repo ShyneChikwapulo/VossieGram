@@ -1,6 +1,7 @@
 import hashlib
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -107,3 +108,58 @@ class Bookmark(models.Model):
 
     def __str__(self):
         return f'{self.user.username} saved {self.article_id}'
+
+
+class CommentQuerySet(models.QuerySet):
+    def visible(self):
+        return self.filter(state=Comment.VISIBLE)
+
+
+class Comment(models.Model):
+    """A comment on an article, or a reply to one (replies go one level deep).
+
+    Removal is soft: a comment is deleted by its author or hidden by a moderator by changing its
+    state, so a thread keeps its shape when a comment in the middle goes.
+    """
+
+    VISIBLE = 'visible'
+    DELETED = 'deleted'
+    HIDDEN = 'hidden'
+    STATES = [
+        (VISIBLE, 'Visible'),
+        (DELETED, 'Deleted by its author'),
+        (HIDDEN, 'Hidden by a moderator'),
+    ]
+    MAX_LENGTH = 1000
+
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='article_comments')
+    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='replies')
+    body = models.TextField()
+    state = models.CharField(max_length=10, choices=STATES, default=VISIBLE)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    objects = CommentQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        indexes = [models.Index(fields=['article', 'state', 'created_at'])]
+
+    def __str__(self):
+        return f'Comment {self.pk} by {self.author.username} on article {self.article_id}'
+
+    def clean(self):
+        errors = {}
+        self.body = (self.body or '').strip()
+        if not self.body:
+            errors['body'] = 'Write something first.'
+        elif len(self.body) > self.MAX_LENGTH:
+            errors['body'] = f'Comments can be at most {self.MAX_LENGTH} characters.'
+
+        if self.parent_id:
+            if self.parent.parent_id is not None:
+                errors['parent'] = 'You can reply to a comment, but not to a reply.'
+            elif self.parent.article_id != self.article_id:
+                errors['parent'] = 'That comment belongs to a different article.'
+        if errors:
+            raise ValidationError(errors)

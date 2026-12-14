@@ -196,6 +196,10 @@ NEWS_SOURCES = [
 # follow DEBUG by default; a finished production site shows none unless this is set to True.
 NEWS_PLACEHOLDER_COVERS = os.environ.get('NEWS_PLACEHOLDER_COVERS', str(DEBUG)) == 'True'
 
+# Comments one person may post within the window (seconds) before being asked to slow down.
+COMMENT_RATE_LIMIT = int(os.environ.get('COMMENT_RATE_LIMIT', '5'))
+COMMENT_RATE_WINDOW = int(os.environ.get('COMMENT_RATE_WINDOW', '60'))
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels.layers.InMemoryChannelLayer',

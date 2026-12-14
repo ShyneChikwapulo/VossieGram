@@ -1,4 +1,6 @@
-from .models import ArticleVote, Bookmark
+from django.db.models import Count
+
+from .models import ArticleVote, Bookmark, Comment
 
 
 def attach_engagement(user, articles):
@@ -12,9 +14,15 @@ def attach_engagement(user, articles):
     if ids:
         votes = dict(ArticleVote.objects.filter(user=user, article_id__in=ids).values_list('article_id', 'value'))
         saved = set(Bookmark.objects.filter(user=user, article_id__in=ids).values_list('article_id', flat=True))
+        # Visible comments, replies included, for the whole page in one grouped query.
+        comments = dict(
+            Comment.objects.visible().filter(article_id__in=ids).order_by()
+            .values_list('article_id').annotate(total=Count('id'))
+        )
     else:
-        votes, saved = {}, set()
+        votes, saved, comments = {}, set(), {}
     for article in articles:
         article.my_vote = votes.get(article.pk, 0)
         article.saved = article.pk in saved
+        article.comment_count = comments.get(article.pk, 0)
     return articles

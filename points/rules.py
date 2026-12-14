@@ -22,9 +22,11 @@ class Rule:
 POST_CREATED = 'post_created'
 LIKE_RECEIVED = 'like_received'
 ARTICLE_VOTED = 'article_voted'
+ARTICLE_COMMENTED = 'article_commented'
 
 RULES: dict[str, Rule] = {
     POST_CREATED: Rule(amount=10, daily_cap=5),
     LIKE_RECEIVED: Rule(amount=2, daily_cap=20),
     ARTICLE_VOTED: Rule(amount=1, daily_cap=10),
+    ARTICLE_COMMENTED: Rule(amount=2, daily_cap=10),
 }
