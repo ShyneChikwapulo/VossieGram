@@ -163,3 +163,112 @@ class Comment(models.Model):
                 errors['parent'] = 'That comment belongs to a different article.'
         if errors:
             raise ValidationError(errors)
+
+
+class ReportQuerySet(models.QuerySet):
+    def open(self):
+        return self.filter(status=Report.OPEN)
+
+
+class Report(models.Model):
+    """Someone asking moderators to look at one comment or one article."""
+
+    SPAM = 'spam'
+    ABUSE = 'abuse'
+    OFF_TOPIC = 'off_topic'
+    OTHER = 'other'
+    REASONS = [
+        (SPAM, 'Spam or advertising'),
+        (ABUSE, 'Abusive or harassing'),
+        (OFF_TOPIC, 'Off topic'),
+        (OTHER, 'Something else'),
+    ]
+    OPEN = 'open'
+    ACTIONED = 'actioned'
+    DISMISSED = 'dismissed'
+    STATUSES = [(OPEN, 'Open'), (ACTIONED, 'Actioned'), (DISMISSED, 'Dismissed')]
+    DETAILS_LENGTH = 300
+
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reports_made')
+    comment = models.ForeignKey(Comment, null=True, blank=True, on_delete=models.CASCADE, related_name='reports')
+    article = models.ForeignKey(Article, null=True, blank=True, on_delete=models.CASCADE, related_name='reports')
+    reason = models.CharField(max_length=10, choices=REASONS)
+    details = models.CharField(max_length=DETAILS_LENGTH, blank=True)
+    status = models.CharField(max_length=10, choices=STATUSES, default=OPEN)
+    created_at = models.DateTimeField(default=timezone.now)
+    reviewed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='reports_reviewed',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    objects = ReportQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        permissions = [('can_moderate', 'Can review reports and hide or restore comments and articles')]
+        constraints = [
+            models.CheckConstraint(
+                check=(
+                    (models.Q(comment__isnull=False) & models.Q(article__isnull=True))
+                    | (models.Q(comment__isnull=True) & models.Q(article__isnull=False))
+                ),
+                name='report_has_exactly_one_target',
+            ),
+            models.UniqueConstraint(
+                fields=['reporter', 'comment'], condition=models.Q(comment__isnull=False),
+                name='one_report_per_user_per_comment',
+            ),
+            models.UniqueConstraint(
+                fields=['reporter', 'article'], condition=models.Q(article__isnull=False),
+                name='one_report_per_user_per_article',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.get_reason_display()} report on {self.target_kind} {self.comment_id or self.article_id}'
+
+    @property
+    def target(self):
+        return self.comment if self.comment_id else self.article
+
+    @property
+    def target_kind(self):
+        return 'comment' if self.comment_id else 'article'
+
+    def clean(self):
+        if bool(self.comment_id) == bool(self.article_id):
+            raise ValidationError('A report is about exactly one comment or one article.')
+
+
+class ModerationLog(models.Model):
+    """What a moderator did. It keeps a text summary rather than a link to the item, so the entry
+    outlives the item and the moderator's account."""
+
+    HIDE_COMMENT = 'hide_comment'
+    RESTORE_COMMENT = 'restore_comment'
+    HIDE_ARTICLE = 'hide_article'
+    RESTORE_ARTICLE = 'restore_article'
+    DISMISS = 'dismiss'
+    ACTIONS = [
+        (HIDE_COMMENT, 'Hid a comment'),
+        (RESTORE_COMMENT, 'Restored a comment'),
+        (HIDE_ARTICLE, 'Hid an article'),
+        (RESTORE_ARTICLE, 'Restored an article'),
+        (DISMISS, 'Dismissed reports'),
+    ]
+
+    moderator = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='moderation_actions',
+    )
+    action = models.CharField(max_length=20, choices=ACTIONS)
+    target_kind = models.CharField(max_length=10)
+    target_id = models.PositiveBigIntegerField()
+    summary = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+    def __str__(self):
+        who = self.moderator.username if self.moderator_id else 'a deleted account'
+        return f'{who}: {self.get_action_display()} ({self.target_kind} {self.target_id})'

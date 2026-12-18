@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Article, ArticleVote, Bookmark, Comment, Topic
+from .models import Article, ArticleVote, Bookmark, Comment, ModerationLog, Report, Topic
 
 
 @admin.register(Topic)
@@ -61,4 +61,25 @@ class CommentAdmin(admin.ModelAdmin):
     readonly_fields = ('article', 'author', 'parent', 'body', 'created_at')
 
     def has_add_permission(self, request):
+        return False
+
+
+@admin.register(Report)
+class ReportAdmin(ReadOnlyAdmin):
+    """Reports are made on the site and dealt with on the moderation page, not edited by hand."""
+
+    list_display = ('target_kind', 'reason', 'status', 'reporter', 'created_at', 'reviewed_by')
+    list_filter = ('status', 'reason')
+    search_fields = ('details', 'reporter__username')
+
+
+@admin.register(ModerationLog)
+class ModerationLogAdmin(ReadOnlyAdmin):
+    """The record of what moderators did, which nobody edits or deletes."""
+
+    list_display = ('created_at', 'moderator', 'action', 'target_kind', 'target_id', 'summary')
+    list_filter = ('action',)
+    search_fields = ('summary', 'moderator__username')
+
+    def has_delete_permission(self, request, obj=None):
         return False
