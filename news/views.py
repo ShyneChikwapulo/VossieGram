@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, prefetch_related_objects
@@ -13,8 +14,8 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, commenting, engagement, ranking, threads, votes
-from .models import Article, ArticleVote, Bookmark, Comment, Topic
+from . import bookmarks, commenting, engagement, ranking, reporting, threads, votes
+from .models import Article, ArticleVote, Bookmark, Comment, Report, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -160,6 +161,12 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
     # One query for every comment and its author, however many there are; threads are built in Python.
     comments = article.comments.select_related('author__profile')
     thread_list, comment_count = threads.build_threads(comments)
+    # What this person has already reported on the page (the article and its comments), in one query.
+    reports = Report.objects.filter(reporter=request.user).filter(
+        Q(article=article) | Q(comment__article=article)
+    ).values_list('comment_id', 'article_id')
+    reported_comments = {comment_id for comment_id, _ in reports if comment_id}
+    article_reported = any(article_id for _, article_id in reports)
     open_for_replies = {thread.comment.pk for thread in thread_list if not thread.removed_label}
     return render(request, 'news/article.html', {
         'article': article,
@@ -172,6 +179,9 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
         'reply_to': reply_to,
         # Which reply form gets the draft back: only one that exists, otherwise it goes in the main form.
         'draft_for': reply_to if reply_to in open_for_replies else None,
+        'report_reasons': Report.REASONS,
+        'reported_comments': reported_comments,
+        'article_reported': article_reported,
     }, status=status)
 
 
@@ -227,3 +237,34 @@ def comment_delete(request, pk):
     if article is None:
         return redirect('index')
     return redirect(f"{reverse('article', args=[article.pk])}#comments")
+
+
+THANKS_FOR_REPORTING = 'Thanks. A moderator will take a look.'
+
+
+@login_required
+@require_POST
+def comment_report(request, pk):
+    """Report someone else's comment. Problems and thanks come back as a message on the discussion."""
+    comment = get_object_or_404(Comment.objects.visible().filter(article__hidden=False), pk=pk)
+    try:
+        reporting.report_comment(request.user, comment.pk, request.POST.get('reason'), request.POST.get('details'))
+    except reporting.ReportError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, THANKS_FOR_REPORTING)
+    return redirect(f"{reverse('article', args=[comment.article_id])}#comment-{comment.pk}")
+
+
+@login_required
+@require_POST
+def article_report(request, pk):
+    """Report an article. Problems and thanks come back as a message on the discussion."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    try:
+        reporting.report_article(request.user, article.pk, request.POST.get('reason'), request.POST.get('details'))
+    except reporting.ReportError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, THANKS_FOR_REPORTING)
+    return redirect('article', pk=article.pk)
