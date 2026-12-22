@@ -163,6 +163,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Hashed, compressed static files. Needs collectstatic, so only built images turn it on.
 STORAGES = storages_config(os.environ.get('DJANGO_STATIC_MANIFEST') == 'True')
 
+# Lets the app serve uploads with DEBUG off, for Compose. A deployment keeps them in object storage.
+SERVE_MEDIA = os.environ.get('DJANGO_SERVE_MEDIA') == 'True'
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 

@@ -68,6 +68,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` origins the site is served from. |
 | `DJANGO_SECURE_COOKIES` | `False` | `True` sends session and CSRF cookies over HTTPS only. |
 | `DJANGO_STATIC_MANIFEST` | `False` | `True` serves hashed, compressed static files. Run `collectstatic` first. |
+| `DJANGO_SERVE_MEDIA` | `False` | `True` lets the app serve uploads with `DJANGO_DEBUG` off. Meant for local containers. |
 | `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
 | `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
 | `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
