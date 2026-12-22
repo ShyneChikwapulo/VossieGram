@@ -6,6 +6,7 @@ LABELS = {
     'lobsters': 'Lobsters',
     'freecodecamp': 'freeCodeCamp',
     'demo': 'Demo',
+    'load': 'Load test',
 }
 
 
