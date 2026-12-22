@@ -1,7 +1,10 @@
+from functools import wraps
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, prefetch_related_objects
 from django.http import Http404, HttpResponseBadRequest
@@ -13,8 +16,8 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, commenting, engagement, ranking, threads, votes
-from .models import Article, ArticleVote, Bookmark, Comment, Topic
+from . import bookmarks, commenting, engagement, moderation, ranking, rate_limit, reporting, threads, votes
+from .models import Article, ArticleVote, Bookmark, Comment, ModerationLog, Report, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -100,6 +103,15 @@ def home(request):
 
 
 VOTE_VALUES = {'up': ArticleVote.UP, 'down': ArticleVote.DOWN}
+SLOW_DOWN = 'You are going too fast. Please wait a moment and try again.'
+
+
+def too_fast(request, action):
+    """Whether this person is over the limit for an action; if so, they are told to slow down."""
+    if not rate_limit.retry_after(action, request.user):
+        return False
+    messages.error(request, SLOW_DOWN)
+    return True
 
 
 @login_required
@@ -110,7 +122,10 @@ def vote(request, pk):
     value = VOTE_VALUES.get(request.POST.get('value'))
     if value is None:
         return HttpResponseBadRequest('Choose up or down.')
+    if too_fast(request, 'vote'):
+        return redirect_back(request, 'index')
     result = votes.cast_vote(request.user, article, value)
+    rate_limit.record('vote', request.user)
     if result:
         # Clearing a vote earns nothing, and the key lets each article pay out only once per person,
         # so clearing and voting again, or switching up and down, cannot be used to farm XP.
@@ -123,7 +138,9 @@ def vote(request, pk):
 def save(request, pk):
     """Save a visible article for later, or unsave it if it is already saved, then go back."""
     article = get_object_or_404(Article.objects.visible(), pk=pk)
-    bookmarks.toggle_bookmark(request.user, article)
+    if not too_fast(request, 'save'):
+        bookmarks.toggle_bookmark(request.user, article)
+        rate_limit.record('save', request.user)
     return redirect_back(request, 'index')
 
 
@@ -160,6 +177,12 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
     # One query for every comment and its author, however many there are; threads are built in Python.
     comments = article.comments.select_related('author__profile')
     thread_list, comment_count = threads.build_threads(comments)
+    # What this person has already reported on the page (the article and its comments), in one query.
+    reports = Report.objects.filter(reporter=request.user).filter(
+        Q(article=article) | Q(comment__article=article)
+    ).values_list('comment_id', 'article_id')
+    reported_comments = {comment_id for comment_id, _ in reports if comment_id}
+    article_reported = any(article_id for _, article_id in reports)
     open_for_replies = {thread.comment.pk for thread in thread_list if not thread.removed_label}
     return render(request, 'news/article.html', {
         'article': article,
@@ -172,6 +195,9 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
         'reply_to': reply_to,
         # Which reply form gets the draft back: only one that exists, otherwise it goes in the main form.
         'draft_for': reply_to if reply_to in open_for_replies else None,
+        'report_reasons': Report.REASONS,
+        'reported_comments': reported_comments,
+        'article_reported': article_reported,
     }, status=status)
 
 
@@ -227,3 +253,104 @@ def comment_delete(request, pk):
     if article is None:
         return redirect('index')
     return redirect(f"{reverse('article', args=[article.pk])}#comments")
+
+
+THANKS_FOR_REPORTING = 'Thanks. A moderator will take a look.'
+
+
+def file_report(request, report, pk):
+    """Make a report unless the person is over the limit, and leave them a message either way."""
+    if too_fast(request, 'report'):
+        return
+    try:
+        report(request.user, pk, request.POST.get('reason'), request.POST.get('details'))
+    except reporting.ReportError as error:
+        messages.error(request, str(error))
+    else:
+        rate_limit.record('report', request.user)
+        messages.success(request, THANKS_FOR_REPORTING)
+
+
+@login_required
+@require_POST
+def comment_report(request, pk):
+    """Report someone else's comment. Problems and thanks come back as a message on the discussion."""
+    comment = get_object_or_404(Comment.objects.visible().filter(article__hidden=False), pk=pk)
+    file_report(request, reporting.report_comment, comment.pk)
+    return redirect(f"{reverse('article', args=[comment.article_id])}#comment-{comment.pk}")
+
+
+@login_required
+@require_POST
+def article_report(request, pk):
+    """Report an article. Problems and thanks come back as a message on the discussion."""
+    article = get_object_or_404(Article.objects.visible(), pk=pk)
+    file_report(request, reporting.report_article, article.pk)
+    return redirect('article', pk=article.pk)
+
+
+def moderator_required(view):
+    """Signed-out visitors sign in; anyone else who cannot moderate is told there is nothing here."""
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not moderation.can_moderate(request.user):
+            raise Http404
+        return view(request, *args, **kwargs)
+    return login_required(wrapped)
+
+
+@moderator_required
+@require_GET
+def moderation_queue(request):
+    return render(request, 'news/moderation.html', {'cases': moderation.open_cases()})
+
+
+def _moderate(request, action, kind, pk, done):
+    try:
+        action(request.user, kind, pk)
+    except (ValueError, ObjectDoesNotExist):
+        raise Http404
+    messages.success(request, done)
+    return redirect('moderation')
+
+
+@moderator_required
+@require_POST
+def moderation_hide(request, kind, pk):
+    return _moderate(request, moderation.hide, kind, pk, f'The {kind} is hidden.')
+
+
+@moderator_required
+@require_POST
+def moderation_dismiss(request, kind, pk):
+    return _moderate(request, moderation.dismiss, kind, pk, 'Reports dismissed.')
+
+
+@moderator_required
+@require_GET
+def moderation_log(request):
+    entries = ModerationLog.objects.select_related('moderator')
+    paginator = Paginator(entries, PAGE_SIZE)
+    page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    moderation.mark_restorable(page.object_list)
+    base = reverse('moderation-log')
+    return render(request, 'news/moderation_log.html', {
+        'page': page,
+        'prev_url': f'{base}?page={page.number - 1}' if page.has_previous() else None,
+        'next_url': f'{base}?page={page.number + 1}' if page.has_next() else None,
+    })
+
+
+@moderator_required
+@require_POST
+def moderation_restore(request, kind, pk):
+    try:
+        restored = moderation.restore(request.user, kind, pk)
+    except (ValueError, ObjectDoesNotExist):
+        raise Http404
+    if restored:
+        messages.success(request, f'The {kind} is restored.')
+    else:
+        messages.error(request, 'There was nothing to restore.')
+    return redirect('moderation-log')

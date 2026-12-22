@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load ui library_ui %}
+
+{% block title %}Moderation | VossieGram{% endblock %}
+{% block header_title %}Moderation{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-5">
+    <div>
+        <h1 class="text-[28px] font-bold tracking-[-1px] md:text-[32px]">Moderation<span class="text-blue-600">.</span></h1>
+        <p class="mt-1.5 text-sm text-slate-600">Reported comments and articles, most reported first.</p>
+        <a href="{% url 'moderation-log' %}" class="mt-2 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">View the log &rarr;</a>
+    </div>
+
+    {% for case in cases %}
+    <article class="card space-y-3 p-4">
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="text-sm font-bold">{% if case.kind == 'comment' %}Comment{% else %}Article{% endif %}</h2>
+            <span class="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-800">{{ case.count }} report{{ case.count|pluralize }}</span>
+        </div>
+
+        {% if case.removed %}<p class="text-xs font-semibold text-slate-500">Already removed</p>{% endif %}
+
+        {% if case.kind == 'comment' %}
+        <p class="text-xs text-slate-600">
+            By <a href="{% url 'profile' pk=case.target.author.username %}" class="rounded font-semibold text-slate-900 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ case.target.author.username }}</a>
+            {% if not case.target.article.hidden %}· <a href="{% url 'article' case.target.article_id %}#comments" class="rounded text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">View discussion</a>{% endif %}
+        </p>
+        <blockquote class="border-l-2 border-slate-200 pl-3 text-sm leading-6 break-words text-slate-800">{{ case.target.body|linebreaksbr }}</blockquote>
+        {% else %}
+        {% with link=case.target.url|safe_url %}
+        <p class="text-sm font-semibold break-words">
+            {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer" class="rounded hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ case.target.title }}</a>{% else %}{{ case.target.title }}{% endif %}
+        </p>
+        {% endwith %}
+        {% endif %}
+
+        <ul class="flex flex-wrap gap-1.5" aria-label="Reasons">
+            {% for reason, total in case.reasons %}<li class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{{ reason }} × {{ total }}</li>{% endfor %}
+        </ul>
+
+        <ul class="space-y-1 text-xs text-slate-600">
+            {% for report in case.reports %}
+            <li class="break-words"><b class="text-slate-900">{{ report.reporter.username }}</b> · {{ report.get_reason_display }} · {{ report.created_at|time_ago }}{% if report.details %}: {{ report.details }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="flex flex-wrap gap-2">
+            <form action="{% url 'moderation-hide' case.kind case.target.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800">Hide</button>
+            </form>
+            <form action="{% url 'moderation-dismiss' case.kind case.target.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn bg-slate-100 text-slate-800 hover:bg-slate-200">Dismiss</button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <div class="card p-10 text-center">
+        {% icon 'shield' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+        <p class="font-semibold">No open reports</p>
+        <p class="mt-1 text-sm text-slate-600">Anything people report will show up here.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

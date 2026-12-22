@@ -17,5 +17,25 @@
             </form>
         </details>
         {% endif %}
+        {% if comment.author_id != user.pk %}
+            {% if comment.pk in reported_comments %}
+            <p data-reported class="mt-1 px-2 text-xs text-slate-500">Reported</p>
+            {% else %}
+            <details class="mt-1">
+                <summary class="flex min-h-11 w-fit cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">Report</summary>
+                <form action="{% url 'comment-report' comment.pk %}" method="post" class="mt-1 max-w-sm space-y-2">
+                    {% csrf_token %}
+                    <label for="report-reason-{{ comment.pk }}" class="sr-only">Reason for the report</label>
+                    <select id="report-reason-{{ comment.pk }}" name="reason" required class="input w-full">
+                        <option value="" disabled selected>Choose a reason</option>
+                        {% for value, label in report_reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                    </select>
+                    <label for="report-details-{{ comment.pk }}" class="sr-only">Note for the moderators (optional)</label>
+                    <textarea id="report-details-{{ comment.pk }}" name="details" rows="2" maxlength="300" placeholder="Anything the moderators should know (optional)" class="input w-full"></textarea>
+                    <button type="submit" class="btn bg-slate-800 text-white hover:bg-slate-900">Send report</button>
+                </form>
+            </details>
+            {% endif %}
+        {% endif %}
     </div>
 </div>

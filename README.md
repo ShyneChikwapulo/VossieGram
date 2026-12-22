@@ -11,6 +11,7 @@ A campus social network built with Django and Django Channels. Share photos, fol
 - **Invite-only accounts**: sign-up needs a single-use invite code, with validated details (unique usernames and emails ignoring case, Django's password rules) and throttled sign-in and code guessing. See *Invite-only sign-up* below.
 - **Points and levels**: posting a photo, receiving likes and voting on articles earn XP, levels are derived from it, profiles and the sidebar show them, and a leaderboard ranks this week and all time. See *Points, levels and the leaderboard* below.
 - **Home news feed**: a responsive grid of software-engineering articles from DEV, freeCodeCamp, Lobsters and Hacker News, filed under seven topics with a topic filter, Hot and New ranking, votes, saved articles, comments and pages of 20, always linking back to the original. One command collects them. See *Developer news* below.
+- **Moderation**: people report comments and articles; moderators hide, dismiss or restore them, and every action is logged. See *Moderation* below.
 - **Demo data** with a single command so a fresh clone is not empty.
 
 ## Tech stack
@@ -46,7 +47,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), 24 synthetic news articles with a few votes, saves and comment threads (so Home, Hot and the discussions are populated offline), one conversation and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
+Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-demo` (also `kofi`, `thandi` and `miguel`). The demo data is synthetic: four users with generated photos, follows, likes, XP (so the leaderboard has levels to show), 24 synthetic news articles with a few votes, saves and comment threads (so Home, Hot and the discussions are populated offline), one conversation, a moderation queue (with `ada` as moderator) and two open invite codes (printed by the command, for trying sign-up). `seed_demo` only runs when `DJANGO_DEBUG=True`; use `--reset` to recreate it.
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
@@ -72,6 +73,9 @@ Settings are read from environment variables, or from `.env` in the project root
 | `NEWS_SOURCES` | `devto,freecodecamp,lobsters,hackernews` | Comma-separated news sources that `fetch_news` uses; empty turns them all off. |
 | `NEWS_PLACEHOLDER_COVERS` | follows `DJANGO_DEBUG` | `True` shows a coloured stand-in cover on news cards that have no image (handy in development and demos); a production site shows none unless you turn it on. |
 | `COMMENT_RATE_LIMIT` / `COMMENT_RATE_WINDOW` | `5` / `60` | Comments one person may post within the window (seconds) before being asked to slow down. |
+| `VOTE_RATE_LIMIT` / `VOTE_RATE_WINDOW` | `30` / `60` | Votes one person may cast within the window (seconds). |
+| `SAVE_RATE_LIMIT` / `SAVE_RATE_WINDOW` | `30` / `60` | Saves and unsaves within the window (seconds). |
+| `REPORT_RATE_LIMIT` / `REPORT_RATE_WINDOW` | `10` / `3600` | Reports (comments and articles together) within the window (seconds). |
 
 ## Invite-only sign-up
 
@@ -164,7 +168,22 @@ How it behaves:
 - You can delete your own comment, with a confirmation that needs no JavaScript. Deletion is soft: replies stay under a `[deleted]` placeholder, a comment a moderator hid stays hidden, and anyone else's comment looks as if it does not exist. A removed comment without replies leaves no trace, and the text of a removed comment is never shown.
 - The comment count on a card is worked out for the whole page in one query, so it cannot drift and the cost does not grow with the number of cards.
 - Commenting earns a little XP (see above), and `seed_demo` adds a few conversations (a live exchange, a deleted comment with a reply, a hidden one) that earn none.
-- Moderators can hide a comment from the admin. Reports and a review queue are not built yet.
+- Anyone signed in can report a comment or an article; see *Moderation* below.
+
+## Moderation
+
+Readers report a comment or an article with a reason (spam, abuse, off topic or other) and an optional note. A person can report an item once, cannot report their own comment, and can make 10 reports an hour.
+
+Moderators work from `/moderation/`:
+
+- The queue groups open reports by item, most reported first, then longest waiting.
+- *Hide* takes the item out of view and closes its reports. *Dismiss* closes the reports and leaves the item alone.
+- `/moderation/log/` lists every action, newest first, and can restore anything still hidden. A comment its author deleted is never restored.
+- Nothing is hidden automatically however many reports it gets, so a group cannot silence someone by piling on. A person decides.
+
+To make someone a moderator, open them in the admin, tick *Staff status* and add the permission *Can review reports and hide or restore comments and articles*. Superusers can already moderate. Everyone else gets a `404` from the moderation addresses.
+
+Known limits: a moderator can rule on reports about their own content (the action is still logged), and changes made directly in the admin are not written to the moderation log.
 
 ## The library and its API
 
@@ -233,7 +252,7 @@ Book information, covers and files belong to their owners and sources. Each book
 config/     Django settings, URLs, ASGI application
 access/     invite codes: model, admin, sign-up throttle; create_invites command
 points/     XP ledger and rules, levels, leaderboard page
-news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed with votes, saved articles, ranking and comments; fetch_news and news_smoke commands
+news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed with votes, saved articles, ranking and comments, reports and moderation; fetch_news and news_smoke commands
 main/       accounts, profiles, the Campus photo feed, posts, likes, follows, search, settings; seed_demo command
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
@@ -245,7 +264,7 @@ scripts/    capture_book_fixtures.py and capture_news_fixtures.py record real AP
 ## Development
 
 ```bash
-python manage.py test          # the full suite; it takes under half a minute
+python manage.py test          # the full suite; it takes under a minute
 python manage.py books_smoke   # one real search and detail call per book source (needs network)
 python manage.py news_smoke    # one real fetch per news source, storing nothing (needs network)
 python manage.py fetch_news    # fetch and store the latest articles (needs network)
@@ -265,10 +284,11 @@ python manage.py fetch_news    # fetch and store the latest articles (needs netw
 - XP is only awarded by server code, from a fixed rules table, once per action and capped per day; the ledger cannot be edited, so a client cannot give itself XP.
 - Votes and saves are `POST`-only with CSRF protection, only visible articles can be voted on or saved, and the address to return to is only followed if it points at this site.
 - Comments are `POST`-only with CSRF protection, plain text that is always escaped, rate limited per person, and only visible articles take them. Only a comment's author can delete it, and anyone else's looks as if it does not exist.
+- Moderation needs a staff account with an explicit permission, is `POST`-only with CSRF protection for every action, and looks like a missing page to everyone else.
 - Websocket messages take their sender from the authenticated session, never from the client, and are only accepted for conversations the user belongs to.
 - News sources are fetched with a timeout and a response size limit, RSS is parsed with defusedxml (entity-expansion and external-entity attacks are refused), source errors never include request URLs, and only http(s) links and images are stored.
 - Secrets live in the environment, not in the repository.
 
 ## Roadmap
 
-Planned, not built yet: moderation tools for comments and articles (reports and a review queue), a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.

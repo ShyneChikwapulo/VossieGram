@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -11,6 +12,7 @@ from points.services import total_xp
 
 class VoteXPTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.alice = make_user('alice')
         self.client.force_login(self.alice)
         self.article = make_article()

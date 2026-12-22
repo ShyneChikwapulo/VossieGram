@@ -1,5 +1,6 @@
 from django.urls import reverse
 
+from news.moderation import can_moderate
 from points import levels
 from points.services import total_xp
 
@@ -52,6 +53,13 @@ def navigation(request):
             'active': current == 'settings',
         },
     ]
+    if can_moderate(user):
+        personal.insert(-1, {
+            'label': 'Moderation',
+            'url': reverse('moderation'),
+            'icon': 'shield',
+            'active': current in {'moderation', 'moderation-log'},
+        })
     return {
         'nav_primary': primary,
         'nav_personal': personal,

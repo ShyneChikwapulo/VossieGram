@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.cache import cache
 from django.db import connection
 from django.test import Client, TestCase
 from django.test.utils import CaptureQueriesContext
@@ -38,6 +39,7 @@ class ToggleBookmarkTests(TestCase):
 
 class SaveViewTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.alice = make_user('alice')
         self.client.force_login(self.alice)
         self.article = make_article()

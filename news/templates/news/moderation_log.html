@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Moderation log | VossieGram{% endblock %}
+{% block header_title %}Moderation log{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-5">
+    <div>
+        <h1 class="text-[28px] font-bold tracking-[-1px] md:text-[32px]">Moderation log<span class="text-blue-600">.</span></h1>
+        <p class="mt-1.5 text-sm text-slate-600">What moderators have done, newest first.</p>
+        <a href="{% url 'moderation' %}" class="mt-2 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">&larr; Back to the queue</a>
+    </div>
+
+    {% for entry in page %}
+    <article class="card space-y-2 p-4">
+        <p class="text-sm font-semibold">{{ entry.get_action_display }}</p>
+        <p class="text-xs text-slate-600">By {% if entry.moderator %}{{ entry.moderator.username }}{% else %}a deleted account{% endif %} · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|time_ago }}</time></p>
+        {% if entry.summary %}<p class="border-l-2 border-slate-200 pl-3 text-sm break-words text-slate-800">{{ entry.summary }}</p>{% endif %}
+        {% if entry.restorable %}
+        <form action="{% url 'moderation-restore' entry.target_kind entry.target_id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn bg-slate-100 text-slate-800 hover:bg-slate-200">Restore</button>
+        </form>
+        {% endif %}
+    </article>
+    {% empty %}
+    <div class="card p-10 text-center">
+        {% icon 'shield' size=8 css_class='mx-auto mb-4 text-blue-700' %}
+        <p class="font-semibold">Nothing has been done yet</p>
+    </div>
+    {% endfor %}
+
+    {% include 'news/_pagination.html' %}
+</div>
+{% endblock %}
