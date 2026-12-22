@@ -18,6 +18,7 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from config.database import database_config
+from config.redis_config import cache_config, channel_layers_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -205,14 +206,11 @@ SAVE_RATE_WINDOW = int(os.environ.get('SAVE_RATE_WINDOW', '60'))
 REPORT_RATE_LIMIT = int(os.environ.get('REPORT_RATE_LIMIT', '10'))
 REPORT_RATE_WINDOW = int(os.environ.get('REPORT_RATE_WINDOW', '3600'))
 
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
-        # 'CONFIG':{
-        #     'hosts': [('127.0.0.1', 6379)]
-        # }
-    }
-}
+# Shared by every process when REDIS_URL is set; in memory, for one process only, when not.
+REDIS_URL = os.environ.get('REDIS_URL')
+CACHES = {'default': cache_config(REDIS_URL)}
+CHANNEL_LAYERS = {'default': channel_layers_config(REDIS_URL)}
+
 # The default password hasher is deliberately slow, and the tests create hundreds
 # of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.
 if 'test' in sys.argv:
