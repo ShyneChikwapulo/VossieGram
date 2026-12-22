@@ -149,7 +149,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="report",
             constraint=models.CheckConstraint(
-                check=models.Q(
+                condition=models.Q(
                     models.Q(("comment__isnull", False), ("article__isnull", True)),
                     models.Q(("comment__isnull", True), ("article__isnull", False)),
                     _connector="OR",

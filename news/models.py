@@ -86,7 +86,7 @@ class ArticleVote(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['user', 'article'], name='one_vote_per_user_per_article'),
-            models.CheckConstraint(check=models.Q(value__in=[1, -1]), name='article_vote_is_up_or_down'),
+            models.CheckConstraint(condition=models.Q(value__in=[1, -1]), name='article_vote_is_up_or_down'),
         ]
 
     def __str__(self):
@@ -208,7 +208,7 @@ class Report(models.Model):
         permissions = [('can_moderate', 'Can review reports and hide or restore comments and articles')]
         constraints = [
             models.CheckConstraint(
-                check=(
+                condition=(
                     (models.Q(comment__isnull=False) & models.Q(article__isnull=True))
                     | (models.Q(comment__isnull=True) & models.Q(article__isnull=False))
                 ),
