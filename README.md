@@ -16,11 +16,11 @@ A campus social network built with Django and Django Channels. Share photos, fol
 
 ## Tech stack
 
-Python 3.10+ and Django 5.0, Django Channels with Daphne for websockets, SQLite by default, Tailwind CSS 4 (built with its CLI), and a little vanilla JavaScript. There is no frontend framework: pages are server-rendered Django templates.
+Python 3.11+ and Django 5.2 LTS, Django Channels with Daphne for websockets, SQLite by default, Tailwind CSS 4 (built with its CLI), and a little vanilla JavaScript. There is no frontend framework: pages are server-rendered Django templates.
 
 ## Getting started
 
-You need Python 3.10 or newer and Node.js 20 or newer (Node is only used to build the stylesheet).
+You need Python 3.11 or newer and Node.js 20 or newer (Node is only used to build the stylesheet). On an Intel Mac you also need the [Rust compiler](https://rustup.rs), because one dependency has no ready-made build for it.
 
 ```bash
 git clone https://github.com/ShyneChikwapulo/VossieGram.git

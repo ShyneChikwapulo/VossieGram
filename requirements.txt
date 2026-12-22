@@ -1,32 +1,37 @@
-asgiref==3.8.1
-attrs==23.2.0
-autobahn==23.6.2
-Automat==22.10.0
-certifi==2023.11.17
-cffi==1.16.0
-channels==4.1.0
-charset-normalizer==3.3.2
+# Python 3.11 or newer. Where a package has two lines, Intel Macs are held back:
+# cryptography 49 stopped publishing builds for them. Linux (Docker, CI, production) gets the latest.
+asgiref==3.14.0
+attrs==26.1.0
+autobahn==26.11.2; sys_platform != "darwin" or platform_machine != "x86_64"
+autobahn==26.7.1; sys_platform == "darwin" and platform_machine == "x86_64"
+Automat==25.4.16
+cbor2==6.3.0
+certifi==2026.11.20
+cffi==2.1.1
+channels==4.3.2
+charset-normalizer==3.5.3
 constantly==23.10.4
-cryptography==42.0.5
-daphne==4.1.2
+cryptography==51.0.1; sys_platform != "darwin" or platform_machine != "x86_64"
+cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"
+daphne==4.2.3
 defusedxml==0.7.1
-Django==5.0.4
+Django==5.2.20
 hyperlink==21.0.0
-idna==3.7
-incremental==22.10.0
-pillow==10.3.0
-pyasn1==0.6.0
-pyasn1_modules==0.4.0
-pycparser==2.22
-pyOpenSSL==24.1.0
-python-dotenv==1.0.1
-requests==2.31.0
-service-identity==24.1.0
-setuptools==69.5.1
-six==1.16.0
-sqlparse==0.4.4
-Twisted==24.3.0
-txaio==23.1.1
-typing_extensions==4.11.0
-urllib3==2.2.1
-zope.interface==6.3
+idna==3.22
+Incremental==24.11.0
+msgpack==1.2.4
+packaging==26.4
+pillow==13.0.0
+pycparser==3.12
+pyOpenSSL==26.5.1; sys_platform != "darwin" or platform_machine != "x86_64"
+pyOpenSSL==26.2.0; sys_platform == "darwin" and platform_machine == "x86_64"
+python-dotenv==1.2.4
+requests==2.34.2
+service-identity==26.1.0
+sqlparse==0.6.1
+Twisted==26.10.0
+txaio==26.11.1
+typing_extensions==4.16.0
+ujson==6.1.0
+urllib3==2.8.1
+zope.interface==8.7
