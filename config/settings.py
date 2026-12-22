@@ -66,6 +66,8 @@ ASGI_APPLICATION = 'config.asgi.application'
 
 
 MIDDLEWARE = [
+    # First, so health checks skip host validation and sessions.
+    'config.health.HealthCheckMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
