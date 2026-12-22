@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 
 from config.database import database_config
 from config.logs import logging_config
+from config.proxy import secure_proxy_header, trusted_proxy_count
 from config.redis_config import cache_config, channel_layers_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -69,6 +70,7 @@ ASGI_APPLICATION = 'config.asgi.application'
 MIDDLEWARE = [
     # First, so health checks skip host validation and sessions.
     'config.health.HealthCheckMiddleware',
+    'config.proxy.ClientAddressMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -216,6 +218,15 @@ CHANNEL_LAYERS = {'default': channel_layers_config(REDIS_URL)}
 
 # LOG_FORMAT=json writes one JSON object per line, for log services such as CloudWatch.
 LOGGING = logging_config(os.environ.get('LOG_FORMAT'), os.environ.get('LOG_LEVEL', 'INFO'))
+
+# How many proxies in front of the app append to X-Forwarded-For. 0 ignores the header.
+TRUSTED_PROXY_COUNT = trusted_proxy_count(os.environ.get('TRUSTED_PROXY_COUNT'))
+# The header a proxy sets to "https" when the visitor used it. Only set this behind that proxy.
+SECURE_PROXY_SSL_HEADER = secure_proxy_header(os.environ.get('SECURE_PROXY_HEADER'))
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
+]
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_COOKIES') == 'True'
 
 # The default password hasher is deliberately slow, and the tests create hundreds
 # of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.

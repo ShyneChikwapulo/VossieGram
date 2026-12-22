@@ -63,6 +63,10 @@ Settings are read from environment variables, or from `.env` in the project root
 | `DATABASE_URL` | empty (SQLite) | A `postgres://` address to use PostgreSQL. Without it the app uses `db.sqlite3`. |
 | `REDIS_URL` | empty (in memory) | A `redis://` or `rediss://` address for the cache and chat. Needed to run more than one process. |
 | `LOG_FORMAT` / `LOG_LEVEL` | `text` / `INFO` | Logs go to stdout. `json` writes one object per line. |
+| `TRUSTED_PROXY_COUNT` | `0` | Proxies in front of the app that add to `X-Forwarded-For`, so throttles see the visitor. Callers must not be able to bypass those proxies. |
+| `SECURE_PROXY_HEADER` | empty | Header a proxy sets to `https`, for example `X-Forwarded-Proto`. |
+| `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` origins the site is served from. |
+| `DJANGO_SECURE_COOKIES` | `False` | `True` sends session and CSRF cookies over HTTPS only. |
 | `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
 | `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
 | `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
