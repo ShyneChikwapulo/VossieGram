@@ -17,7 +17,7 @@ from points import rules as xp_rules
 from points.services import award as award_xp
 
 from . import bookmarks, commenting, engagement, moderation, ranking, reporting, threads, votes
-from .models import Article, ArticleVote, Bookmark, Comment, Report, Topic
+from .models import Article, ArticleVote, Bookmark, Comment, ModerationLog, Report, Topic
 from .topics import TOPICS
 
 PAGE_SIZE = 20
@@ -307,3 +307,33 @@ def moderation_hide(request, kind, pk):
 @require_POST
 def moderation_dismiss(request, kind, pk):
     return _moderate(request, moderation.dismiss, kind, pk, 'Reports dismissed.')
+
+
+@moderator_required
+@require_GET
+def moderation_log(request):
+    entries = ModerationLog.objects.select_related('moderator')
+    paginator = Paginator(entries, PAGE_SIZE)
+    page = paginator.page(page_number(request.GET.get('page'), paginator))
+    page.object_list = list(page.object_list)
+    moderation.mark_restorable(page.object_list)
+    base = reverse('moderation-log')
+    return render(request, 'news/moderation_log.html', {
+        'page': page,
+        'prev_url': f'{base}?page={page.number - 1}' if page.has_previous() else None,
+        'next_url': f'{base}?page={page.number + 1}' if page.has_next() else None,
+    })
+
+
+@moderator_required
+@require_POST
+def moderation_restore(request, kind, pk):
+    try:
+        restored = moderation.restore(request.user, kind, pk)
+    except (ValueError, ObjectDoesNotExist):
+        raise Http404
+    if restored:
+        messages.success(request, f'The {kind} is restored.')
+    else:
+        messages.error(request, 'There was nothing to restore.')
+    return redirect('moderation-log')

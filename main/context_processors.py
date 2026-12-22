@@ -58,7 +58,7 @@ def navigation(request):
             'label': 'Moderation',
             'url': reverse('moderation'),
             'icon': 'shield',
-            'active': current == 'moderation',
+            'active': current in {'moderation', 'moderation-log'},
         })
     return {
         'nav_primary': primary,

@@ -9,6 +9,7 @@
     <div>
         <h1 class="text-[28px] font-bold tracking-[-1px] md:text-[32px]">Moderation<span class="text-blue-600">.</span></h1>
         <p class="mt-1.5 text-sm text-slate-600">Reported comments and articles, most reported first.</p>
+        <a href="{% url 'moderation-log' %}" class="mt-2 inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">View the log &rarr;</a>
     </div>
 
     {% for case in cases %}

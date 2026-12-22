@@ -104,3 +104,41 @@ def dismiss(user, kind, pk):
     target = _target(user, kind, pk)
     _close(user, kind, target, Report.DISMISSED)
     _log(user, ModerationLog.DISMISS, kind, target)
+
+
+@transaction.atomic
+def restore(user, kind, pk):
+    """Bring back something a moderator hid. Returns False if there was nothing to restore.
+
+    Only hidden items qualify, so a comment its author deleted never comes back, and reports
+    that were already dealt with stay closed.
+    """
+    target = _target(user, kind, pk)
+    if kind == 'article':
+        if not target.hidden:
+            return False
+        target.hidden = False
+        target.save(update_fields=['hidden'])
+        action = ModerationLog.RESTORE_ARTICLE
+    else:
+        if target.state != Comment.HIDDEN:
+            return False
+        target.state = Comment.VISIBLE
+        target.save(update_fields=['state'])
+        action = ModerationLog.RESTORE_COMMENT
+    _log(user, action, kind, target)
+    return True
+
+
+def mark_restorable(entries):
+    """Set entry.restorable on hide entries whose item is still hidden, in one query per kind."""
+    ids = {kind: [entry.target_id for entry in entries if entry.target_kind == kind] for kind in TARGETS}
+    hidden = {
+        'comment': set(
+            Comment.objects.filter(pk__in=ids['comment'], state=Comment.HIDDEN).values_list('pk', flat=True)
+        ),
+        'article': set(Article.objects.filter(pk__in=ids['article'], hidden=True).values_list('pk', flat=True)),
+    }
+    hides = {ModerationLog.HIDE_COMMENT, ModerationLog.HIDE_ARTICLE}
+    for entry in entries:
+        entry.restorable = entry.action in hides and entry.target_id in hidden.get(entry.target_kind, set())
