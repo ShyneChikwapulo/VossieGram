@@ -18,6 +18,7 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from config.database import database_config
+from config.logs import logging_config
 from config.redis_config import cache_config, channel_layers_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -212,6 +213,9 @@ REPORT_RATE_WINDOW = int(os.environ.get('REPORT_RATE_WINDOW', '3600'))
 REDIS_URL = os.environ.get('REDIS_URL')
 CACHES = {'default': cache_config(REDIS_URL)}
 CHANNEL_LAYERS = {'default': channel_layers_config(REDIS_URL)}
+
+# LOG_FORMAT=json writes one JSON object per line, for log services such as CloudWatch.
+LOGGING = logging_config(os.environ.get('LOG_FORMAT'), os.environ.get('LOG_LEVEL', 'INFO'))
 
 # The default password hasher is deliberately slow, and the tests create hundreds
 # of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.

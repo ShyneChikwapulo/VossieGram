@@ -62,6 +62,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts; also used to validate websocket origins. |
 | `DATABASE_URL` | empty (SQLite) | A `postgres://` address to use PostgreSQL. Without it the app uses `db.sqlite3`. |
 | `REDIS_URL` | empty (in memory) | A `redis://` or `rediss://` address for the cache and chat. Needed to run more than one process. |
+| `LOG_FORMAT` / `LOG_LEVEL` | `text` / `INFO` | Logs go to stdout. `json` writes one object per line. |
 | `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
 | `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
 | `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
