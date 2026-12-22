@@ -1,0 +1,70 @@
+# Local stack only. The passwords here are throwaway values, not secrets.
+name: vossiegram
+
+x-app: &app
+  image: vossiegram:local
+  pull_policy: never
+  environment:
+    DJANGO_SECRET_KEY: local-compose-only-not-a-secret
+    DATABASE_URL: postgres://vossiegram:local-only@db:5432/vossiegram
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_SERVE_MEDIA: "True"
+    NEWS_PLACEHOLDER_COVERS: "True"
+    BOOKS_CONTACT_EMAIL: ${BOOKS_CONTACT_EMAIL:-}
+  volumes:
+    - media:/app/media
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vossiegram
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: vossiegram
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "vossiegram"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    build: .
+    pull_policy: build
+    command: python manage.py migrate --noinput
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 10s
+      retries: 5
+
+  news:
+    <<: *app
+    command: sh -c 'while true; do python manage.py fetch_news; sleep 3600; done'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  media:

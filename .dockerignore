@@ -1,0 +1,12 @@
+.git
+.venv
+node_modules
+static/dist
+staticfiles
+*.sqlite3
+.env
+.env.*
+media/*
+!media/blank-profile-picture.png
+**/__pycache__
+**/.DS_Store
