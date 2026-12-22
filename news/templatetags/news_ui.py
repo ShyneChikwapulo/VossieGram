@@ -5,7 +5,7 @@ from news import sources
 register = template.Library()
 
 # Tailwind only generates classes it can see written out in full, so each source's colours are
-# listed here (this folder is an @source in static/src/app.css) rather than built from fragments.
+# listed here (this folder is an @source in assets/app.css) rather than built from fragments.
 BADGES = {
     'devto': 'bg-slate-900 text-white',
     'hackernews': 'bg-orange-500 text-white',
