@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -13,9 +14,10 @@ from PIL import Image, ImageDraw
 from access.models import InviteCode
 from chat.models import ChatMessage, Thread
 from main.models import FollowersCount, LikePost, Post
+from news import reporting
 from news import service as news_service
-from news.demo import DEMO_COMMENTS, DEMO_SAVES, DEMO_SOURCE, DEMO_VOTES, DemoProvider
-from news.models import Article, ArticleVote, Bookmark, Comment
+from news.demo import DEMO_COMMENTS, DEMO_REPORTS, DEMO_SAVES, DEMO_SOURCE, DEMO_VOTES, DemoProvider
+from news.models import Article, ArticleVote, Bookmark, Comment, Report
 from news.votes import cast_vote
 from points import rules as xp_rules
 from points.services import award as award_xp
@@ -25,6 +27,7 @@ User = get_user_model()
 DEMO_PASSWORD = 'vossiegram-demo'
 DEMO_INVITE_NOTE = 'Demo invite'
 DEMO_INVITE_COUNT = 2
+DEMO_MODERATOR = 'ada'
 # Days of earlier activity per demo user (one award a day, starting 8 days back), so
 # the all-time leaderboard shows a spread of levels while this week's stays even.
 DEMO_HISTORY = {'ada': 12, 'kofi': 25, 'thandi': 45, 'miguel': 5}
@@ -188,7 +191,9 @@ class Command(BaseCommand):
             for slug in slugs:
                 if username in users and slug in articles:
                     Bookmark.objects.get_or_create(user=users[username], article=articles[slug])
-        self.seed_news_comments(users, articles)
+        comments = self.seed_news_comments(users, articles)
+        self.seed_reports(users, articles, comments)
+        self.seed_moderator(users)
 
     def seed_news_comments(self, users, articles):
         """Demo conversations on the demo articles, with dates that fit (after the article and the comment replied to).
@@ -212,6 +217,35 @@ class Command(BaseCommand):
                 comment.full_clean()
                 comment.save()
             made[key] = comment
+        return made
+
+    def seed_reports(self, users, articles, comments):
+        """Open reports made through the real service. A report that already exists is left as it is,
+        so a re-run never reopens one a moderator has dealt with.
+        """
+        for username, kind, key, reason, details in DEMO_REPORTS:
+            reporter = users.get(username)
+            target = (comments if kind == 'comment' else articles).get(key)
+            if reporter is None or target is None:
+                continue
+            if Report.objects.filter(reporter=reporter, **{kind: target}).exists():
+                continue
+            report = reporting.report_comment if kind == 'comment' else reporting.report_article
+            report(reporter, target.pk, reason, details)
+
+    def seed_moderator(self, users):
+        """Let one demo user moderate, in development only: the demo password is public, so a forced
+        seed anywhere else must not hand out moderation.
+        """
+        user = users.get(DEMO_MODERATOR)
+        if user is None or not settings.DEBUG:
+            return
+        user.is_staff = True
+        user.save(update_fields=['is_staff'])
+        user.user_permissions.add(
+            Permission.objects.get(codename='can_moderate', content_type__app_label='news')
+        )
+        self.stdout.write(f'{DEMO_MODERATOR} can moderate: see /moderation/')
 
     def seed_xp(self, users):
         """Award XP through the real service, with the same keys the views use.

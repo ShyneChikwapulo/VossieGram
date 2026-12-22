@@ -98,6 +98,16 @@ DEMO_COMMENTS = (
      'The advice about showing projects over listing skills matches what recruiters told us.', 'visible', 30),
     ('c2', 'career-cv', 'ada', 'c1',
      'Put the link to your repo in the first line of the CV, not at the bottom.', 'visible', 28),
+    ('m1', 'sec-passwords', 'miguel', None,
+     'Unrelated, but I am selling second-hand laptops. Message me for prices.', 'visible', 16),
+)
+
+# Open reports, so the moderation queue has something to show: (reporter, 'comment' or 'article',
+# comment key or article id, reason, note). Nobody reports their own comment.
+DEMO_REPORTS = (
+    ('kofi', 'comment', 'm1', 'spam', 'Advertising, nothing to do with the article.'),
+    ('thandi', 'comment', 'm1', 'spam', ''),
+    ('thandi', 'article', 'css-grid', 'off_topic', ''),
 )
 
 
