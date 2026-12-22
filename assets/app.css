@@ -1,12 +1,12 @@
 @import 'tailwindcss';
 
-@source '../../templates';
-@source '../../chat/templates';
-@source '../../library/templates';
-@source '../../points/templates';
-@source '../../news/templates';
-@source '../../news/templatetags';
-@source '../../main/templatetags';
+@source '../templates';
+@source '../chat/templates';
+@source '../library/templates';
+@source '../points/templates';
+@source '../news/templates';
+@source '../news/templatetags';
+@source '../main/templatetags';
 
 @theme {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;

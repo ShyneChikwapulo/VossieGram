@@ -67,6 +67,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `SECURE_PROXY_HEADER` | empty | Header a proxy sets to `https`, for example `X-Forwarded-Proto`. |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` origins the site is served from. |
 | `DJANGO_SECURE_COOKIES` | `False` | `True` sends session and CSRF cookies over HTTPS only. |
+| `DJANGO_STATIC_MANIFEST` | `False` | `True` serves hashed, compressed static files. Run `collectstatic` first. |
 | `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
 | `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
 | `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
@@ -264,7 +265,8 @@ main/       accounts, profiles, the Campus photo feed, posts, likes, follows, se
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
 templates/  shared layout (base.html), components, campus, profile, search, settings, sign-in
-static/     favicon, small scripts, and src/app.css (the stylesheet source; the build goes to static/dist)
+static/     favicon, small scripts, and the built stylesheet in static/dist
+assets/     app.css, the stylesheet source
 scripts/    capture_book_fixtures.py and capture_news_fixtures.py record real API responses for the tests
 ```
 

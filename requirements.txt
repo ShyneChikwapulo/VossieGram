@@ -32,6 +32,7 @@ pyOpenSSL==26.2.0; sys_platform == "darwin" and platform_machine == "x86_64"
 python-dotenv==1.2.4
 redis==8.2.1
 requests==2.34.2
+servestatic==4.5.1
 service-identity==26.1.0
 sqlparse==0.6.1
 Twisted==26.10.0

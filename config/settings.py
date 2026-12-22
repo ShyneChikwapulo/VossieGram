@@ -21,6 +21,7 @@ from config.database import database_config
 from config.logs import logging_config
 from config.proxy import secure_proxy_header, trusted_proxy_count
 from config.redis_config import cache_config, channel_layers_config
+from config.storages import storages_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -72,6 +73,7 @@ MIDDLEWARE = [
     'config.health.HealthCheckMiddleware',
     'config.proxy.ClientAddressMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'servestatic.middleware.ServeStaticMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -156,6 +158,9 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# Hashed, compressed static files. Needs collectstatic, so only built images turn it on.
+STORAGES = storages_config(os.environ.get('DJANGO_STATIC_MANIFEST') == 'True')
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
