@@ -15,6 +15,7 @@ cryptography==51.0.1; sys_platform != "darwin" or platform_machine != "x86_64"
 cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"
 daphne==4.2.3
 defusedxml==0.7.1
+dj-database-url==3.2.0
 Django==5.2.20
 hyperlink==21.0.0
 idna==3.22
@@ -22,6 +23,8 @@ Incremental==24.11.0
 msgpack==1.2.4
 packaging==26.4
 pillow==13.0.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pycparser==3.12
 pyOpenSSL==26.5.1; sys_platform != "darwin" or platform_machine != "x86_64"
 pyOpenSSL==26.2.0; sys_platform == "darwin" and platform_machine == "x86_64"
