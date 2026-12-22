@@ -12,4 +12,7 @@ urlpatterns = [
     path('news/<int:pk>/vote', views.vote, name='article-vote'),
     path('news/<int:pk>/save', views.save, name='article-save'),
     path('saved/', views.saved, name='saved'),
+    path('moderation/', views.moderation_queue, name='moderation'),
+    path('moderation/<str:kind>/<int:pk>/hide', views.moderation_hide, name='moderation-hide'),
+    path('moderation/<str:kind>/<int:pk>/dismiss', views.moderation_dismiss, name='moderation-dismiss'),
 ]

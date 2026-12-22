@@ -34,6 +34,7 @@ ICON_PATHS = {
     'arrow-up': 'M12 19V5M5 12l7-7 7 7',
     'arrow-down': 'M12 5v14M19 12l-7 7-7-7',
     'comment': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z',
+    'shield': 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Zm-3 9 2 2 4-4',
 }
 
 DEFAULT_ICON = 'spark'

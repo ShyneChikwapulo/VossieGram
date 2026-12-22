@@ -1,8 +1,10 @@
+from functools import wraps
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, prefetch_related_objects
 from django.http import Http404, HttpResponseBadRequest
@@ -14,7 +16,7 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, commenting, engagement, ranking, reporting, threads, votes
+from . import bookmarks, commenting, engagement, moderation, ranking, reporting, threads, votes
 from .models import Article, ArticleVote, Bookmark, Comment, Report, Topic
 from .topics import TOPICS
 
@@ -268,3 +270,40 @@ def article_report(request, pk):
     else:
         messages.success(request, THANKS_FOR_REPORTING)
     return redirect('article', pk=article.pk)
+
+
+def moderator_required(view):
+    """Signed-out visitors sign in; anyone else who cannot moderate is told there is nothing here."""
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not moderation.can_moderate(request.user):
+            raise Http404
+        return view(request, *args, **kwargs)
+    return login_required(wrapped)
+
+
+@moderator_required
+@require_GET
+def moderation_queue(request):
+    return render(request, 'news/moderation.html', {'cases': moderation.open_cases()})
+
+
+def _moderate(request, action, kind, pk, done):
+    try:
+        action(request.user, kind, pk)
+    except (ValueError, ObjectDoesNotExist):
+        raise Http404
+    messages.success(request, done)
+    return redirect('moderation')
+
+
+@moderator_required
+@require_POST
+def moderation_hide(request, kind, pk):
+    return _moderate(request, moderation.hide, kind, pk, f'The {kind} is hidden.')
+
+
+@moderator_required
+@require_POST
+def moderation_dismiss(request, kind, pk):
+    return _moderate(request, moderation.dismiss, kind, pk, 'Reports dismissed.')
