@@ -17,6 +17,12 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from config.database import database_config
+from config.logs import logging_config
+from config.proxy import secure_proxy_header, trusted_proxy_count
+from config.redis_config import cache_config, channel_layers_config
+from config.storages import storages_config
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -51,6 +57,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'servestatic',
     'chat',
     'main',
     'library',
@@ -63,7 +70,11 @@ ASGI_APPLICATION = 'config.asgi.application'
 
 
 MIDDLEWARE = [
+    # First, so health checks skip host validation and sessions.
+    'config.health.HealthCheckMiddleware',
+    'config.proxy.ClientAddressMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'servestatic.middleware.ServeStaticMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -98,12 +109,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+DATABASES = {'default': database_config(os.environ.get('DATABASE_URL'), BASE_DIR)}
 
 
 # Password validation
@@ -153,6 +159,12 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# Hashed, compressed static files. Needs collectstatic, so only built images turn it on.
+STORAGES = storages_config(os.environ.get('DJANGO_STATIC_MANIFEST') == 'True')
+
+# Lets the app serve uploads with DEBUG off, for Compose. A deployment keeps them in object storage.
+SERVE_MEDIA = os.environ.get('DJANGO_SERVE_MEDIA') == 'True'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -208,14 +220,23 @@ SAVE_RATE_WINDOW = int(os.environ.get('SAVE_RATE_WINDOW', '60'))
 REPORT_RATE_LIMIT = int(os.environ.get('REPORT_RATE_LIMIT', '10'))
 REPORT_RATE_WINDOW = int(os.environ.get('REPORT_RATE_WINDOW', '3600'))
 
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
-        # 'CONFIG':{
-        #     'hosts': [('127.0.0.1', 6379)]
-        # }
-    }
-}
+# Shared by every process when REDIS_URL is set; in memory, for one process only, when not.
+REDIS_URL = os.environ.get('REDIS_URL')
+CACHES = {'default': cache_config(REDIS_URL)}
+CHANNEL_LAYERS = {'default': channel_layers_config(REDIS_URL)}
+
+# LOG_FORMAT=json writes one JSON object per line, for log services such as CloudWatch.
+LOGGING = logging_config(os.environ.get('LOG_FORMAT'), os.environ.get('LOG_LEVEL', 'INFO'))
+
+# How many proxies in front of the app append to X-Forwarded-For. 0 ignores the header.
+TRUSTED_PROXY_COUNT = trusted_proxy_count(os.environ.get('TRUSTED_PROXY_COUNT'))
+# The header a proxy sets to "https" when the visitor used it. Only set this behind that proxy.
+SECURE_PROXY_SSL_HEADER = secure_proxy_header(os.environ.get('SECURE_PROXY_HEADER'))
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
+]
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.environ.get('DJANGO_SECURE_COOKIES') == 'True'
+
 # The default password hasher is deliberately slow, and the tests create hundreds
 # of users. A fast hasher keeps `manage.py test` quick; it is never used otherwise.
 if 'test' in sys.argv:

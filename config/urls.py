@@ -17,7 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
+
+from config.media import media
 
 
 urlpatterns = [
@@ -31,5 +32,4 @@ urlpatterns = [
     
 
 ]
-
-urlpatterns = urlpatterns+static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += [path(f'{settings.MEDIA_URL.lstrip("/")}<path:path>', media)]

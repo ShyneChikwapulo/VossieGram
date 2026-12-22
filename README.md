@@ -1,5 +1,7 @@
 # VossieGram
 
+[![CI](https://github.com/ShyneChikwapulo/VossieGram/actions/workflows/ci.yml/badge.svg)](https://github.com/ShyneChikwapulo/VossieGram/actions/workflows/ci.yml)
+
 A campus social network built with Django and Django Channels. Share photos, follow classmates, chat in real time, and browse free textbooks and books from several open sources.
 
 ## Features
@@ -16,7 +18,7 @@ A campus social network built with Django and Django Channels. Share photos, fol
 
 ## Tech stack
 
-Python 3.11+ and Django 5.2 LTS, Django Channels with Daphne for websockets, SQLite by default, Tailwind CSS 4 (built with its CLI), and a little vanilla JavaScript. There is no frontend framework: pages are server-rendered Django templates.
+Python 3.11+ and Django 5.2 LTS, Django Channels with Daphne for websockets, SQLite for local development, PostgreSQL and Redis in containers, Tailwind CSS 4 (built with its CLI), and a little vanilla JavaScript. There is no frontend framework: pages are server-rendered Django templates.
 
 ## Getting started
 
@@ -51,6 +53,22 @@ Open <http://127.0.0.1:8000> and sign in as `ada` with the password `vossiegram-
 
 While working on styles, run `npm run watch:css` in a second terminal.
 
+## Running with Docker
+
+One command starts the app with PostgreSQL, Redis and an hourly news fetch:
+
+```bash
+docker compose up --build -d
+docker compose exec -e DJANGO_DEBUG=True web python manage.py seed_demo
+```
+
+Open <http://localhost:8000> and sign in as above. `docker compose down` stops it and keeps the data; add `-v` to delete the data too. The Compose file is for local use only: its passwords are placeholders and it serves plain HTTP on your own machine.
+
+The image builds the stylesheet with Node, then runs Daphne as an unprivileged user with hashed static files and JSON logs. Two addresses report its state:
+
+- `/healthz` says the process is up. It answers under any host name and touches nothing else, for load balancers.
+- `/readyz` checks the database and cache and answers `503` if either is unreachable.
+
 ## Configuration
 
 Settings are read from environment variables, or from `.env` in the project root. Only the first one is required.
@@ -60,6 +78,15 @@ Settings are read from environment variables, or from `.env` in the project root
 | `DJANGO_SECRET_KEY` | none (required) | Django's secret key. |
 | `DJANGO_DEBUG` | `False` | Set to `True` for development. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts; also used to validate websocket origins. |
+| `DATABASE_URL` | empty (SQLite) | A `postgres://` address to use PostgreSQL. Without it the app uses `db.sqlite3`. |
+| `REDIS_URL` | empty (in memory) | A `redis://` or `rediss://` address for the cache and chat. Needed to run more than one process. |
+| `LOG_FORMAT` / `LOG_LEVEL` | `text` / `INFO` | Logs go to stdout. `json` writes one object per line. |
+| `TRUSTED_PROXY_COUNT` | `0` | Proxies in front of the app that add to `X-Forwarded-For`, so throttles see the visitor. Callers must not be able to bypass those proxies. |
+| `SECURE_PROXY_HEADER` | empty | Header a proxy sets to `https`, for example `X-Forwarded-Proto`. |
+| `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` origins the site is served from. |
+| `DJANGO_SECURE_COOKIES` | `False` | `True` sends session and CSRF cookies over HTTPS only. |
+| `DJANGO_STATIC_MANIFEST` | `False` | `True` serves hashed, compressed static files. Run `collectstatic` first. |
+| `DJANGO_SERVE_MEDIA` | `False` | `True` lets the app serve uploads with `DJANGO_DEBUG` off. Meant for local containers. |
 | `BOOKS_CONTACT_EMAIL` | empty | Contact address sent in the `User-Agent` header. Open Library asks API clients to identify themselves and allows identified clients a higher request rate. |
 | `BOOKS_HTTP_TIMEOUT` | `8` | Seconds before a single request to a book source is abandoned. |
 | `BOOKS_SEARCH_DEADLINE` | `6` | Most seconds a search waits for all sources together. |
@@ -249,7 +276,7 @@ Book information, covers and files belong to their owners and sources. Each book
 ## Project layout
 
 ```text
-config/     Django settings, URLs, ASGI application
+config/     Django settings, URLs, ASGI application; database, Redis, logging, proxy and health modules
 access/     invite codes: model, admin, sign-up throttle; create_invites command
 points/     XP ledger and rules, levels, leaderboard page
 news/       developer news: article model, source adapters (providers/), topic rules, ingest service, the Home feed with votes, saved articles, ranking and comments, reports and moderation; fetch_news and news_smoke commands
@@ -257,7 +284,8 @@ main/       accounts, profiles, the Campus photo feed, posts, likes, follows, se
 chat/       conversations, messages page, websocket consumer
 library/    book sources (providers/), the search service, API and pages; books_smoke command
 templates/  shared layout (base.html), components, campus, profile, search, settings, sign-in
-static/     favicon, small scripts, and src/app.css (the stylesheet source; the build goes to static/dist)
+static/     favicon, small scripts, and the built stylesheet in static/dist
+assets/     app.css, the stylesheet source
 scripts/    capture_book_fixtures.py and capture_news_fixtures.py record real API responses for the tests
 ```
 
@@ -272,6 +300,7 @@ python manage.py fetch_news    # fetch and store the latest articles (needs netw
 
 - The tests never touch the network. The book-source adapters are tested against trimmed real responses recorded in `library/tests/fixtures` (re-record them with `scripts/capture_book_fixtures.py`). The news adapters work the same way, with fixtures in `news/tests/fixtures` recorded by `scripts/capture_news_fixtures.py`.
 - A fast password hasher is used only when running `manage.py test`.
+- GitHub Actions runs the suite on PostgreSQL and Redis and builds the image on every push. To do the same locally, set `DATABASE_URL` and `REDIS_URL` to throwaway services, because the tests empty the Redis database.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), and every behaviour change ships with a test.
 
 ## Security notes
@@ -291,4 +320,4 @@ python manage.py fetch_news    # fetch and store the latest articles (needs netw
 
 ## Roadmap
 
-Planned, not built yet: a game centre, containers and PostgreSQL, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
+Planned, not built yet: a game centre, a deployment, password reset by email, and a study assistant that answers questions using the library's book data.
