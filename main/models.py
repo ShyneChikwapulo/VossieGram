@@ -55,7 +55,7 @@ class FollowersCount(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['follower', 'user'], name='unique_follow_per_pair'),
-            models.CheckConstraint(check=~models.Q(follower=models.F('user')), name='no_self_follow'),
+            models.CheckConstraint(condition=~models.Q(follower=models.F('user')), name='no_self_follow'),
         ]
 
     def __str__(self):

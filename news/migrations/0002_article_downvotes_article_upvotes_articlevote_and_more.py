@@ -102,7 +102,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="articlevote",
             constraint=models.CheckConstraint(
-                check=models.Q(("value__in", [1, -1])),
+                condition=models.Q(("value__in", [1, -1])),
                 name="article_vote_is_up_or_down",
             ),
         ),
