@@ -16,7 +16,7 @@ from main.views import redirect_back
 from points import rules as xp_rules
 from points.services import award as award_xp
 
-from . import bookmarks, commenting, engagement, moderation, ranking, reporting, threads, votes
+from . import bookmarks, commenting, engagement, moderation, ranking, rate_limit, reporting, threads, votes
 from .models import Article, ArticleVote, Bookmark, Comment, ModerationLog, Report, Topic
 from .topics import TOPICS
 
@@ -103,6 +103,15 @@ def home(request):
 
 
 VOTE_VALUES = {'up': ArticleVote.UP, 'down': ArticleVote.DOWN}
+SLOW_DOWN = 'You are going too fast. Please wait a moment and try again.'
+
+
+def too_fast(request, action):
+    """Whether this person is over the limit for an action; if so, they are told to slow down."""
+    if not rate_limit.retry_after(action, request.user):
+        return False
+    messages.error(request, SLOW_DOWN)
+    return True
 
 
 @login_required
@@ -113,7 +122,10 @@ def vote(request, pk):
     value = VOTE_VALUES.get(request.POST.get('value'))
     if value is None:
         return HttpResponseBadRequest('Choose up or down.')
+    if too_fast(request, 'vote'):
+        return redirect_back(request, 'index')
     result = votes.cast_vote(request.user, article, value)
+    rate_limit.record('vote', request.user)
     if result:
         # Clearing a vote earns nothing, and the key lets each article pay out only once per person,
         # so clearing and voting again, or switching up and down, cannot be used to farm XP.
@@ -126,7 +138,9 @@ def vote(request, pk):
 def save(request, pk):
     """Save a visible article for later, or unsave it if it is already saved, then go back."""
     article = get_object_or_404(Article.objects.visible(), pk=pk)
-    bookmarks.toggle_bookmark(request.user, article)
+    if not too_fast(request, 'save'):
+        bookmarks.toggle_bookmark(request.user, article)
+        rate_limit.record('save', request.user)
     return redirect_back(request, 'index')
 
 
@@ -244,17 +258,25 @@ def comment_delete(request, pk):
 THANKS_FOR_REPORTING = 'Thanks. A moderator will take a look.'
 
 
+def file_report(request, report, pk):
+    """Make a report unless the person is over the limit, and leave them a message either way."""
+    if too_fast(request, 'report'):
+        return
+    try:
+        report(request.user, pk, request.POST.get('reason'), request.POST.get('details'))
+    except reporting.ReportError as error:
+        messages.error(request, str(error))
+    else:
+        rate_limit.record('report', request.user)
+        messages.success(request, THANKS_FOR_REPORTING)
+
+
 @login_required
 @require_POST
 def comment_report(request, pk):
     """Report someone else's comment. Problems and thanks come back as a message on the discussion."""
     comment = get_object_or_404(Comment.objects.visible().filter(article__hidden=False), pk=pk)
-    try:
-        reporting.report_comment(request.user, comment.pk, request.POST.get('reason'), request.POST.get('details'))
-    except reporting.ReportError as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, THANKS_FOR_REPORTING)
+    file_report(request, reporting.report_comment, comment.pk)
     return redirect(f"{reverse('article', args=[comment.article_id])}#comment-{comment.pk}")
 
 
@@ -263,12 +285,7 @@ def comment_report(request, pk):
 def article_report(request, pk):
     """Report an article. Problems and thanks come back as a message on the discussion."""
     article = get_object_or_404(Article.objects.visible(), pk=pk)
-    try:
-        reporting.report_article(request.user, article.pk, request.POST.get('reason'), request.POST.get('details'))
-    except reporting.ReportError as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, THANKS_FOR_REPORTING)
+    file_report(request, reporting.report_article, article.pk)
     return redirect('article', pk=article.pk)
 
 

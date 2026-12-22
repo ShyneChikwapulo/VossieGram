@@ -200,6 +200,14 @@ NEWS_PLACEHOLDER_COVERS = os.environ.get('NEWS_PLACEHOLDER_COVERS', str(DEBUG)) 
 COMMENT_RATE_LIMIT = int(os.environ.get('COMMENT_RATE_LIMIT', '5'))
 COMMENT_RATE_WINDOW = int(os.environ.get('COMMENT_RATE_WINDOW', '60'))
 
+# Votes, saves and reports one person may make within each window (seconds).
+VOTE_RATE_LIMIT = int(os.environ.get('VOTE_RATE_LIMIT', '30'))
+VOTE_RATE_WINDOW = int(os.environ.get('VOTE_RATE_WINDOW', '60'))
+SAVE_RATE_LIMIT = int(os.environ.get('SAVE_RATE_LIMIT', '30'))
+SAVE_RATE_WINDOW = int(os.environ.get('SAVE_RATE_WINDOW', '60'))
+REPORT_RATE_LIMIT = int(os.environ.get('REPORT_RATE_LIMIT', '10'))
+REPORT_RATE_WINDOW = int(os.environ.get('REPORT_RATE_WINDOW', '3600'))
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels.layers.InMemoryChannelLayer',

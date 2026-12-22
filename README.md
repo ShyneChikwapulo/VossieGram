@@ -72,6 +72,9 @@ Settings are read from environment variables, or from `.env` in the project root
 | `NEWS_SOURCES` | `devto,freecodecamp,lobsters,hackernews` | Comma-separated news sources that `fetch_news` uses; empty turns them all off. |
 | `NEWS_PLACEHOLDER_COVERS` | follows `DJANGO_DEBUG` | `True` shows a coloured stand-in cover on news cards that have no image (handy in development and demos); a production site shows none unless you turn it on. |
 | `COMMENT_RATE_LIMIT` / `COMMENT_RATE_WINDOW` | `5` / `60` | Comments one person may post within the window (seconds) before being asked to slow down. |
+| `VOTE_RATE_LIMIT` / `VOTE_RATE_WINDOW` | `30` / `60` | Votes one person may cast within the window (seconds). |
+| `SAVE_RATE_LIMIT` / `SAVE_RATE_WINDOW` | `30` / `60` | Saves and unsaves within the window (seconds). |
+| `REPORT_RATE_LIMIT` / `REPORT_RATE_WINDOW` | `10` / `3600` | Reports (comments and articles together) within the window (seconds). |
 
 ## Invite-only sign-up
 

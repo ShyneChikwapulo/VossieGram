@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import Client
 from django.urls import reverse
 
@@ -9,6 +10,7 @@ from news.test_home import HomeTestCase, make_article
 
 class ReportViewTests(HomeTestCase):
     def setUp(self):
+        cache.clear()
         super().setUp()
         self.bob = make_user('bob')
         self.article = make_article(title='Worth reporting')

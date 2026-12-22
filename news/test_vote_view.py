@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -8,6 +9,7 @@ from news.test_home import make_article
 
 class VoteViewTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.alice = make_user('alice')
         self.client.force_login(self.alice)
         self.article = make_article()
