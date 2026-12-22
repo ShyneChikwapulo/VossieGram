@@ -24,7 +24,7 @@
         {% if case.kind == 'comment' %}
         <p class="text-xs text-slate-600">
             By <a href="{% url 'profile' pk=case.target.author.username %}" class="rounded font-semibold text-slate-900 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">{{ case.target.author.username }}</a>
-            {% if not case.target.article.hidden %}· <a href="{% url 'article' case.target.article_id %}#comments" class="rounded text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">View discussion</a>{% endif %}
+            {% if not case.target.article.hidden %}· <a href="{% url 'article' case.target.article_id %}?comment={{ case.target.pk }}#comment-{{ case.target.pk }}" class="rounded text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none">View discussion</a>{% endif %}
         </p>
         <blockquote class="border-l-2 border-slate-200 pl-3 text-sm leading-6 break-words text-slate-800">{{ case.target.body|linebreaksbr }}</blockquote>
         {% else %}

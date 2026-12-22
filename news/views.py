@@ -174,9 +174,15 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
     """The discussion page, optionally with an error and the text the person had written kept in its form."""
     prefetch_related_objects([article], 'topics')
     engagement.attach_engagement(request.user, [article])
-    # One query for every comment and its author, however many there are; threads are built in Python.
-    comments = article.comments.select_related('author__profile')
-    thread_list, comment_count = threads.build_threads(comments)
+    # Only one page of threads is loaded. A comment asked for by id decides which page that is.
+    paginator = Paginator(threads.top_level(article).values_list('pk', flat=True), threads.PER_PAGE)
+    wanted = reply_to or _as_int(request.GET.get('comment'))
+    number = threads.page_number_of(article, wanted) if wanted else None
+    page = paginator.page(page_number(number or request.GET.get('page'), paginator))
+    roots = list(page.object_list)
+    comments = article.comments.filter(Q(pk__in=roots) | Q(parent_id__in=roots)).select_related('author__profile')
+    thread_list, _ = threads.build_threads(comments)
+    comment_count = article.comments.visible().count()
     # What this person has already reported on the page (the article and its comments), in one query.
     reports = Report.objects.filter(reporter=request.user).filter(
         Q(article=article) | Q(comment__article=article)
@@ -187,6 +193,7 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
     return render(request, 'news/article.html', {
         'article': article,
         'threads': thread_list,
+        'page': page,
         'comment_count': comment_count,
         'placeholder_covers': settings.NEWS_PLACEHOLDER_COVERS,
         'max_length': Comment.MAX_LENGTH,
@@ -199,6 +206,13 @@ def render_discussion(request, article, status=200, error=None, draft='', reply_
         'reported_comments': reported_comments,
         'article_reported': article_reported,
     }, status=status)
+
+
+def discussion_url(article, anchor, comment_id):
+    """The discussion address for the page that holds a comment, at an anchor on it."""
+    number = threads.page_number_of(article, comment_id)
+    query = f'?page={number}' if number and number > 1 else ''
+    return f"{reverse('article', args=[article.pk])}{query}#{anchor}"
 
 
 @login_required
@@ -238,7 +252,7 @@ def comment(request, pk):
     # the comment is saved so an XP problem can never lose it.
     if created.parent is None or created.parent.author_id != request.user.pk:
         award_xp(request.user, xp_rules.ARTICLE_COMMENTED, key=f'comment:{created.pk}')
-    return redirect(f"{reverse('article', args=[article.pk])}#comment-{created.pk}")
+    return redirect(discussion_url(article, f'comment-{created.pk}', created.pk))
 
 
 @login_required
@@ -252,7 +266,7 @@ def comment_delete(request, pk):
     article = Article.objects.visible().filter(pk=deleted.article_id).first()
     if article is None:
         return redirect('index')
-    return redirect(f"{reverse('article', args=[article.pk])}#comments")
+    return redirect(discussion_url(article, 'comments', deleted.pk))
 
 
 THANKS_FOR_REPORTING = 'Thanks. A moderator will take a look.'
@@ -277,7 +291,7 @@ def comment_report(request, pk):
     """Report someone else's comment. Problems and thanks come back as a message on the discussion."""
     comment = get_object_or_404(Comment.objects.visible().filter(article__hidden=False), pk=pk)
     file_report(request, reporting.report_comment, comment.pk)
-    return redirect(f"{reverse('article', args=[comment.article_id])}#comment-{comment.pk}")
+    return redirect(discussion_url(comment.article, f'comment-{comment.pk}', comment.pk))
 
 
 @login_required
