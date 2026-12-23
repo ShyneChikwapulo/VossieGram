@@ -4,9 +4,9 @@ import { check, fail } from 'k6';
 
 const BASE = __ENV.BASE_URL || 'http://localhost:8000';
 const USERS = 10;
-const SECONDS = 30;
+const SECONDS = Number(__ENV.SECONDS || 30);
 // Time for slow requests to finish before the next page starts.
-const DRAIN = 60;
+const DRAIN = Number(__ENV.DRAIN || 60);
 const PAGES = {
   home_hot: '/',
   home_new: '/?sort=new',
