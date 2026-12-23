@@ -1,0 +1,222 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "status is 200": {
+                "path": "::status is 200",
+                "id": "6210a8cd14cd70477eba5c5e4cb3fb5f",
+                "passes": 72,
+                "fails": 0,
+                "name": "status is 200"
+            }
+        }
+    },
+    "metrics": {
+        "http_reqs": {
+            "count": 92,
+            "rate": 0.7961164197028455
+        },
+        "http_req_duration{page:home_hot}": {
+            "med": 4705.939509,
+            "p(95)": 4926.63633225,
+            "p(99)": 4937.736822450001,
+            "max": 4940.511945,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_reqs{page:home_hot}": {
+            "count": 10,
+            "rate": 0.08653439344596146,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "http_reqs{page:home_new}": {
+            "count": 11,
+            "rate": 0.09518783279055762,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "http_reqs{page:home_topic}": {
+            "count": 12,
+            "rate": 0.10384127213515376,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 92,
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 3215.370451,
+            "p(95)": 4987.800390750001,
+            "p(99)": 5365.57058974,
+            "max": 5385.131209
+        },
+        "http_req_duration{page:home_new}": {
+            "p(99)": 4104.6331465,
+            "max": 4106.421155,
+            "med": 3462.037749,
+            "p(95)": 4097.4811125,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "med": 0.007258499999999999,
+            "p(95)": 0.9128861000000015,
+            "p(99)": 5.830350160000019,
+            "max": 10.82882
+        },
+        "http_reqs{page:leaderboard_week}": {
+            "count": 15,
+            "rate": 0.12980159016894222,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "http_req_waiting": {
+            "med": 3215.1879360000003,
+            "p(95)": 4987.5061487,
+            "p(99)": 5365.38968267,
+            "max": 5384.978855
+        },
+        "http_req_duration{page:discussion}": {
+            "max": 5385.131209,
+            "med": 4965.013093,
+            "p(95)": 5375.4583753,
+            "p(99)": 5383.19664226,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_sending": {
+            "med": 0.018724,
+            "p(95)": 0.17620175000000007,
+            "p(99)": 1.1498866900000109,
+            "max": 4.012875
+        },
+        "iterations": {
+            "count": 72,
+            "rate": 0.6230476328109226
+        },
+        "http_req_duration{page:leaderboard_week}": {
+            "max": 3476.598031,
+            "med": 2403.7531,
+            "p(95)": 3435.4863576,
+            "p(99)": 3468.37569632,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "vus": {
+            "max": 10,
+            "value": 10,
+            "min": 0
+        },
+        "http_req_receiving": {
+            "med": 0.2184915,
+            "p(95)": 1.3075584500000004,
+            "p(99)": 14.888622760000032,
+            "max": 23.516027
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "checks": {
+            "passes": 72,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "http_req_duration{page:home_topic}": {
+            "med": 3368.8482225,
+            "p(95)": 3763.02609605,
+            "p(99)": 3784.62184561,
+            "max": 3790.020783,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "data_received": {
+            "rate": 53207.87843728228,
+            "count": 6148755
+        },
+        "http_req_duration{page:leaderboard_all}": {
+            "med": 2725.9885329999997,
+            "p(95)": 3543.2914333,
+            "p(99)": 3671.3381354599996,
+            "max": 3703.349811,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "data_sent": {
+            "rate": 119.77225396855526,
+            "count": 13841
+        },
+        "http_reqs{page:leaderboard_all}": {
+            "count": 14,
+            "rate": 0.12114815082434606,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "iteration_duration": {
+            "med": 3432.2990005,
+            "p(95)": 5063.8415721,
+            "p(99)": 5376.676897650001,
+            "max": 5391.862296
+        },
+        "http_req_duration": {
+            "med": 3215.370451,
+            "p(95)": 4987.800390750001,
+            "p(99)": 5365.57058974,
+            "max": 5385.131209
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "p(95)": 0.4337339500000009,
+            "p(99)": 3.45380719,
+            "max": 3.474274
+        },
+        "http_reqs{page:discussion}": {
+            "count": 10,
+            "rate": 0.08653439344596146,
+            "thresholds": {
+                "count>0": false
+            }
+        }
+    },
+    "setup_data": {
+        "sessions": [
+            "d1sjpgxejdjjbyvf2opqry1qupgvh9zz",
+            "h8x4t8r8in3gtf0s6v9idqveiuuo6dd7",
+            "q3tlt4ihqu7up8gix4w0iruphoet88u5",
+            "jona9fg44iyi0n8radbo5fkfuk5cjq8d",
+            "xqg33reil5dx668fs4bdqwqz5lw0etxk",
+            "htn7zyqoc6m8vsfza2o6f0mf647funre",
+            "m44d9ez152m9feamdaq9k16i8320rk1a",
+            "sz41wf1wo8yw0mfmf0utbdxmgrlhepis",
+            "oeq2jllnnzm47mc8yawfhfsvd6xrezxi",
+            "rnafmstggkux0i5mzkyqo86m1yr10odr"
+        ]
+    }
+}
