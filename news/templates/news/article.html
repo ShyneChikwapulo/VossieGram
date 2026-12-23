@@ -80,6 +80,14 @@
             <p class="mt-1 text-sm text-slate-600">Be the first to share a thought.</p>
         </div>
         {% endfor %}
+
+        {% if page.has_other_pages %}
+        <nav aria-label="Comment pages" class="flex items-center justify-between pt-2">
+            {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}#comments" rel="prev" class="btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Earlier</a>{% else %}<span></span>{% endif %}
+            <span class="text-sm text-slate-600">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a href="?page={{ page.next_page_number }}#comments" rel="next" class="btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Later</a>{% else %}<span></span>{% endif %}
+        </nav>
+        {% endif %}
     </section>
 </div>
 {% endblock %}

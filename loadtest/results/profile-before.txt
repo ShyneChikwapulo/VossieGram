@@ -1,0 +1,31 @@
+comments on the busy article: 1297
+
+/: 200, 130 ms, of which database 49 ms in 11 queries, 114 KB
+   30 ms  SELECT "news_topic"."slug" AS "slug", COUNT("news_article_topics"."article_id") FILTER (WHERE NOT "news_article"."hidden") AS "n" FROM "news_topic" LEFT OUTER J
+   4 ms  SELECT COUNT(*) AS "__count" FROM "news_article" WHERE NOT "news_article"."hidden"
+   3 ms  SELECT "news_article"."id", "news_article"."source", "news_article"."external_id", "news_article"."title", "news_article"."url", "news_article"."url_hash", "new
+
+/?sort=new: 200, 115 ms, of which database 50 ms in 12 queries, 112 KB
+   29 ms  SELECT "news_topic"."slug" AS "slug", COUNT("news_article_topics"."article_id") FILTER (WHERE NOT "news_article"."hidden") AS "n" FROM "news_topic" LEFT OUTER J
+   5 ms  SELECT COUNT(*) AS "__count" FROM "news_article" WHERE NOT "news_article"."hidden"
+   4 ms  SELECT "news_comment"."article_id" AS "article_id", COUNT("news_comment"."id") AS "total" FROM "news_comment" WHERE ("news_comment"."state" = 'visible' AND "new
+
+/?topic=python: 200, 177 ms, of which database 58 ms in 11 queries, 115 KB
+   29 ms  SELECT "news_topic"."slug" AS "slug", COUNT("news_article_topics"."article_id") FILTER (WHERE NOT "news_article"."hidden") AS "n" FROM "news_topic" LEFT OUTER J
+   14 ms  SELECT "news_article"."id", "news_article"."source", "news_article"."external_id", "news_article"."title", "news_article"."url", "news_article"."url_hash", "new
+   3 ms  SELECT COUNT(*) AS "__count" FROM "news_article" WHERE NOT "news_article"."hidden"
+
+/news/89/: 200, 2510 ms, of which database 32 ms in 11 queries, 4194 KB
+   19 ms  SELECT "news_comment"."id", "news_comment"."article_id", "news_comment"."author_id", "news_comment"."parent_id", "news_comment"."body", "news_comment"."state", 
+   2 ms  SELECT "news_articlevote"."article_id" AS "article_id", "news_articlevote"."value" AS "value" FROM "news_articlevote" WHERE ("news_articlevote"."article_id" IN 
+   2 ms  SELECT "news_comment"."article_id" AS "article_id", COUNT("news_comment"."id") AS "total" FROM "news_comment" WHERE ("news_comment"."state" = 'visible' AND "new
+
+/leaderboard/?period=week: 200, 61 ms, of which database 21 ms in 7 queries, 36 KB
+   12 ms  SELECT "points_xpaward"."user_id" AS "user_id", SUM("points_xpaward"."amount") AS "xp", MAX("points_xpaward"."created_at") AS "reached" FROM "points_xpaward" IN
+   2 ms  SELECT "auth_user"."id", "auth_user"."password", "auth_user"."last_login", "auth_user"."is_superuser", "auth_user"."username", "auth_user"."first_name", "auth_u
+   2 ms  SELECT "points_xpaward"."user_id" AS "user_id", SUM("points_xpaward"."amount") AS "total" FROM "points_xpaward" WHERE "points_xpaward"."user_id" IN (1, 2, 3, 4,
+
+/leaderboard/?period=all: 200, 83 ms, of which database 45 ms in 7 queries, 36 KB
+   35 ms  SELECT "points_xpaward"."user_id" AS "user_id", SUM("points_xpaward"."amount") AS "xp", MAX("points_xpaward"."created_at") AS "reached" FROM "points_xpaward" IN
+   4 ms  SELECT "points_xpaward"."user_id" AS "user_id", SUM("points_xpaward"."amount") AS "total" FROM "points_xpaward" WHERE "points_xpaward"."user_id" IN (3, 2, 667, 
+   2 ms  SELECT "auth_user"."id", "auth_user"."password", "auth_user"."last_login", "auth_user"."is_superuser", "auth_user"."username", "auth_user"."first_name", "auth_u

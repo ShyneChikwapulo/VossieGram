@@ -1,0 +1,89 @@
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{page:discussion}
+    ✓ 'max>=0' max=0s
+
+    http_req_duration{page:home_hot}
+    ✓ 'max>=0' max=2.49s
+
+    http_req_duration{page:home_new}
+    ✓ 'max>=0' max=2.38s
+
+    http_req_duration{page:home_topic}
+    ✓ 'max>=0' max=2.11s
+
+    http_req_duration{page:leaderboard_all}
+    ✓ 'max>=0' max=1.29s
+
+    http_req_duration{page:leaderboard_week}
+    ✓ 'max>=0' max=1.79s
+
+    http_reqs{page:discussion}
+    ✗ 'count>0' count=0
+
+    http_reqs{page:home_hot}
+    ✓ 'count>0' count=179
+
+    http_reqs{page:home_new}
+    ✓ 'count>0' count=225
+
+    http_reqs{page:home_topic}
+    ✓ 'count>0' count=237
+
+    http_reqs{page:leaderboard_all}
+    ✓ 'count>0' count=452
+
+    http_reqs{page:leaderboard_week}
+    ✓ 'count>0' count=270
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1363    6.370758/s
+    checks_succeeded...: 100.00% 1363 out of 1363
+    checks_failed......: 0.00%   0 out of 1363
+
+    ✓ status is 200
+
+    HTTP
+    http_req_duration..............: med=1.11s    p(95)=1.86s p(99)=2.21s max=2.49s
+      { expected_response:true }...: med=1.11s    p(95)=1.86s p(99)=2.21s max=2.49s
+      { page:discussion }..........: med=0s       p(95)=0s    p(99)=0s    max=0s   
+      { page:home_hot }............: med=1.7s     p(95)=2.24s p(99)=2.37s max=2.49s
+      { page:home_new }............: med=1.31s    p(95)=1.64s p(99)=2.29s max=2.38s
+      { page:home_topic }..........: med=1.22s    p(95)=1.76s p(99)=2.08s max=2.11s
+      { page:leaderboard_all }.....: med=626.88ms p(95)=1.04s p(99)=1.12s max=1.29s
+      { page:leaderboard_week }....: med=1.09s    p(95)=1.43s p(99)=1.59s max=1.79s
+    http_req_failed................: 0.00%  0 out of 1383
+    http_reqs......................: 1383   6.46424/s
+      { page:discussion }..........: 0      0/s
+      { page:home_hot }............: 179    0.836659/s
+      { page:home_new }............: 225    1.051666/s
+      { page:home_topic }..........: 237    1.107755/s
+      { page:leaderboard_all }.....: 452    2.11268/s
+      { page:leaderboard_week }....: 270    1.261999/s
+
+    EXECUTION
+    iteration_duration.............: med=1.12s    p(95)=1.86s p(99)=2.22s max=2.49s
+    iterations.....................: 1363   6.370758/s
+    vus............................: 3      min=0         max=10
+    vus_max........................: 10     min=10        max=10
+
+    NETWORK
+    data_received..................: 102 MB 476 kB/s
+    data_sent......................: 194 kB 905 B/s
+
+
+
+
+running (3m33.9s), 00/10 VUs, 1363 complete and 10 interrupted iterations
+home_hot         ✓ [ 100% ] 10 VUs  30s
+home_new         ✓ [ 100% ] 10 VUs  30s
+home_topic       ✓ [ 100% ] 10 VUs  30s
+discussion       ✓ [ 100% ] 10 VUs  30s
+leaderboard_week ✓ [ 100% ] 10 VUs  30s
+leaderboard_all  ✓ [ 100% ] 10 VUs  30s
+time="2026-12-22T21:41:25Z" level=error msg="thresholds on metrics 'http_reqs{page:discussion}' have been crossed"
