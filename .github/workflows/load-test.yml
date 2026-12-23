@@ -6,8 +6,6 @@ on:
       before:
         description: Commit to compare the current code against
         default: 1cfc099
-  push:
-    branches: [chore/ci-load-test]
 
 permissions:
   contents: read
