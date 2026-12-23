@@ -1,0 +1,60 @@
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      before:
+        description: Commit to compare the current code against
+        default: 1cfc099
+  push:
+    branches: [chore/ci-load-test]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build both versions
+        env:
+          BEFORE: ${{ inputs.before || '1cfc099' }}
+        run: |
+          git worktree add ../before "$BEFORE"
+          docker build -t vossiegram:before ../before
+          docker build -t vossiegram:after .
+
+      # Alternating the two spreads any slow spell on the runner across both.
+      - name: Run the load test
+        run: |
+          mkdir -p results
+          for round in 1 2 3; do
+            for side in before after; do
+              docker tag "vossiegram:$side" vossiegram:local
+              docker compose up -d --no-build web
+              timeout 180 bash -c 'until curl -sf localhost:8000/readyz; do sleep 3; done'
+              docker compose exec -T -e DJANGO_DEBUG=True web python manage.py seed_load
+              article=$(docker compose exec -T web python manage.py shell --no-imports -v 0 \
+                -c "from news.models import Article; print(Article.objects.get(external_id='load-000001').pk)")
+              docker run --rm --user "$(id -u)" --network "container:$(docker compose ps -q web)" \
+                -v "$PWD/loadtest:/scripts:ro" -v "$PWD/results:/out" \
+                grafana/k6 run --quiet -e ARTICLE_ID="$article" \
+                --summary-export "/out/$side-$round.json" /scripts/baseline.js \
+                || [ $? -eq 99 ]  # 99 means a check failed, which is a result
+              docker compose down -v
+            done
+          done
+
+      - name: Summarise
+        run: python3 loadtest/compare.py results | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: load-test-results
+          path: results/
