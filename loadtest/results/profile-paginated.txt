@@ -1,0 +1,6 @@
+/: 200, 93 ms, database 40 ms, 11 queries, 114 KB
+/?sort=new: 200, 108 ms, database 58 ms, 12 queries, 112 KB
+/?topic=python: 200, 94 ms, database 41 ms, 11 queries, 115 KB
+/news/89/: 200, 71 ms, database 19 ms, 14 queries, 111 KB
+/leaderboard/?period=week: 200, 36 ms, database 14 ms, 7 queries, 36 KB
+/leaderboard/?period=all: 200, 113 ms, database 47 ms, 7 queries, 36 KB

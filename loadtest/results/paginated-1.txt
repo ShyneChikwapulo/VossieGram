@@ -1,0 +1,83 @@
+13:03  up 41 mins, 6 users, load averages: 3.19 7.52 8.55
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{page:discussion}
+    ✓ 'max>=0' max=2.22s
+
+    http_req_duration{page:home_hot}
+    ✓ 'max>=0' max=2s
+
+    http_req_duration{page:home_new}
+    ✓ 'max>=0' max=1.81s
+
+    http_req_duration{page:home_topic}
+    ✓ 'max>=0' max=2s
+
+    http_req_duration{page:leaderboard_all}
+    ✓ 'max>=0' max=1.02s
+
+    http_req_duration{page:leaderboard_week}
+    ✓ 'max>=0' max=1.2s
+
+    http_reqs{page:discussion}
+    ✓ 'count>0' count=200
+
+    http_reqs{page:home_hot}
+    ✓ 'count>0' count=229
+
+    http_reqs{page:home_new}
+    ✓ 'count>0' count=249
+
+    http_reqs{page:home_topic}
+    ✓ 'count>0' count=229
+
+    http_reqs{page:leaderboard_all}
+    ✓ 'count>0' count=504
+
+    http_reqs{page:leaderboard_week}
+    ✓ 'count>0' count=532
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1943    3.794645/s
+    checks_succeeded...: 100.00% 1943 out of 1943
+    checks_failed......: 0.00%   0 out of 1943
+
+    ✓ status is 200
+
+    HTTP
+    http_req_duration..............: med=775.45ms p(95)=1.62s    p(99)=1.78s    max=2.22s
+      { expected_response:true }...: med=775.45ms p(95)=1.62s    p(99)=1.78s    max=2.22s
+      { page:discussion }..........: med=1.5s     p(95)=1.79s    p(99)=1.95s    max=2.22s
+      { page:home_hot }............: med=1.35s    p(95)=1.72s    p(99)=1.89s    max=2s   
+      { page:home_new }............: med=1.19s    p(95)=1.54s    p(99)=1.74s    max=1.81s
+      { page:home_topic }..........: med=1.35s    p(95)=1.63s    p(99)=1.76s    max=2s   
+      { page:leaderboard_all }.....: med=594.57ms p(95)=822.51ms p(99)=955.31ms max=1.02s
+      { page:leaderboard_week }....: med=537.22ms p(95)=840.47ms p(99)=1.03s    max=1.2s 
+    http_req_failed................: 0.00%  0 out of 1963
+    http_reqs......................: 1963   3.833705/s
+      { page:discussion }..........: 200    0.390597/s
+      { page:home_hot }............: 229    0.447233/s
+      { page:home_new }............: 249    0.486293/s
+      { page:home_topic }..........: 229    0.447233/s
+      { page:leaderboard_all }.....: 504    0.984303/s
+      { page:leaderboard_week }....: 532    1.038987/s
+
+    EXECUTION
+    iteration_duration.............: med=782.05ms p(95)=1.62s    p(99)=1.78s    max=2.22s
+    iterations.....................: 1943   3.794645/s
+    vus............................: 10     min=0         max=10
+    vus_max........................: 10     min=10        max=10
+
+    NETWORK
+    data_received..................: 144 MB 282 kB/s
+    data_sent......................: 272 kB 532 B/s
+
+
+
